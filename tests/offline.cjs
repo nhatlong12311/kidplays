@@ -87,9 +87,12 @@ async function exercise(page) {
   assert.equal(await ink(),0);
   await tap('#close-drawing');
 
+  await tap('.settings');
+  await page.locator('#level').selectOption('challenge');
+  await tap('dialog .close');
   await tap('#open-games');
   await tap('[data-game=find]');
-  // Cross the three-star boundary offline, without tapping a replay button.
+  // Review the completed set and explicitly start another one while offline.
   for (const step of [0,1,2,0]) {
     const board = page.locator('#play-game[data-step="'+step+'"] .find-pack');
     await board.waitFor();
@@ -100,6 +103,11 @@ async function exercise(page) {
     await hear('voice/find-'+(topic==='colors'?'color-':'')+answer+'.mp3');
     await tap('.find-pack button[data-word="'+answer+'"]');
     assert.equal(await page.locator('#prizes .earned').count(),step+1);
+    if (step===2) {
+      await page.locator('#game-finish').waitFor();
+      assert.equal(await page.locator('#game-finish [data-review]').count(),3);
+      await tap('#play-again');
+    }
   }
   await tap('#game-back');
   for (const game of ['feed','hide','paint','care','move','match']) {

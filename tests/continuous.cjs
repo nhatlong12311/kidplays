@@ -16,7 +16,9 @@ async function run(browser, view) {
   await page.goto(base);
   await page.evaluate(()=>{
     window.prompts = [];
+    window.recordings = [];
     player.addEventListener('playing',()=>{
+      recordings.push([...clips].find(([,src])=>src===player.src)?.[0]);
       const game = document.querySelector('#play-game:not([hidden]):not(.success)');
       if (game && document.querySelector('#replay.speaking')) {
         prompts.push([game.dataset.mode,game.dataset.step,game.dataset.answer].join('/'));
@@ -50,14 +52,26 @@ async function run(browser, view) {
       await tap('#game-stage '+target);
       await stars.nth(step).waitFor();
       assert.equal(await stars.count(),step+1);
-      if (mode==='paint' && step===2) assert.equal(await game.locator('.book-scene.complete .filled').count(),3);
+      if (step===2) {
+        const finish = page.locator('#game-finish');
+        await finish.waitFor();
+        assert.equal(await stars.count(),3,mode+' reset before the child chose to continue');
+        const review = mode==='paint' ? game.locator('.book-scene.complete .filled') : finish.locator('[data-review]');
+        assert.equal(await review.count(),3,mode+' missing review items');
+        const since = await page.evaluate(()=>recordings.length);
+        await review.first().tap();
+        await page.waitForFunction(i=>recordings.slice(i).some(name=>/^(voice|audio|talk)\//.test(name)),since);
+        assert(await finish.isVisible(),mode+' advanced during review');
+        await tap('#play-again');
+        await finish.waitFor({state:'hidden'});
+      }
     }
     // Leave during the fourth reward. Pending feedback must not start a new round.
     await tap('#game-back');
     await page.locator('.game-list').waitFor();
     assert(await game.isHidden());
     assert.equal(await page.locator('#game-stage > *').count(),0);
-    console.log(engine,view,mode,'PASS: automatic fourth turn and menu exit');
+    console.log(engine,view,mode,'PASS: three-star review, explicit restart and menu exit');
   }
   assert.deepEqual(errors,[]);
   await page.close();

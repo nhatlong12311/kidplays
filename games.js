@@ -4,6 +4,7 @@
   const lessons = el('#lessons'), menu = el('#game-menu'), play = el('#play-game');
   const stage = el('#game-stage'), line = el('#game-line'), replay = el('#replay');
   const prizes = el('#prizes'), sparks = el('#game-sparks');
+  const finish = el('#game-finish'), pictures = el('.review-pictures'), shop = el('#go-shopping');
   // Food, animal, bite point (% of illustration), spoken request and original tile.
   const meals = {
     carrot: ['Rabbit',78,39,'a carrot',0], banana: ['Monkey',62,33,'a banana',1],
@@ -115,6 +116,10 @@
     ongoingAction?.();
     ongoingAction = null;
     round = null;
+    play.classList.remove('finished');
+    stage.hidden = false;
+    finish.hidden = true;
+    pictures.replaceChildren();
     stage.replaceChildren();
     sparks.replaceChildren();
   }
@@ -196,7 +201,7 @@
         onVisit:()=>screens.enter(()=>exploring.back()), backToMap:()=>screens.back()});
       return;
     }
-    game = {mode, step:0, plan, streak:0};
+    game = {mode, step:0, plan, streak:0, reviews:[]};
     const back = el('#game-back');
     back.querySelector('span').textContent = plan ? 'Bé học' : 'Bé chơi';
     back.setAttribute('aria-label',plan ? 'Quay lại học' : 'Quay lại mục Bé chơi');
@@ -278,6 +283,7 @@
   function earn(item) {
     const r = round;
     r.locked = true;
+    game.reviews.push(r);
     game.streak = r.helped ? 0 : game.streak + 1;
     replay.disabled = true;
     clearTimeout(teachingTimer);
@@ -300,10 +306,112 @@
     if (r !== round) return;
     ongoingAction?.();
     ongoingAction = null;
-    // Start a new set after three stars, keeping each game's shuffled decks.
-    game.step = (game.step + 1) % 3;
+    if (game.step === 2) return showReview();
+    game.step++;
     next();
   }
+
+  // Rebuild only the three illustrations needed here. Retain the finished
+  // coloring page itself so each painted object can be tapped again.
+  function reviewItem(r) {
+    const id = r.answer, word = cap(String(id).replaceAll('-',' '));
+    switch (game.mode) {
+      case 'find': case 'hide': {
+        const {topic, word:title} = r.targetWord;
+        return [title,gamePicture(topic,title),{src:lessonAudio(topic,title).voice,text:title}];
+      }
+      case 'feed': return [word,foodPicture(id),foodName(id)];
+      case 'care': {
+        const node=document.createElement('span');
+        node.innerHTML=toyArt(id);
+        return [word,node.firstElementChild,talk(id,word)];
+      }
+      case 'move': {
+        const node=document.createElement('span');
+        node.className='little-pal';
+        node.innerHTML=tinyFriend(id);
+        return [moves[id],node,r.question[0]];
+      }
+      case 'match': return [word,gamePicture('shapes',word),colorVoice(word)];
+    }
+  }
+  function replayReview(button,cue) {
+    const tip=el('.review-tip');
+    if (labels.checked) tip.textContent=cue.text;
+    for (const old of play.querySelectorAll('.listening')) old.classList.remove('listening');
+    button.classList.add('listening');
+    tell(cue).then(done=>{ if (done) button.classList.remove('listening'); });
+  }
+  function showReview() {
+    const coloring=game.mode==='paint';
+    play.classList.add('finished');
+    finish.hidden=false;
+    stage.hidden=!coloring;
+    pictures.hidden=coloring;
+    el('.review-tip').textContent=coloring ? 'Chạm vào tranh để nghe lại nhé!' : 'Chạm hình và nói cùng mình nhé!';
+    el('#play-again span').textContent=coloring?'Tô tiếp':'Chơi nữa';
+    if (coloring) {
+      for (const area of stage.querySelectorAll('[data-paint]')) {
+        const name=area.dataset.paint;
+        const cue=voice('review-'+name,books[game.index][name]+' '+name);
+        warmUp(cue.src);
+        area.setAttribute('aria-label',cue.text);
+        area.dataset.review=name;
+        area.addEventListener('click',()=>replayReview(area,cue));
+        area.addEventListener('keydown', e=>{
+          if (e.key==='Enter' || e.key===' ') replayReview(area,cue);
+        });
+      }
+    } else {
+      stage.replaceChildren();
+      for (const r of game.reviews) {
+        const [title,picture,cue]=reviewItem(r);
+        warmUp(cue.src);
+        const button=document.createElement('button');
+        button.type='button';
+        button.dataset.review=r.answer;
+        button.lang='en';
+        button.setAttribute('aria-label',title);
+        const art=document.createElement('span');
+        art.className='review-art';
+        art.append(picture);
+        const caption=document.createElement('span');
+        caption.className='review-name';
+        caption.textContent=title;
+        button.append(art,caption);
+        button.onclick=()=>replayReview(button,cue);
+        pictures.append(button);
+      }
+    }
+    shop.hidden=!game.reviews.every(r=>r.targetWord?.topic==='fruits');
+    el('#finish-title').focus({preventScroll:true});
+  }
+  shop.onclick=()=>{
+    hush();
+    const shoppingList=game.reviews.map(r=>r.targetWord.word);
+    screens.enter(()=>{
+      exploring.close();
+      exploring=null;
+      world.hidden=true;
+      play.hidden=false;
+      shop.focus({preventScroll:true});
+    });
+    play.hidden=true;
+    world.hidden=false;
+    exploring=openTinyWorld({world,tell,hush,motionOn,shoppingList,exit:()=>screens.back()});
+  };
+  el('#finish-home').onclick=()=>screens.home();
+  el('#play-again').onclick=()=>{
+    if (game.plan) {
+      // Let the child revisit tricky words before changing the set.
+      const ordered=shuffled(game.reviews).sort((a,b)=>Number(b.helped)-Number(a.helped));
+      game.plan.targets=ordered.map(r=>r.targetWord);
+    }
+    game.step=0;
+    game.reviews=[];
+    next();
+    replay.focus({preventScroll:true});
+  };
 
   // Use the lesson painter for every game piece, including its crop and SVG layers.
   function gamePicture(topic, word, index = 0, alternate = false) {
@@ -370,6 +478,14 @@
     lastBoard = choices.map(card => card.word);
     return shuffled(choices);
   }
+  function practicePictures(plan,answer,count) {
+    const choices = [answer];
+    for (const item of [...shuffled(plan.targets),...shuffled(plan.pool)]) {
+      if (choices.length === count) break;
+      if (!choices.some(old=>old.word===item.word)) choices.push(item);
+    }
+    return shuffled(choices);
+  }
   function choiceCount() {
     if (level.value === 'challenge') return [3,4,6][game.step];
     if (level.value === 'start') return game.streak < 2 ? 2 : 3;
@@ -396,9 +512,7 @@
     const count = choiceCount();
     // Start with the pictures the child touched, then add familiar distractors.
     const choices = plan
-      ? shuffled([plan.targets[game.step],
-          ...new Set([...shuffled(plan.targets),...shuffled(plan.pool)])]
-          .filter((item,i)=>i===0 || item.word!==word).slice(0,count))
+      ? practicePictures(plan,plan.targets[game.step],count)
       : mixedPictures(topic,word,count,upcoming.word);
     const pack = document.createElement('div');
     pack.className='find-pack pack-'+choices.length;
@@ -502,12 +616,16 @@
     if (near || Math.hypot(d.offsetX,d.offsetY)<32) feed(d.dish,d.offsetX,d.offsetY);
     else ask();
   }
+  function foodName(id) {
+    const title=cap(id);
+    if (id==='bone' || id==='bamboo') return voice('food-'+id,title);
+    return lessonBank.fruits.includes(title) ? colorVoice(title) : talk(id,title);
+  }
   async function feed(dish,dx=0,dy=0) {
     if (dish.dataset.food!==round.answer) {
       const id=dish.dataset.food;
       const title=cap(id);
-      const name = ['bone','bamboo'].includes(id) ? voice('food-'+id,title) :
-        lessonBank.fruits.includes(title) ? colorVoice(title) : talk(id,title);
+      const name=foodName(id);
       return retry(dish,[name,voice('again','Try again!')],title+'. Try again!');
     }
     const hungry=el('#hungry'), bite=el('#hungry .bite');
@@ -545,6 +663,7 @@
   function hideScene() {
     const word=deal('hide',lessonBank.animals);
     const name=wordSlug(word);
+    round.targetWord={topic:'animals',word};
     const call={src:lessonAudio('animals',word).effects[0]};
     warmUp(call.src);
     warmUp(voice('peek-'+name).src);
