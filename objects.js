@@ -142,3 +142,101 @@ function toyArt(name) {
     default:return houseToy(name);
   }
 }
+
+// Each piece starts with its socket's exact outline. During a successful
+// drop the moving piece and the copy in the socket briefly share the page.
+function matchArt(shape) {
+  const name = shape[0].toUpperCase() + shape.slice(1);
+  const outline = cutouts[name]?.[1];
+  if (!outline) return '';
+  const prefix = 'piece-' + (matchArt.serial = (matchArt.serial || 0) + 1) + '-';
+  const defs = [];
+  const glaze = (top, middle, bottom) => {
+    const id = prefix + defs.length;
+    defs.push(`<linearGradient id="${id}" x2=".35" y2="1">
+      <stop stop-color="${top}"/><stop offset=".53" stop-color="${middle}"/><stop offset="1" stop-color="${bottom}"/>
+    </linearGradient>`);
+    return 'url(#' + id + ')';
+  };
+  const layer = (fill, border, width = 2, move = '') =>
+    `<g fill="${fill}" stroke="${border}" stroke-width="${width}" transform="${move}">${outline}</g>`;
+  let art;
+  switch (shape) {
+    case 'heart': {
+      const sweets = [[33,36,-47],[50,47,35],[75,34,25],[90,44,-42],[64,64,-16],[42,62,53],[78,58,-61],[59,82,15],[30,49,11],[64,43,-30]];
+      art = layer('#c17235','#a55528',2,'translate(0 4)') +
+        layer(glaze('#fff1ad','#ffbf68','#e99341'),'#c47736') +
+        layer(glaze('#ffd3e1','#ff8fae','#ed4674'),'#d65e63',2,'translate(8 7) scale(.87)') +
+        layer('none','#fff6e5',2.8,'translate(12 11) scale(.8)') + `
+        <path d="M24 38Q28 24 41 30" fill="none" stroke="#fff1ee" stroke-width="3"/>
+        ${sweets.map(([x,y,a],i)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M-3 0h6"
+          stroke="${['#fff576','#ec3065','#fffceb','#56e4ed','#a46ada'][i%5]}" stroke-width="3.8"/>`).join('')}
+        <g fill="#fffad8"><circle cx="50" cy="36" r="1.7"/><circle cx="68" cy="53" r="2"/>
+          <circle cx="54" cy="70" r="2.3"/><circle cx="43" cy="51" r="1.6"/></g>`;
+      break;
+    }
+    case 'diamond':
+      art = `<path d="M60 109C75 125 91 96 109 105" fill="none" stroke="#944466" stroke-width="2"/>
+        <path d="M72 114l-5-6 1 12 4-6 7 5-2-12Z" fill="#ffcc26" stroke="#e98427"/>
+        <path d="M94 105l-8-4 4 12 4-8 7 4-4-11Z" fill="#fd6988" stroke="#cd305c"/>` +
+        layer('#f9cb37','#315786',3) + `
+        <path fill="${glaze('#ffb59d','#fc6258','#df284f')}" d="M60 5L17 58H60Z"/>
+        <path fill="${glaze('#fff38a','#ffda34','#fea316')}" d="M60 5L103 58H60Z"/>
+        <path fill="${glaze('#5ee4fb','#2895ee','#5156ce')}" d="M60 111L17 58H60Z"/>
+        <path fill="${glaze('#88ecaf','#1ec399','#089ab3')}" d="M60 111L103 58H60Z"/>
+        <path d="M60 6V109M18 58H102" fill="none" stroke="#fff8d9" stroke-width="2.2"/>
+        <g fill="none" stroke="white" opacity=".8" stroke-width="1.4" stroke-dasharray="2 4"
+           transform="translate(6 6) scale(.9)">${outline}</g>
+        <circle cx="60" cy="58" r="5" fill="#ffb522" stroke="white" stroke-width="2"/>`;
+      break;
+    case 'crescent':
+      art = layer('#eca021','#e59026',2,'translate(0 3)') +
+        layer(glaze('#fffcc5','#ffe450','#ffb825'),'#eeb334') + `
+        <path d="M20 53Q25 18 63 13" fill="none" stroke="#ffffda" stroke-width="5"/>
+        ${[[34,43,7],[52,25,3.5],[38,73,4],[57,86,9],[83,89,4.7],[42,53,2.8],[29,62,2.5]]
+          .map(([x,y,r])=>`<circle cx="${x}" cy="${y+1.8}" r="${r}" fill="#fff6a0"/>
+            <circle cx="${x}" cy="${y}" r="${r}" fill="#f6a225"/>
+            <circle cx="${x+1}" cy="${y+1}" r="${r*.8}" fill="#ffc039"/>`).join('')}
+        <path d="M71 68q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" fill="white"/>`;
+      break;
+    case 'semicircle':
+      art = layer('#20804d','#1c7843',2,'translate(0 3)') +
+        layer(glaze('#a7da45','#4cc44b','#29ab60'),'#1b9655') + `
+        <path d="M12 85a48 48 0 0 1 96 0" fill="#f8ffb5"/>
+        <path d="M16 85a44 44 0 0 1 88 0" fill="${glaze('#ff9282','#ff5755','#e9374c')}"/>
+        <path d="M24 68Q31 53 47 49" stroke="#ffb79f" stroke-width="2.5" fill="none"/>
+        ${[-70,-46,-23,0,23,46,70].map(a=>`<g transform="rotate(${a} 60 85)">
+          <path d="M60 61c-11-14 11-14 0 0" fill="#662937"/>
+          <path d="M59 54v1.7" stroke="#ffc7b8" stroke-width="1.5"/></g>`).join('')}
+        <path d="M41 77l6-4M60 76v-6M79 77l-6-4" fill="none" stroke="#ffe0ab" stroke-width="2.4"/>`;
+      break;
+    case 'pentagon':
+      art = layer('#cf6441','#96412f',2,'translate(0 3)') +
+        layer(glaze('#ffe696','#fff3b7','#ffb75b'),'#a75537') + `
+        <path d="M12 50L60 15 108 50" fill="none" stroke="#dd8c49" stroke-width="6"/>
+        <path d="M60 5L114 44 110 54 60 18 10 54 6 44Z" fill="${glaze('#ff947c','#ff5341','#da3e35')}" stroke="#b6422d" stroke-width="2.5"/>
+        <path d="M12 44L60 9 84 26" fill="none" stroke="#ffb885" stroke-width="2.6"/>
+        <path d="M48 106V80a12 12 0 0 1 24 0V106Z" fill="${glaze('#45d3bd','#16b9aa','#108787')}" stroke="#9f4d2c" stroke-width="2.4"/>
+        <circle cx="66" cy="89" r="2.6" fill="#ffe266" stroke="#ae6628"/>
+        <circle cx="60" cy="43" r="9" fill="#69c6ff" stroke="#c16c3e" stroke-width="3"/>
+        <path d="M52 43h16M60 35v16" stroke="#fffde6" stroke-width="2.5"/>
+        ${[25,77].map(x=>`<g transform="translate(${x} 58)">
+          <rect width="18" height="21" rx="2" fill="#78ccf3" stroke="#c27440" stroke-width="2"/>
+          <path d="M9 1V20M1 10h16M-1 21h20" stroke="#fffdf7" stroke-width="3"/></g>`).join('')}`;
+      break;
+    case 'hexagon': {
+      const amber = glaze('#d97419','#ffae13','#ffdf37');
+      art = layer('#f28a1b','#b9580c',2,'translate(0 4)') +
+        layer(glaze('#fff9a6','#ffdf43','#ffb722'),'#e8941f') + `
+        <path d="M11 54L34 14H82" fill="none" stroke="#fffcd7" stroke-width="3.5"/>
+        ${[[60,58],[85,43.5],[85,72.5],[60,87],[35,72.5],[35,43.5],[60,29]].map(([x,y])=>
+          `<g transform="translate(${x} ${y})">
+            <path d="M-7-12H7L14 0 7 12H-7L-14 0Z" fill="${amber}" stroke="#ffed67" stroke-width="2"/>
+            <path d="M-8 3L-5 8H4" fill="none" stroke="#fff89c" stroke-width="2.4"/>
+          </g>`).join('')}`;
+      break;
+    }
+    default: return '';
+  }
+  return `<span class="art-piece" aria-hidden="true"><svg viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round"><defs>${defs.join('')}</defs>${art}</svg></span>`;
+}

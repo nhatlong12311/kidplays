@@ -189,20 +189,11 @@ body.meadow .sky svg { display:none; }
 .nudge { animation:nudge .38s; }
 .hint { animation:guide .7s ease-in-out 3; }
 @keyframes guide { 50% { box-shadow:0 0 0 .85vmin #ffc333,0 0 0 1.45vmin #fff,0 4px 12px #34537c42; } }
-.play-pet,.play-item { display:block; width:100%; aspect-ratio:1; position:relative; pointer-events:none; }
+.play-picture,.play-item { display:block; width:100%; aspect-ratio:1; position:relative; pointer-events:none; }
 .play-item { background:url("art/play-items.webp") var(--left) var(--top) / 300% 300% no-repeat; }
-.play-pet .picture { position:absolute; inset:0; width:100%; max-width:100%; display:block; }
-.play-pet .toy { width:100%; }
-.play-pet.alternate .toy::before { opacity:0; }
-.play-pet.alternate .toy::after { opacity:1; }
-.play-pet.cat .toy::before { --x:1%; }
-.play-pet.dog .toy::before { --x:34.5%; clip-path:inset(0 5% 0 2%); }
-.play-pet.dog .toy::after { clip-path:inset(0 0 3%); }
-.play-pet.rabbit .toy::before { inset:0 -2%; background-size:384.615% 200%; --x:67.35%; clip-path:inset(0 0 4%); }
-.play-pet.duck .toy::before { clip-path:inset(0 0 0 5%); }
-.play-pet.monkey .toy::before { --y:96.6%; }
-.play-pet.monkey .toy::after { --x:65%; }
-
+.play-picture .picture { position:absolute; inset:0; width:100%; max-width:100%; display:block; }
+.play-picture { --accent:#369be8; }
+.play-picture .toy { width:100%; }
 /* Find it! */
 .find-pack {
   width:100%; height:96%; align-self:center;
@@ -223,9 +214,12 @@ body.meadow .sky svg { display:none; }
 .find-pack button:nth-child(3n) { background:radial-gradient(#f4ffff,#c7eeff); }
 .find-pack button:nth-child(4n) { background:radial-gradient(#f1fff9,#c5ffdc); }
 .find-pack button:nth-child(5) { background:radial-gradient(#fcf8ff,#e7d9fd); }
-.find-pack .play-pet { width:auto; height:90%; max-width:93%; }
+/* Neutral frames keep the colors distinct from the backgrounds. */
+[data-topic=colors] .find-pack button { background:radial-gradient(#fff,#eff5fc); }
+[data-topic=colors] .find-pack button[data-word=white] { background:radial-gradient(#e4f5ff,#cce4f7); }
+.find-pack .play-picture { width:auto; height:90%; max-width:93%; }
 @supports (height:1cqh) {
-  .find-pack .play-pet { width:min(92cqw,90cqh); height:min(92cqw,90cqh); }
+  .find-pack .play-picture { width:min(92cqw,90cqh); height:min(92cqw,90cqh); }
 }
 .find-pack button:active { translate:0 3px; }
 .find-pack .found { animation:game-pop .5s ease-out; box-shadow:0 0 0 .9vmin #38c980,0 1vmin 2vmin #2284794a; z-index:2; }
@@ -243,7 +237,7 @@ body.meadow .sky svg { display:none; }
 }
 .diner { height:100%; width:100%; display:flex; justify-content:center; align-items:center; }
 #hungry { height:100%; aspect-ratio:1; max-width:56vw; position:relative; display:grid; place-items:center; }
-#hungry .play-pet { height:100%; animation:breathe 3.6s ease-in-out infinite; transform-origin:50% 90%; }
+#hungry > .play-picture { height:100%; animation:breathe 3.6s ease-in-out infinite; transform-origin:50% 90%; }
 #hungry:before,.grove button:before {
   content:""; position:absolute; width:72%; height:8%; left:14%; bottom:3%;
   background:radial-gradient(ellipse,#46620c52,transparent 70%); border-radius:100%;
@@ -268,11 +262,11 @@ body.meadow .sky svg { display:none; }
   touch-action:none;
 }
 .dishes button:active, .dishes .lift, .dishes .served { z-index:4; }
-.dishes button .play-item { transition:transform .2s; }
-.dishes .lift .play-item,.dishes .served .play-item { transition:none; }
-.dishes button:not(.lift):not(.served):active .play-item { transform:scale(1.07); }
+.dishes button > span { transition:transform .2s; }
+.dishes .lift > span,.dishes .served > span { transition:none; }
+.dishes button:not(.lift):not(.served):active > span { transform:scale(1.07); }
 .dishes .served { background:#fff7d9ac; border-color:#fff; }
-#hungry.eating .play-pet { animation:chomp .21s ease-in-out 3, happy .75s .77s ease-out; }
+#hungry.eating > .play-picture { animation:chomp .21s ease-in-out 3, happy .75s .77s ease-out; }
 @keyframes chomp { 55% { transform:translateY(1.4%) rotate(3deg); } }
 @keyframes happy { 40% { transform:translateY(-6%) rotate(-4deg); } 70% { transform:rotate(3deg); } }
 .eating .wish { display:none; }
@@ -306,13 +300,13 @@ body.meadow .sky svg { display:none; }
   transform-origin:center 82%; border-radius:40%;
 }
 .grove button:before { width:94%; left:3%; bottom:14%; }
-.grove .play-pet {
+.grove .play-picture {
   position:absolute; bottom:28%; left:11%; width:78%;
   clip-path:ellipse(57% 41% at 50% 0%); transition:bottom .53s cubic-bezier(.2,.7,.26,1.26),clip-path .37s;
   animation:peeping 2.65s ease-in-out infinite;
 }
 .grove .play-item { transform-origin:50% 80%; transition:transform .46s ease-out,opacity .46s; }
-.grove .uncovered .play-pet { bottom:36%; clip-path:ellipse(140% 140% at 50% 0%); animation:none; }
+.grove .uncovered .play-picture { bottom:36%; clip-path:ellipse(140% 140% at 50% 0%); animation:none; }
 .grove .uncovered .play-item { transform:translateY(23%) scale(.84); }
 .grove .empty { opacity:.57; }
 .grove .rustling .play-item, .grove button:active .play-item { animation:leaves-rustle .4s ease-in-out 3; }
