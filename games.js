@@ -4,10 +4,14 @@
   const lessons = el('#lessons'), menu = el('#game-menu'), play = el('#play-game');
   const stage = el('#game-stage'), line = el('#game-line'), replay = el('#replay');
   const finish = el('#game-finish'), prizes = el('#prizes'), sparks = el('#game-sparks');
-  const animals = topics.animals.map(name => name.toLowerCase());
+  // Food, animal, bite point (% of illustration), spoken request and original tile.
   const meals = {
-    carrot: ['rabbit', 78, 39], banana: ['monkey', 62, 33], bamboo: ['panda', 47, 46],
-    apple: ['elephant', 22, 39], fish: ['cat', 60, 19], bone: ['dog', 50, 30]
+    carrot: ['Rabbit',78,39,'a carrot',0], banana: ['Monkey',62,33,'a banana',1],
+    bamboo: ['Panda',47,46,'some bamboo',2], apple: ['Elephant',22,39,'an apple',3],
+    fish: ['Cat',60,19,'a fish',4], bone: ['Dog',50,30,'a bone',5],
+    mango: ['Elephant',22,39,'a mango'], blueberries: ['Bear',74,46,'some blueberries'],
+    pear: ['Horse',90,25,'a pear'], leaves: ['Giraffe',62,20,'some leaves'],
+    peach: ['Pig',10,26,'a peach'], strawberry: ['Goat',80,23,'a strawberry']
   };
   const food = Object.keys(meals);
   const books = [
@@ -15,17 +19,9 @@
     {boat: 'Blue', flag: 'Red', fish: 'Orange'},
     {flower: 'Pink', butterfly: 'Purple', snail: 'Brown'}
   ];
-  const requests = ['a carrot', 'a banana', 'some bamboo', 'an apple', 'a fish', 'a bone'];
   const praise = {great:'Great job!', yay:'Well done!', beauty:'Wow! Beautiful!', yummy:'Yummy! Thank you!'};
   const cap = word => word[0].toUpperCase() + word.slice(1);
-  const shuffled = list => {
-    const items = list.slice();
-    for (let i=items.length-1; i>0; i--) {
-      const j = Math.floor(Math.random()*(i+1));
-      [items[i],items[j]] = [items[j],items[i]];
-    }
-    return items;
-  };
+  const shuffled = list => shuffleLesson(list.slice());
   const motionOn = () => motion.checked && !reduced.matches;
   function preferences() {
     play.classList.toggle('no-words', !labels.checked);
@@ -135,15 +131,12 @@
     menu.hidden = false;
     el('#games-home').focus({preventScroll:true});
     // Preload short instructions, including the first tap on a new iPad session.
-    for (const animal of animals) {
-      warmUp(voice('find-'+animal).src);
-      warmUp(sound(animal).src);
-    }
+    prepareFind();
     for (const name of food) warmUp(voice('feed-'+name).src);
     for (const name of ['apple','boat','flower']) warmUp(voice('paint-'+name).src);
     warmUp(voice('hiding').src);
     for (const id of ['hungry','thirsty','sleepy','dirty','cold','sad','clap','nose-action','stomp','up','jump','wave']) warmUp(talk(id).src);
-    for (const id of ['circle','triangle','square','rectangle','oval','star']) warmUp(talk('match-'+id).src);
+    for (const id of Object.keys(pairings)) warmUp(talk('match-'+id).src);
     for (const name of ['crunch','munch','rustle','peek','splash','pick','star','win','fly','pop']) warmUp(fx(name).src);
     for (const name of ['again','great','yay','beauty','yummy','all-done']) warmUp(voice(name).src);
     tell(fx('pop'));
@@ -175,13 +168,14 @@
   window.addEventListener('pagehide',hush);
 
   // Deal every item once before building a new shuffled deck.
-  function deal(key, choices) {
+  function deal(key, choices, avoid = []) {
     const deck = decks[key] ||= [];
     if (!deck.length) {
       deck.push(...shuffled(choices));
       if (deck[0] === deck.last) deck.push(deck.shift());
     }
-    return deck.last = deck.shift();
+    const index = deck.findIndex(item => !avoid.includes(item));
+    return deck.last = deck.splice(Math.max(0, index), 1)[0];
   }
   function start(mode) {
     clearStage();
@@ -214,6 +208,7 @@
     play.classList.remove('success');
     replay.disabled = false;
     delete play.dataset.ink;
+    delete play.dataset.topic;
     ({find:findScene, feed:feedScene, hide:hideScene, paint:paintScene,
       care:careScene, move:moveScene, match:matchScene})[game.mode]();
     play.dataset.answer = String(round.answer);
@@ -295,12 +290,25 @@
     tell(fx('win'),voice('all-done','You did it!'));
   }
 
-  // Each animal is painted in two poses on the same sheets as the lessons.
-  const poses = {cat:1,dog:0,rabbit:1,duck:0,elephant:0,lion:1,monkey:1,panda:0};
-  function critter(name, pose=poses[name]) {
-    const id = animals.indexOf(name);
-    return '<span class="play-pet '+name+(pose ? ' alternate' : '')+'" data-topic="animals" aria-hidden="true" style="--x:'+
-      (id%4)*100/3+'%;--y:'+(id<4 ? 0 : 100)+'%"><span class="picture"><span class="toy"></span></span></span>';
+  // Use the lesson painter for every game piece, including its crop and SVG layers.
+  function gamePicture(topic, word, index = 0, alternate = false) {
+    const picture = document.createElement('span');
+    picture.className = 'play-picture';
+    picture.dataset.topic = topic;
+    picture.setAttribute('aria-hidden','true');
+    picture.innerHTML = '<span class="picture"><span class="toy"></span></span>';
+    drawLessonCard(picture, topic, word, index);
+    if (alternate) picture.classList.add('alternate');
+    return picture;
+  }
+  function foodPicture(name) {
+    const tile = meals[name][4];
+    if (tile !== undefined || name === 'leaves') {
+      const holder = document.createElement('span');
+      holder.innerHTML = name === 'leaves' ? toyArt(name) : item(tile);
+      return holder.firstElementChild;
+    }
+    return gamePicture('fruits', cap(name));
   }
   function item(index) {
     return '<span class="play-item" aria-hidden="true" style="--left:'+(index%3)*50+'%;--top:'+Math.floor(index/3)*50+'%"></span>';
@@ -309,56 +317,99 @@
     return shuffled([right,...shuffled(all.filter(n=>n!==right)).slice(0,count-1)]);
   }
 
+  // One shuffled cycle of seven topics, with a separate word deck for each.
+  // Avoid both recent topics even when a three-star game crosses a cycle boundary.
+  const recentTopics = [];
+  const pluralWords = ['Grapes','Blueberries','Cherries','Shoes','Scissors','Teeth','Toes'];
+  let upcoming;
+  function prepareFind() {
+    if (upcoming) return;
+    const topic = deal('find-topics', Object.keys(lessonBank), recentTopics);
+    const word = deal('find-'+topic, lessonBank[topic]);
+    const color = topic === 'colors';
+    const question = color ? 'Find the color '+word.toLowerCase()+'!' :
+      'Where '+(pluralWords.includes(word) ? 'are' : 'is')+' the '+word.toLowerCase()+'?';
+    const cue = voice('find-'+(color ? 'color-' : '')+wordSlug(word), question);
+    upcoming = {topic, word, cue};
+    warmUp(cue.src);
+  }
+
+  // Don't offer a sailboat as a wrong answer to "Where is the boat?".
+  const similarPictures = [
+    ['Boat','Sailboat'], ['Car','Police car','Taxi'], ['Truck','Fire truck','Dump truck'],
+    ['Bird','Penguin','Rooster','Chick','Duck'], ['Head','Hair'], ['Foot','Toes','Leg'],
+    ['Knee','Leg'], ['Arm','Elbow'], ['Hand','Finger'], ['Mouth','Tongue','Teeth','Chin'],
+    ['Pentagon','Hexagon']
+  ];
   function findScene() {
-    const answer = round.answer = deal('find',animals);
+    prepareFind();
+    const {topic, word, cue} = upcoming;
+    upcoming = null;
+    recentTopics.unshift(topic);
+    recentTopics.length = Math.min(2, recentTopics.length);
+    play.dataset.topic = topic;
+    round.answer = wordSlug(word);
+    round.question = [cue];
     const count = [3,4,6][game.step];
     const pack = document.createElement('div');
     pack.className='find-pack pack-'+count;
     stage.append(pack);
-    for (const name of options(animals, answer, count)) {
-      if (name!==answer) warmUp(voice('try-'+name).src);
+    const pool = lessonBank[topic].filter(candidate =>
+      !similarPictures.some(group => group.includes(word) && group.includes(candidate)));
+    options(pool,word,count).forEach((choice,index) => {
+      const slug = wordSlug(choice);
+      const audio = lessonAudio(topic, choice);
+      const noun = {src:audio.voice,text:choice};
       const option = document.createElement('button');
-      option.dataset.topic='animals';
-      option.dataset.animal = name;
-      option.setAttribute('aria-label',cap(name));
+      option.dataset.topic = topic;
+      option.dataset.word = slug;
+      option.setAttribute('aria-label',choice);
       option.lang = 'en';
-      option.innerHTML = critter(name);
+      const picture = gamePicture(topic,choice,index);
+      option.append(picture);
       pack.append(option);
-      if (name===answer) round.hint = () => pulse(option,'hint');
+      const right = choice === word;
+      const original = topics.animals.includes(choice);
+      const retryText = original ? "That's "+(slug==='elephant'?'an ':'a ')+slug+'. Try again!' :
+        choice+'. Try again!';
+      const wrongCues = original ? [voice('try-'+slug,retryText)] : [noun,voice('again','Try again!')];
+      if (right) {
+        round.hint = () => pulse(option,'hint');
+        warmUp(noun.src);
+        warmUp(audio.effects[0]);
+      } else warmUp(wrongCues[0].src);
       option.onclick = () => {
         if (round.locked) return;
-        if (name!==answer) {
-          const text = "That's "+(name==='elephant'?'an ':'a ')+name+'. Try again!';
-          return retry(option, [voice('try-'+name,text)],text);
-        }
+        if (!right) return retry(option,wrongCues,retryText);
         const r = earn(option);
         option.classList.add('found');
-        const pet = option.firstElementChild;
-        // Start moving right as the animal calls back.
-        if (name!=='panda') pet.classList.toggle('alternate');
-        if (motionOn()) ongoingAction = showAction(pet,cap(name),1250);
+        if (original && choice!=='Panda') picture.classList.add('alternate');
+        if (motionOn()) ongoingAction = showAction(picture,choice,1250);
         const cheer = game.step % 2 ? 'yay':'great';
-        line.textContent = praise[cheer];
-        advance(r,[sound(name),voice(cheer,praise[cheer]),fx('star')]);
+        line.textContent = choice+'! '+praise[cheer];
+        advance(r,[{src:audio.effects[0]},noun,voice(cheer,praise[cheer])]);
       };
-    }
-    round.question = [voice('find-'+answer,'Where is the '+answer+'?')];
+    });
+    prepareFind();
   }
 
   function feedScene() {
     const answer = round.answer = deal('feed',food);
-    const [name,x,y] = meals[answer];
-    round.question = [voice('feed-'+answer,'I want '+requests[food.indexOf(answer)]+'!')];
-    stage.innerHTML = '<div class="diner"><div id="hungry">'+critter(name, name==='monkey'?0:poses[name])+
-      '<span class="bite" style="left:'+x+'%;top:'+y+'%"></span><span class="wish">'+item(food.indexOf(answer))+
-      '</span></div></div><div class="dishes"></div>';
+    const [name,x,y,request] = meals[answer];
+    round.question = [voice('feed-'+answer,'I want '+request+'!')];
+    stage.innerHTML = '<div class="diner"><div id="hungry">'+
+      '<span class="bite" style="left:'+x+'%;top:'+y+'%"></span><span class="wish"></span>'+
+      '</div></div><div class="dishes"></div>';
+    const hungry = stage.querySelector('#hungry');
+    hungry.prepend(gamePicture('animals',name,0,['Cat','Rabbit'].includes(name)));
+    hungry.querySelector('.wish').append(foodPicture(answer));
     const tray = stage.querySelector('.dishes');
     for (const snack of options(food,answer,3)) {
       const dish = document.createElement('button');
       dish.dataset.food=snack;
       dish.lang='en';
       dish.setAttribute('aria-label',cap(snack));
-      dish.innerHTML=item(food.indexOf(snack));
+      dish.append(foodPicture(snack));
       dish.onpointerdown=grab;
       dish.onpointermove=drag;
       dish.onpointercancel=dish.onlostpointercapture=e=>{
@@ -432,15 +483,18 @@
       },ms);
     } else snack.hidden=true;
     hungry.classList.add('eating');
-    if (r.answer==='banana') hungry.querySelector('.play-pet').classList.add('alternate');
+    if (r.answer==='banana') hungry.querySelector('.play-picture').classList.add('alternate');
     hungry.insertAdjacentHTML('beforeend','<div class="love" aria-hidden="true">'+
       '<svg viewBox="0 0 36 32"><path d="M18 30C-19 7 11 -6 18 8C25 -6 55 7 18 30" stroke="white" stroke-width="2" fill="#ff627c"/></svg>'.repeat(3)+'</div>');
     line.textContent=praise.yummy;
-    advance(r,[fx(['banana','fish'].includes(r.answer)?'munch':'crunch'),voice('yummy',praise.yummy),fx('star')],1900);
+    advance(r,[fx(['banana','fish','mango','blueberries','peach','strawberry'].includes(r.answer)?'munch':'crunch'),voice('yummy',praise.yummy),fx('star')],1900);
   }
 
   function hideScene() {
-    const name=deal('hide',animals);
+    const word=deal('hide',lessonBank.animals);
+    const name=wordSlug(word);
+    const call={src:lessonAudio('animals',word).effects[0]};
+    warmUp(call.src);
     warmUp(voice('peek-'+name).src);
     const index=round.answer=game.spots[game.step];
     stage.innerHTML='<div class="grove"></div>';
@@ -451,7 +505,7 @@
       spot.setAttribute('aria-label',['Bụi hoa','Gốc cây','Giỏ mây'][prop-6]);
       if (i===index) {
         spot.dataset.topic='animals';
-        spot.innerHTML=critter(name);
+        spot.append(gamePicture('animals',word,0,['Cat','Rabbit','Lion','Monkey'].includes(word)));
         round.hint=()=>pulse(spot,'rustling');
       }
       spot.insertAdjacentHTML('beforeend',item(prop));
@@ -464,14 +518,14 @@
         }
         const r=earn(spot);
         spot.classList.add('uncovered');
-        if (motionOn()) ongoingAction=showAction(spot.firstElementChild,cap(name),1450);
-        const text='Peekaboo! It’s '+(name==='elephant'?'an ':'a ')+name+'!';
+        if (motionOn()) ongoingAction=showAction(spot.firstElementChild,word,1450);
+        const text='Peekaboo! It’s '+(/^[aeiou]/.test(name)?'an ':'a ')+name+'!';
         line.textContent=text;
-        advance(r,[fx('peek'),voice('peek-'+name,text),sound(name)]);
+        advance(r,[fx('peek'),voice('peek-'+name,text),call]);
       };
       grove.append(spot);
     });
-    round.question=[voice('hiding','Who’s hiding?'),fx('rustle'),sound(name)];
+    round.question=[voice('hiding','Who’s hiding?'),fx('rustle'),call];
   }
 
   function paintScene() {
@@ -628,15 +682,17 @@
     };
   }
 
-  const pairings={circle:'ball',triangle:'pizza',rectangle:'book',square:'box',oval:'mirror',star:'star'};
+  const pairings={circle:'ball',triangle:'pizza',rectangle:'book',square:'box',oval:'mirror',star:'star',
+    heart:'cookie',diamond:'kite',crescent:'moon',semicircle:'watermelon',pentagon:'house',hexagon:'honeycomb'};
   function matchScene() {
     const shapes=Object.keys(pairings);
     const shape=round.answer=deal('match',shapes), item=pairings[shape];
-    const term=item==='star'?colorVoice('Star'):talk(item,cap(item));
+    const term=['star','watermelon'].includes(item) ? colorVoice(cap(item)) : talk(item,cap(item));
+    const artwork=()=>matchArt(shape) || toyArt(item);
     round.question=[talk('match-'+shape,'Find the '+shape+'!'),term];
     warmUp(term.src);
     warmUp(noise('fit').src);
-    stage.innerHTML='<div id="sockets"></div><button id="piece" lang="en" aria-label="'+item+'">'+toyArt(item)+'</button>';
+    stage.innerHTML='<div id="sockets"></div><button id="piece" lang="en" aria-label="'+item+'">'+artwork()+'</button>';
     const sockets=stage.firstElementChild, piece=stage.lastElementChild;
     for (const key of options(shapes,shape,3)) {
       const slot=document.createElement('button');
@@ -655,7 +711,7 @@
         slot.classList.add('matched');
         setTimeout(()=>{
           if (r!==round) return;
-          slot.insertAdjacentHTML('beforeend',toyArt(item));
+          slot.insertAdjacentHTML('beforeend',artwork());
           piece.style.visibility='hidden';
         },motionOn()?290:0);
         advance(r,[noise('fit'),colorVoice(cap(key)),fx('star')]);

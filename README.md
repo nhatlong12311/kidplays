@@ -8,7 +8,7 @@ TinyTalk là ứng dụng web dành cho trẻ nhỏ trên iPad. Bé chạm vào 
 2. Khi còn Wi-Fi, **mở TinyTalk từ biểu tượng trên Màn hình chính**. Safari và ứng dụng đã cài có thể dùng hai vùng lưu trữ riêng. Giữ ứng dụng mở trong lần tải đầu.
 3. Đợi dấu tích xanh bên cạnh bánh răng. Trong **Cài đặt** sẽ có dòng **Sẵn sàng chơi ngoại tuyến**. Bé có thể dùng cả bảy chủ đề, trang vẽ và tám trò chơi mà không phải mở thử từng mục trước.
 
-Ứng dụng tự lưu khoảng 16,4 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
+Ứng dụng tự lưu khoảng 19 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
 
 ## Chạy trên máy
 
@@ -26,6 +26,10 @@ python3 -m http.server 3000 --bind 127.0.0.1
 - Mỗi lượt có 8 hình khác nhau. Bé chạm vào hình để nghe lại, chạm **Đổi hình** hoặc chạm lại tên chủ đề để xem lượt tiếp theo. Mỗi chủ đề có thứ tự ngẫu nhiên riêng được lưu trên máy. Với màu sắc và hình dạng, mỗi lượt mới có 4 thẻ mới và 4 thẻ ôn lại.
 - **Bé vẽ** có bút nhiều màu, ba cỡ nét, tẩy và hoàn tác.
 - **Bé chơi** gồm Tìm đúng hình, Cho thú ăn, Trốn tìm, Bé tô màu, Chăm sóc bạn, Cùng vận động, Ghép hình và Thế giới tí hon.
+
+**Tìm đúng hình** dùng đủ 136 thẻ của **Bé học**. Mỗi lượt có 3 câu hỏi tiếng Anh thuộc 3 chủ đề khác nhau. Bé lần lượt chọn trong 3, 4 rồi 6 hình cùng chủ đề. Chạm nút loa để nghe lại. Khi chạm nhầm, bé được nghe tên hình vừa chọn và thử lại, các hình vẫn ở nguyên vị trí. Khi bé chơi tiếp, trò chơi lần lượt dùng hết 7 chủ đề theo thứ tự ngẫu nhiên rồi mới trộn lại. Trong mỗi chủ đề, bé sẽ gặp hết các từ trước khi từ đó được hỏi lại trong cùng phiên chơi.
+
+**Trốn tìm** có 34 con vật để bé tìm theo âm thanh. **Cho thú ăn** có 12 món để bé chạm hoặc kéo đến miệng con vật. **Ghép hình** có 12 hình dạng gắn với đồ vật quen thuộc.
 
 Trong **Bé chơi → Thế giới tí hon**, bé có thể khám phá 64 chi tiết ở sáu địa điểm. Thử chạm vào đàn vật nuôi, cho bò ăn cỏ khô, làm trứng nở hoặc chạm vào cá heo. Nút loa phát lại đúng đoạn vừa nghe. Nốt nhạc bật hoặc tắt âm thanh nền. Ngôi sao gợi ý một vật để khám phá.
 
@@ -64,13 +68,15 @@ ENGINE=chromium node tests/offline.cjs
 ENGINE=webkit node tests/offline.cjs
 ```
 
-## Kiểm tra thẻ từ
+## Kiểm tra thẻ từ và trò chơi
 
-Khi máy chủ cục bộ đang chạy ở cổng 3000, chạy các lệnh sau để kiểm tra lượt đổi hình, kích thước thẻ và âm thanh trên màn hình iPad dọc và ngang.
+Khi máy chủ cục bộ đang chạy ở cổng 3000, chạy các lệnh sau để kiểm tra lượt đổi hình, kích thước thẻ và âm thanh trên màn hình iPad dọc và ngang. Bài kiểm tra trò chơi kiểm tra các bản ghi câu hỏi, thứ tự chủ đề, nút nghe lại và cách trò chơi phản hồi khi bé chọn nhầm.
 
 ```sh
 ENGINE=chromium node tests/lessons.cjs
 ENGINE=webkit node tests/lessons.cjs
+ENGINE=chromium node tests/play-words.cjs
+ENGINE=webkit node tests/play-words.cjs
 ```
 
 ## Kiểm tra Thế giới tí hon

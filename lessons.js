@@ -20,11 +20,13 @@ const cutouts = {
   Hexagon:   ['#38ad92', '<path d="M32 10H88L116 58 88 106H32L4 58Z"/>']
 };
 
+// Lessons remain in the DOM during a game. Keep each SVG's references local.
+let conceptSerial = 0;
 function drawConcept(card, id, word, index) {
   const toy = card.querySelector('.toy');
   const swatch = id === 'colors';
   const ink = swatch ? paints[word] : cutouts[word][0];
-  const prefix = id + index;
+  const prefix = id + '-' + (++conceptSerial);
   // Irregular edges and soft pools of pigment make each color a dab of paint.
   const image = swatch ? `
     <g transform="rotate(${(index*43)%80 - 40} 60 60)">
@@ -53,7 +55,7 @@ function drawConcept(card, id, word, index) {
   </svg>`;
 }
 
-// Positions in the original 4 × 2 paintings. The games use these same eight pets.
+// Positions in the original 4 × 2 paintings, shared by lessons and games.
 const topics = {
   animals: ['Cat', 'Dog', 'Rabbit', 'Duck', 'Elephant', 'Lion', 'Monkey', 'Panda'],
   fruits: ['Apple', 'Banana', 'Orange', 'Strawberry', 'Grapes', 'Watermelon', 'Pineapple', 'Pear'],

@@ -90,8 +90,9 @@ async function exercise(page) {
   await tap('#open-games');
   await tap('[data-game=find]');
   const answer = await page.locator('#play-game').getAttribute('data-answer');
-  await hear('voice/find-'+answer+'.mp3');
-  await tap('[data-animal="'+answer+'"]');
+  const topic = await page.locator('#play-game').getAttribute('data-topic');
+  await hear('voice/find-'+(topic==='colors'?'color-':'')+answer+'.mp3');
+  await tap('.find-pack button[data-word="'+answer+'"]');
   await page.locator('#prizes .earned').waitFor();
   await tap('#game-back');
   for (const game of ['feed','hide','paint','care','move','match']) {
