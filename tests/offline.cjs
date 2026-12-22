@@ -1,0 +1,180 @@
+// node tests/offline.cjs [ENGINE=chromium|webkit, TEST_URL, CHROMIUM_PATH, WEBKIT_PATH]
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
+const {once} = require('node:events');
+const {createHash} = require('node:crypto');
+const {chromium, webkit, devices} = require('playwright');
+const root = path.resolve(__dirname, '..');
+const engine = process.env.ENGINE || 'chromium';
+const mime = {
+  html:'text/html; charset=utf-8', css:'text/css', js:'text/javascript', json:'application/json',
+  webmanifest:'application/manifest+json', mp3:'audio/mpeg', woff2:'font/woff2',
+  svg:'image/svg+xml', webp:'image/webp', png:'image/png', txt:'text/plain', bin:'application/octet-stream'
+};
+
+// Use a project subpath and forbid HTTP caching so only the worker can serve a cold start.
+function serve(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  const file = url.pathname.slice('/kidplays/'.length) || 'index.html';
+  const type = mime[path.extname(file).slice(1)];
+  if (!url.pathname.startsWith('/kidplays/') || !/^[\w-][\w./-]*$/.test(file) || !type)
+    return res.writeHead(404).end();
+  fs.readFile(path.join(root,file), (error,bytes) => {
+    if (error) return res.writeHead(404).end();
+    res.writeHead(200, {'Content-Type':type, 'Cache-Control':'no-store'}).end(bytes);
+  });
+}
+
+// Observe decoded media, including blob URLs. A speech-synthesis fallback cannot pass.
+function observe() {
+  const digest = async url => {
+    const response = await fetch(url);
+    if (!response.ok) throw Error(url+' HTTP '+response.status);
+    const bytes = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+    return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+  };
+  const seen = new WeakSet(), play = HTMLMediaElement.prototype.play;
+  window.qa = {digest, playing:[], ended:[]};
+  HTMLMediaElement.prototype.play = function(...args) {
+    if (!seen.has(this)) {
+      seen.add(this);
+      for (const kind of ['playing','ended']) this.addEventListener(kind, async () => {
+        qa[kind].push(await digest(this.currentSrc || this.src));
+      }, {capture:true}); // Read the old source before the app queues the next clip.
+    }
+    return play.apply(this,args);
+  };
+}
+
+const assets = {};
+function include(file) {
+  assets[file] = createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('base64');
+}
+include('index.html');
+const html = fs.readFileSync(path.join(root,'index.html'),'utf8');
+for (const [,file] of html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css|webmanifest))"/g)) include(file);
+for (const dir of ['audio','effects','voice','talk','sounds','art','fonts']) {
+  for (const name of fs.readdirSync(path.join(root,dir))) {
+    if (/\.(mp3|webp|svg|png|woff2)$/.test(name)) include(dir+'/'+name);
+  }
+}
+const audioCount = Object.keys(assets).filter(f=>f.endsWith('.mp3')).length;
+assert(audioCount >= 347, 'Missing original audio in the checkout');
+
+async function exercise(page) {
+  const tap = selector => page.locator(selector).tap();
+  async function hear(file,kind='ended') {
+    assert(assets[file], 'Missing '+file);
+    await page.waitForFunction(([event,hash])=>qa[event].includes(hash), [kind,assets[file]])
+      .catch(error=>{ throw Error(file+' never reached '+kind, {cause:error}); });
+  }
+  await tap('.topic[data-topic=vehicles]');
+  const car = '.card[aria-label="Car"]';
+  assert.match(await page.locator(car+' .toy').evaluate(el=>getComputedStyle(el).backgroundImage), /transport\.webp/);
+  await tap(car);
+  await hear('audio/car.mp3');
+  await hear('effects/car.mp3');
+
+  await tap('#open-drawing');
+  await tap('.pen[aria-label="Blue"]');
+  await hear('audio/blue.mp3');
+  const ink = () => page.locator('#paper').evaluate(c=>c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]);
+  await tap('#paper');
+  assert(await ink(), 'No ink on the drawing canvas');
+  await tap('#undo');
+  assert.equal(await ink(),0);
+  await tap('#close-drawing');
+
+  await tap('#open-games');
+  await tap('[data-game=find]');
+  const answer = await page.locator('#play-game').getAttribute('data-answer');
+  await hear('voice/find-'+answer+'.mp3');
+  await tap('[data-animal="'+answer+'"]');
+  await page.locator('#prizes .earned').waitFor();
+  await tap('#game-back');
+  for (const game of ['feed','hide','paint','care','move','match']) {
+    await tap('[data-game='+game+']');
+    await page.locator('#play-game[data-mode='+game+'] #game-stage > *').first().waitFor({state:'attached'});
+    assert((await page.locator('#game-line').textContent()).trim(), 'Missing prompt for '+game);
+    await tap('#game-back');
+  }
+  await tap('[data-game=world]');
+  await tap('[data-place=farm]');
+  await hear('sounds/outdoors-loop.mp3','playing');
+  const cow = '[data-thing=cow]';
+  const canvas = page.locator(cow+'.living canvas');
+  await canvas.waitFor();
+  await tap(cow);
+  assert.equal(await page.locator('#world-word').textContent(),'Cow');
+  const frame = () => canvas.evaluate(c=>c.toDataURL());
+  const before = await frame();
+  await hear('talk/cow.mp3');
+  assert((await frame()) !== before, 'Cow canvas stayed still');
+  await hear('sounds/cow.mp3');
+}
+
+async function main() {
+  const server = process.env.TEST_URL ? null : http.createServer(serve);
+  let browser;
+  try {
+    if (server) {
+      server.listen(0,'127.0.0.1');
+      await once(server,'listening');
+    }
+    const base = new URL(process.env.TEST_URL || 'http://127.0.0.1:'+server.address().port+'/kidplays/');
+    base.pathname = base.pathname.replace(/\/?(?:index\.html)?$/, '/');
+    base.search = base.hash = '';
+    browser = await ({chromium,webkit})[engine].launch({executablePath:process.env[engine.toUpperCase()+'_PATH']});
+    const context = await browser.newContext({...devices['iPad (gen 7)'],deviceScaleFactor:1});
+    context.setDefaultTimeout(10000);
+    const errors = [];
+    context.on('weberror',event=>errors.push(event.error().message));
+    await context.addInitScript(observe);
+    const first = await context.newPage();
+    await first.goto(base.href);
+    await first.locator('#offline-state[data-state=ready]').waitFor({state:'attached',timeout:120000});
+    await first.close(); // No games or drawings have been opened yet.
+    // WPE intercepts offline navigation before dispatching a service worker fetch.
+    // Shut the HTTP server down for both engines and also disable Chromium networking.
+    if (engine==='chromium') await context.setOffline(true);
+    if (server) {
+      server.close();
+      server.closeAllConnections?.();
+    } else await context.route('**/*',route=>route.abort('internetdisconnected'));
+
+    for (const suffix of ['', 'index.html?offline=1']) {
+      const page = await context.newPage();
+      const response = await page.goto(new URL(suffix,base).href);
+      assert(response?.ok(), 'Offline navigation failed for '+suffix);
+      if (engine==='chromium') assert(response.fromServiceWorker(),'Navigation did not use service worker');
+      assert(await page.evaluate(()=>!!navigator.serviceWorker.controller));
+      if (engine==='chromium') assert(await page.evaluate(()=>!navigator.onLine));
+      await page.locator('.card').first().waitFor();
+      if (!suffix) await exercise(page);
+      else {
+        // Safari can probe the first two bytes before requesting the full clip.
+        const probe = await page.evaluate(async ()=>{
+          const r = await fetch('sounds/cow.mp3',{headers:{Range:'bytes=0-1'}});
+          return [r.status,r.headers.get('content-range'),(await r.arrayBuffer()).byteLength];
+        });
+        assert.deepEqual(probe,[206,'bytes 0-1/'+fs.statSync(path.join(root,'sounds/cow.mp3')).size,2]);
+        const failed = await page.evaluate(async entries=>{
+          const failures = [];
+          for (let i=0;i<entries.length;i+=12) await Promise.all(entries.slice(i,i+12).map(async ([file,hash])=>{
+            try { if (await qa.digest(file)!==hash) failures.push(file+' differs'); }
+            catch { failures.push(file+' unavailable'); }
+          }));
+          return failures;
+        },Object.entries(assets));
+        assert.deepEqual(failed,[]);
+      }
+      await page.close();
+    }
+    assert.deepEqual(errors,[]);
+    console.log(engine,'offline PASS: two cold starts, lessons, drawing, eight games,',audioCount,'MP3s,',Object.keys(assets).length,'assets checked');
+  } finally {
+    if (server?.listening) server.close();
+    await browser?.close();
+  }
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

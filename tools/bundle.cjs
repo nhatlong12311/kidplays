@@ -22,6 +22,7 @@ const url=p=>'url("'+dataURL(p)+'")';
 const style=':root{'+shared.map((p,i)=>'--packed-'+i+':'+url(p)).join(';')+'}\n'+
   css.replace(assets,(_,p)=>shared.includes(p)?'var(--packed-'+shared.indexOf(p)+')':url(p));
 const html=index
+  .replace(/ *<link rel="manifest"[^>]*>\n/g,'')
   .replace(/ *<link rel="preload"[^>]*>\n/g,'')
   .replace(/(src|href)="(art\/[^"#]+)"/g,(_,a,p)=>a+'="'+dataURL(p)+'"')
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+style+'\n</style>')
