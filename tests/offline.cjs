@@ -76,6 +76,9 @@ async function exercise(page) {
   await tap(car);
   await hear('audio/car.mp3');
   await hear('effects/car.mp3');
+  await tap(car); // Traffic signal
+  await tap(car); // Car wash
+  await hear('sounds/wash.mp3');
 
   await tap('#open-drawing');
   await tap('.pen[aria-label="Blue"]');

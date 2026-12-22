@@ -63,17 +63,18 @@ function stopAudio() {
   last.card.classList.remove('playing');
 }
 
-// Keep a separate place in each animal's cycle, even across shuffled boards.
-// A fresh visit starts with the original greeting. Games have their own cues.
-const animalTurns = new Map();
-function nextAnimalAction(card, word) {
+// Keep cycles across shuffles. The fruit and color named Orange are separate.
+const lessonTurns = new Map();
+function nextLessonAction(card, id, word) {
+  const twoPoses = id === 'animals' && topics.animals.includes(word);
   if (grid.classList.contains('still')) {
-    if (topics.animals.includes(word)) card.classList.toggle('alternate');
+    if (twoPoses) card.classList.toggle('alternate');
     return 0;
   }
-  const turn = animalTurns.get(word) || 0;
-  animalTurns.set(word, (turn + 1) % 3);
-  if (topics.animals.includes(word)) {
+  const key = id + '/' + word;
+  const turn = lessonTurns.get(key) || 0;
+  lessonTurns.set(key, (turn + 1) % 3);
+  if (twoPoses) {
     // The rabbit uses its seated joints throughout. The panda only naps first.
     const alternate = turn === 0 || word === 'Rabbit' || (turn === 2 && word !== 'Panda');
     card.classList.toggle('alternate', alternate);
@@ -88,7 +89,7 @@ function speak(card, word, audio, turn = 0) {
   const current = { card };
   playing = current;
   const animate = !voiceOnly && !grid.classList.contains('still');
-  const actionSound = turn && animalSounds[word]?.[turn - 1];
+  const actionSound = turn && actionSounds[grid.dataset.topic][word]?.[turn - 1];
   if (actionSound) warmUp(actionSound);
 
   // Short recordings must not cut off a gesture. A new tap still cancels both.
@@ -172,7 +173,7 @@ function chooseTopic(button) {
     card.setAttribute('aria-label', word);
     const audio = lessonAudio(id, word);
     card.addEventListener('click', () => {
-      const turn = id === 'animals' ? nextAnimalAction(card, word) : 0;
+      const turn = nextLessonAction(card, id, word);
       speak(card, word, audio, turn);
     });
     warmUp(audio.voice);
