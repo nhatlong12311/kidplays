@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-5 -4 110 110">
+<defs>
+  <radialGradient id="gold" cx=".44" cy=".32" r=".67">
+    <stop stop-color="#fff583"/><stop offset=".43" stop-color="#ffdf3b"/><stop offset=".78" stop-color="#ffc21b"/><stop offset=".94" stop-color="#ff9f0a"/><stop offset="1" stop-color="#ff9017"/>
+  </radialGradient>
+  <radialGradient id="blush"><stop stop-color="#ff7750"/><stop offset="1" stop-color="#ff8048" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mouth" x2="0" y2="1"><stop stop-color="#451d24"/><stop offset="1" stop-color="#753126"/></linearGradient>
+  <path id="star" d="M42 12 Q50 -2 58 12 L70 28 L87 31 Q105 34 93 48 L80 62 L82 80 Q84 98 67 90 L50 82 L33 90 Q16 98 18 80 L20 62 L7 48 Q-5 34 13 31 L30 28Z"/>
+  <g id="eye">
+    <ellipse cx="35" cy="48" rx="4.25" ry="6" fill="#4a271d"/>
+    <circle cx="34" cy="46" r="1.45" fill="white"/>
+  </g>
+</defs>
+<g id="mascot" transform="rotate(-11 50 50)">
+  <use xlink:href="#star" stroke="#fff" stroke-width="10" fill="white" transform="translate(0 1.5)"/>
+  <use xlink:href="#star" fill="#fa8615" transform="translate(0 2)"/>
+  <use xlink:href="#star" fill="url(#gold)"/>
+  <path d="M39 21Q49 5 53 12 M12 38 Q15 36 23 35" stroke="#fff8af" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+  <ellipse cx="27" cy="57" rx="11" ry="7.4" fill="url(#blush)"/>
+  <ellipse cx="73" cy="57" rx="11" ry="7.4" fill="url(#blush)"/>
+  <use xlink:href="#eye"/><use xlink:href="#eye" x="30"/>
+  <path d="M42 56 Q50 58 58 56 C60 56 58 67 50 67 C42 67 40 56 42 56" fill="url(#mouth)"/>
+  <path d="M44.5 64Q50 59 55.5 64Q50 69 44.5 64" fill="#ff7772"/>
+</g>
+</svg>

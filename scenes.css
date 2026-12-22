@@ -1,0 +1,113 @@
+.book-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: manipulation;
+}
+.book-scene [data-paint] {
+  cursor: pointer;
+  outline: none;
+}
+.book-scene [data-paint]:focus-visible .book-object {
+  filter: drop-shadow(0 0 4px #2196ff);
+}
+.book-scene .book-tint { fill: #fff; transition: fill .24s ease-out; }
+.book-scene .filled .book-tint { fill: var(--paint); }
+.book-scene .book-glaze {
+  fill: #462144;
+  stroke: none;
+  opacity: 0;
+  transition: opacity .32s ease-out;
+}
+.book-scene .filled .book-glaze { opacity: .15; }
+.book-scene .book-light { opacity: 0; }
+.book-scene .filled .book-light { animation: book-shimmer 1s .14s ease-out both; }
+.book-scene .book-object,
+.book-scene .book-rays,
+.book-scene .book-bloom,
+.book-scene .book-bee,
+.book-scene .book-harvest,
+.book-scene .book-flutter,
+.book-scene .book-swim,
+.book-scene .book-stalks,
+.book-scene .book-voyage {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.book-scene .filled .book-object { animation: book-pop .5s ease-out; }
+.book-scene .book-blink { animation: book-blink 4.6s infinite; }
+.book-scene .book-cloud { animation: book-clouds 9s ease-in-out infinite alternate; }
+.book-scene .book-glint { animation: book-twinkle 2.1s ease-in-out infinite alternate; }
+.book-scene .book-glint:nth-child(odd) { animation-delay: -1.6s; }
+.book-scene .book-bee { animation: book-hover 2.4s ease-in-out infinite alternate; }
+.book-scene .book-bubble { animation: book-bubbles 2.7s linear infinite; }
+.book-scene .book-bubble:nth-child(2) { animation-delay: -1.2s; }
+.book-scene .book-bubble:nth-child(3) { animation-delay: -.6s; }
+.book-scene .book-stalks {
+  transform-origin: center bottom;
+  animation: book-peek 3.2s ease-in-out infinite alternate;
+}
+.book-scene.complete .book-harvest { animation: book-jump .95s ease-in-out infinite; transform-origin: 338px 369px; transform-box: view-box; }
+.book-scene.complete .book-rays { animation: book-sunshine 6s linear infinite; }
+.book-scene.complete .book-bee { animation: book-loop 2s ease-in-out infinite; }
+.book-scene.complete .book-voyage { animation: book-wave 1.7s ease-in-out infinite; }
+.book-scene.complete .book-swim { animation: book-swim 1.5s ease-in-out infinite; }
+.book-scene.complete .book-bloom { animation: book-dance 2.1s ease-in-out infinite; transform-origin: center bottom; }
+.book-scene.complete .book-flutter { animation: book-flight 2.6s ease-in-out infinite; }
+.book-scene.complete .book-snail { animation: book-glide 4s ease-in-out infinite alternate; }
+@keyframes book-shimmer {
+  0%,100% { opacity: 0; }
+  27%,55% { opacity: 1; }
+}
+@keyframes book-pop {
+  23% { transform: scale(.96, .95); }
+  54% { transform: scale(1.045, 1.06); }
+  84% { transform: scale(.99); }
+}
+@keyframes book-blink {
+  0%,68%,74%,100% { transform: scaleY(1); }
+  71% { transform: scaleY(.07); }
+}
+@keyframes book-clouds { to { transform: translateX(26px); } }
+@keyframes book-twinkle { to { opacity: .23; } }
+@keyframes book-hover { to { transform: translate(9px,-22px) rotate(10deg); } }
+@keyframes book-bubbles {
+  0% { transform: translateY(44px); opacity: 0; }
+  24%,64% { opacity: 1; }
+  100% { transform: translate(10px,-22px); opacity: 0; }
+}
+@keyframes book-peek { to { transform: rotate(-6deg); } }
+@keyframes book-jump {
+  12%,85% { transform: scale(1.02,.96); }
+  45% { transform: translateY(-13px) rotate(-3deg); }
+}
+@keyframes book-sunshine { to { transform: rotate(360deg); } }
+@keyframes book-loop {
+  28% { transform: translate(30px,-39px) rotate(-10deg); }
+  70% { transform: translate(-31px,-14px) rotate(16deg); }
+}
+@keyframes book-wave {
+  25% { transform: translateY(-6px) rotate(2deg); }
+  75% { transform: translateY(4px) rotate(-2deg); }
+}
+@keyframes book-swim {
+  32% { transform: translate(11px,-11px) rotate(5deg); }
+  75% { transform: translate(-12px,10px) rotate(-4deg); }
+}
+@keyframes book-dance {
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes book-flight {
+  0%,100% { transform: translate(0); }
+  16% { transform: translate(-23px,-12px) scaleX(.8); }
+  33% { transform: translate(-54px,6px) rotate(5deg); }
+  50% { transform: translate(-86px,-7px) scaleX(.72); }
+  66% { transform: translate(-68px,0) rotate(8deg); }
+  83% { transform: translate(-24px,9px) scaleX(.78); }
+}
+@keyframes book-glide { to { transform: translateX(-51px); } }
+@media (prefers-reduced-motion: reduce) {
+  .book-scene * { animation: none !important; transition: none !important; }
+}

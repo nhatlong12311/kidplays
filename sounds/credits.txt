@@ -1,0 +1,232 @@
+TinyTalk • Thế giới tí hon
+
+Tiếng kêu và âm thanh thiên nhiên được trích từ các bản thu dưới đây. Những sinh vật biển ít phát ra tiếng được ghép với tiếng nước xung quanh. Các loài tiền sử dùng tiếng bước chân, cành cây và lá. Tiếng lá khô gợi tiếng vỗ cánh của bướm và tiếng vỏ trứng nứt. Các hiệu ứng đồ vật và nhạc thưởng còn lại được tổng hợp cho TinyTalk.
+
+Cat (effects/cat.mp3) — “cat meow” by tuberatanka. Shortened, filtered, faded and levelled, mono MP3.
+https://freesound.org/people/tuberatanka/sounds/110011/
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+TinyTalk | Farm animal recordings
+
+Each track is an excerpt from the credited recording. The audio was converted to mono, filtered, faded, level-matched and encoded as MP3. No pitch or speed changes were applied. The two pig tracks repeat the recorded pair of grunts once, with a short pause.
+
+cow.mp3 — “Cow” by BuffBill84 (SoundBible)
+https://soundbible.com/1567-Cow.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+cow-2.mp3 — “Single Cow” by BuffBill84 (SoundBible)
+https://soundbible.com/1572-Single-Cow.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+rooster.mp3 — “Rooster Crowing” by Mike Koenig (SoundBible)
+https://soundbible.com/1134-Rooster-Crowing.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+rooster-2.mp3 — “Rooster Crowing 2” by Shelley (SoundBible)
+https://soundbible.com/2040-Rooster-Crowing-2.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+sheep.mp3 — “Sheep Bleating” by Mike Koenig (SoundBible)
+https://soundbible.com/520-Sheep-Bleating.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+sheep-2.mp3 — “Sheep” by Caroline Ford (SoundBible)
+https://soundbible.com/1012-Sheep.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+goat.mp3 — “Bleat” by Mike Koenig (SoundBible)
+https://soundbible.com/821-Bleat.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+goat-2.mp3 — “Billy Goat Bleat” by Mike Koenig (SoundBible)
+https://soundbible.com/852-Billy-Goat-Bleat.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+horse.mp3 — “Wiehern.ogg” by Hü (Wikimedia Commons)
+https://commons.wikimedia.org/wiki/File:Wiehern.ogg
+Released into the public domain by the author.
+
+horse-2.mp3 — “Horse Neigh” by Mike Koenig (SoundBible)
+https://soundbible.com/1296-Horse-Neigh.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+chick.mp3 — “মুরগির বাচ্চার ডাক.oga” by Md. Tahmid Hossain (Wikimedia Commons)
+https://commons.wikimedia.org/wiki/File:%E0%A6%AE%E0%A7%81%E0%A6%B0%E0%A6%97%E0%A6%BF%E0%A6%B0_%E0%A6%AC%E0%A6%BE%E0%A6%9A%E0%A7%8D%E0%A6%9A%E0%A6%BE%E0%A6%B0_%E0%A6%A1%E0%A6%BE%E0%A6%95.oga
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+chick-2.mp3 — “মুরগির বাচ্চার ডাক.oga” by Md. Tahmid Hossain (Wikimedia Commons)
+https://commons.wikimedia.org/wiki/File:%E0%A6%AE%E0%A7%81%E0%A6%B0%E0%A6%97%E0%A6%BF%E0%A6%B0_%E0%A6%AC%E0%A6%BE%E0%A6%9A%E0%A7%8D%E0%A6%9A%E0%A6%BE%E0%A6%B0_%E0%A6%A1%E0%A6%BE%E0%A6%95.oga
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+pig.mp3 — “Pig Oinking” by Mike Koenig (SoundBible)
+https://soundbible.com/1220-Pig-Oinking.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+pig-2.mp3 — “Double Snort” by Caroline Ford (SoundBible)
+https://soundbible.com/1018-Double-Snort.html
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+TinyTalk • Wildlife and water field recordings
+
+Adapted from existing recordings as indicated below. All clips use mono MP3. The source recordings retain their original playback speed.
+
+dolphin.mp3
+Atlantic Spotted Dolphin (Stenella frontalis)
+NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch (2023). Courtesy: National Oceanic and Atmospheric Administration
+https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals
+https://www.fisheries.noaa.gov/s3/2023-04/Stfr-Multisound-NOAA-PAGroup-01-atlantic-spotted-dolphin-clip.mp3
+United States public domain, US government work. https://www.fisheries.noaa.gov/national/about-us/website-policies-and-disclaimers#copyright-policy
+Excerpt 0.010–2.090 s at original speed. Filtered, levelled, faded at the edges.
+
+dolphin2.mp3
+Bottlenose Dolphin (Tursiops truncatus)
+NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch (2023). Courtesy: National Oceanic and Atmospheric Administration
+https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals
+https://www.fisheries.noaa.gov/s3/2023-04/Tutr-multisound-NOAA-PAGroup-03-bottlenose-dolphin-clip.mp3
+United States public domain, US government work. https://www.fisheries.noaa.gov/national/about-us/website-policies-and-disclaimers#copyright-policy
+Excerpt 1.105–3.155 s at original speed. Filtered, levelled, faded at the edges.
+
+dolphin3.mp3
+Atlantic White-sided Dolphin (Lagenorhynchus acutus)
+NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch (2023). Courtesy: National Oceanic and Atmospheric Administration
+https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals
+https://www.fisheries.noaa.gov/s3/2023-04/Laac-whistles-NOAA-PAGroup-01-atlantic-white-sided-dolphin-clip.mp3
+United States public domain, US government work. https://www.fisheries.noaa.gov/national/about-us/website-policies-and-disclaimers#copyright-policy
+Excerpt 0.250–2.600 s at original speed. Filtered, levelled, faded at the edges.
+
+bird.mp3
+Hermit Thrush, Yosemite National Park
+U.S. National Park Service
+https://www.nps.gov/subjects/sound/sounds-hermit-thrush.htm
+https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-HermitThrushYOSE.mp3
+United States public domain. https://www.nps.gov/subjects/sound/gallery.htm
+Excerpt 4.855–6.645 s at original speed. Filtered, levelled, faded at the edges.
+
+bird2.mp3
+American Robin, Yellowstone National Park
+U.S. National Park Service
+https://www.nps.gov/subjects/sound/sounds-american-robin.htm
+https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-AmericanRobinYELL.mp3
+United States public domain. https://www.nps.gov/subjects/sound/gallery.htm
+Excerpt 0.160–2.585 s at original speed. Filtered, levelled, faded at the edges.
+
+bubbles.mp3
+Fishtank Bubbles 2
+amanda
+https://soundbible.com/1571-Fishtank-Bubbles-2.html
+https://soundbible.com/mp3/Fishtank_Bubbles-SoundBibleco-amanda-1550139304.mp3
+Creative Commons Attribution 3.0 (CC BY 3.0). https://creativecommons.org/licenses/by/3.0/
+Excerpt 3.080–4.770 s at original speed. Filtered, levelled, faded at the edges.
+
+bubbles2.mp3
+Fishtank Bubbles 2
+amanda
+https://soundbible.com/1571-Fishtank-Bubbles-2.html
+https://soundbible.com/mp3/Fishtank_Bubbles-SoundBibleco-amanda-1550139304.mp3
+Creative Commons Attribution 3.0 (CC BY 3.0). https://creativecommons.org/licenses/by/3.0/
+Excerpt 10.950–12.240 s at original speed. Filtered, levelled, faded at the edges.
+
+splash.mp3
+Leaping Salmon at Gloomy Knob
+H. Lentfer / National Park Service, Glacier Bay National Park and Preserve
+https://www.nps.gov/glba/learn/nature/lower-bay-soundscape-gallery.htm
+https://www.nps.gov/nps-audiovideo/legacy/mp3/akr/avElement/glba-leapingsalmon.mp3
+United States public domain, National Park Service work. https://www.nps.gov/aboutus/disclaimer.htm
+Excerpt 42.320–44.310 s at original speed. Filtered, levelled, faded at the edges.
+
+splash2.mp3
+Leaping Salmon at Gloomy Knob
+H. Lentfer / National Park Service, Glacier Bay National Park and Preserve
+https://www.nps.gov/glba/learn/nature/lower-bay-soundscape-gallery.htm
+https://www.nps.gov/nps-audiovideo/legacy/mp3/akr/avElement/glba-leapingsalmon.mp3
+United States public domain, National Park Service work. https://www.nps.gov/aboutus/disclaimer.htm
+Excerpt 49.470–51.600 s at original speed. Filtered, levelled, faded at the edges.
+
+shore.mp3
+Morning in Sandy Cove
+H. Lentfer / National Park Service, Glacier Bay National Park and Preserve
+https://www.nps.gov/glba/learn/nature/lower-bay-soundscape-gallery.htm
+https://www.nps.gov/nps-audiovideo/legacy/mp3/akr/avElement/glba-SandyCoveMorning.mp3
+United States public domain, National Park Service work. https://www.nps.gov/aboutus/disclaimer.htm
+Excerpt 36.560–38.960 s at original speed. Filtered, levelled, faded at the edges.
+
+shore2.mp3
+Ocean, Olympic National Park
+U.S. National Park Service
+https://www.nps.gov/subjects/sound/sounds-ocean.htm
+https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-OceanOlympicNP.mp3
+United States public domain. https://www.nps.gov/subjects/sound/gallery.htm
+Excerpt 3.670–6.140 s at original speed. Filtered, levelled, faded at the edges.
+
+underwater.mp3
+Rain
+NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch (2023). Courtesy: National Oceanic and Atmospheric Administration
+https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-environmental-and-anthropogenic
+https://www.fisheries.noaa.gov/s3/2023-04/Rain-GRNMS-NOAA-PAGroup-02-rain-clip.mp3
+United States public domain, US government work. https://www.fisheries.noaa.gov/national/about-us/website-policies-and-disclaimers#copyright-policy
+Excerpt 0.320–2.370 s at original speed. Filtered, levelled, faded at the edges.
+
+underwater2.mp3
+Soundscape
+NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch (2023). Courtesy: National Oceanic and Atmospheric Administration
+https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-environmental-and-anthropogenic
+https://www.fisheries.noaa.gov/s3/2023-04/Sdsc01-HourlySancSdCompiled-GRNMS-NOAA-PAGroup-26-amplified-soundscape-clip.mp3
+United States public domain, US government work. https://www.fisheries.noaa.gov/national/about-us/website-policies-and-disclaimers#copyright-policy
+Excerpt 13.400–15.640 s at original speed. Filtered, levelled, faded at the edges.
+
+ocean-loop.mp3
+Soundscape
+NOAA Fisheries, Northeast Fisheries Science Center, Passive Acoustics Branch (2023). Courtesy: National Oceanic and Atmospheric Administration
+https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-environmental-and-anthropogenic
+https://www.fisheries.noaa.gov/s3/2023-04/Sdsc01-HourlySancSdCompiled-GRNMS-NOAA-PAGroup-26-amplified-soundscape-clip.mp3
+United States public domain, US government work. https://www.fisheries.noaa.gov/national/about-us/website-policies-and-disclaimers#copyright-policy
+Excerpt 3.100–23.100 s at original speed. Filtered, levelled, crossfaded for looping.
+
+outdoors-loop.mp3
+Spring Songbirds
+H. Lentfer / National Park Service, Glacier Bay National Park and Preserve
+https://www.nps.gov/glba/learn/nature/bartlett-cove-soundscape-gallery.htm
+https://www.nps.gov/nps-audiovideo/legacy/mp3/akr/avElement/glba-soundscapeyrocwarbler.mp3
+United States public domain, National Park Service work. https://www.nps.gov/aboutus/disclaimer.htm
+Excerpt 38.200–59.200 s at original speed. Filtered, levelled, crossfaded for looping.
+
+seaside-loop.mp3
+Morning in Sandy Cove
+H. Lentfer / National Park Service, Glacier Bay National Park and Preserve
+https://www.nps.gov/glba/learn/nature/lower-bay-soundscape-gallery.htm
+https://www.nps.gov/nps-audiovideo/legacy/mp3/akr/avElement/glba-SandyCoveMorning.mp3
+United States public domain, National Park Service work. https://www.nps.gov/aboutus/disclaimer.htm
+Excerpt 39.800–58.800 s at original speed. Filtered, levelled, crossfaded for looping.
+
+TinyTalk forest sound effects
+Clips were trimmed, lightly filtered and faded, level balanced and converted to mono MP3. Source pitch and speed were preserved.
+
+soil.mp3 — Two actual rabbit thumps on bare soil, shortened gap between impacts
+  “Rabbit Thump on Soil” by kessir
+  https://freesound.org/people/kessir/sounds/386007/
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+
+leaf-steps.mp3 — Two steps on leaves, leaves01.ogg and leaves02.ogg joined with a short pause
+  “Different steps on wood, stone, leaves, gravel and mud” by TinyWorlds
+  https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+
+flutter.mp3 — Light dry leaves fluttering, rustle04.flac, used to suggest a butterfly in flight
+  “20 Rustles of dry leaves” by qubodup
+  https://opengameart.org/content/20-rustles-dry-leaves
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+
+crack.mp3 — A crisp dry leaf crackle, rustle13.flac, used to suggest an egg hatching
+  “20 Rustles of dry leaves” by qubodup
+  https://opengameart.org/content/20-rustles-dry-leaves
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+
+branches.mp3 — Moving branches and leaves from the first part of a small tree falling
+  “Tree Fall Small” by Daniel Simion
+  https://soundbible.com/2039-Tree-Fall-Small.html
+  CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
+
+graze.mp3 — A rabbit grazing on grass
+  “rabbit eating grass.wav” by BeeProductive
+  https://freesound.org/people/BeeProductive/sounds/430027/
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/

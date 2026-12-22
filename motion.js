@@ -1,0 +1,430 @@
+// One scene per tap. The 100 × 100 drawing space is aligned with the picture,
+// including in portrait mode. The extra margin lets trails clear the silhouette.
+function showAction(card, word, duration) {
+  const picture = card.querySelector('.picture');
+  const toy = picture.querySelector('.toy');
+  const alternate = card.classList.contains('alternate');
+  const canvas = document.createElement('canvas');
+  canvas.width = 560;
+  canvas.height = 480;
+  picture.append(canvas);
+  const pen = canvas.getContext('2d');
+  pen.setTransform(4, 0, 0, 4, 80, 40);
+  pen.lineCap = pen.lineJoin = 'round';
+
+  const {sin, cos, PI} = Math;
+  const tau = 2 * PI;
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const arc = v => 4 * clamp(v) * (1 - clamp(v));
+  const fade = u => clamp(u * 6) * clamp(4 * (1 - u));
+  const accent = getComputedStyle(card).getPropertyValue('--accent').trim();
+  const white = '#fffefa';
+  const blue = '#369be8';
+  const orange = '#ff9e29';
+  let frameId;
+
+  function at(x, y, angle, opacity, draw) {
+    if (opacity <= 0) return;
+    pen.save();
+    pen.translate(x, y);
+    pen.rotate(angle);
+    pen.globalAlpha *= clamp(opacity);
+    draw();
+    pen.restore();
+  }
+
+  function path(fill, stroke, width = 1) {
+    if (fill) {
+      pen.fillStyle = fill;
+      pen.fill();
+    }
+    if (stroke) {
+      pen.strokeStyle = stroke;
+      pen.lineWidth = width;
+      pen.stroke();
+    }
+  }
+
+  function oval(x, y, rx, ry, color, stroke, width) {
+    pen.beginPath();
+    pen.ellipse(x, y, rx, ry, 0, 0, tau);
+    path(color, stroke, width);
+  }
+
+  function stroke(x, y, dx, dy, color, width = 1) {
+    pen.beginPath();
+    pen.moveTo(x, y);
+    pen.lineTo(x + dx, y + dy);
+    path(null, color, width);
+  }
+
+  function move(x, y, angle = 0, pivot = '50% 74%') {
+    toy.style.transformOrigin = pivot;
+    toy.style.transform = 'translate(' + x + '%, ' + y + '%) rotate(' + angle + 'deg)';
+  }
+
+  // Draw outgoing arcs on the side of the sound source.
+  function call(u, x, y, direction, color) {
+    at(x, y, direction, fade(u), () => {
+      for (let i = 0; i < 2; i++) {
+        pen.beginPath();
+        pen.arc(0, 0, 5 + 6*u + 5*i, -.66, .66);
+        path(null, white, 4.1);
+        path(null, color, 2.5);
+      }
+    });
+  }
+
+  function leaves(t, side) {
+    for (let i = 0; i < 3; i++) {
+      const u = (t - .11*i) / .75;
+      at(50 + side*(42 + 7*sin(tau*u + i*2)), 8 + 74*u, i + 1.8*u, fade(u), () => {
+        pen.beginPath();
+        pen.moveTo(-6, 0);
+        pen.quadraticCurveTo(0, -7, 6, 0);
+        pen.quadraticCurveTo(0, 7, -6, 0);
+        path(i === 1 ? '#57b878' : '#94c344', white, .8);
+        stroke(-5, 0, 8, 0, '#488636', .65);
+      });
+    }
+  }
+
+  function butterfly(t, high) {
+    // The wings turn around the abdomen, slowing as they open at the paw.
+    const x = 98 - 14*sin(PI*t) + 4*sin(tau*t);
+    const y = 10 + (high ? 14 : 29)*sin(PI*t) + 3*cos(5*PI*t);
+    at(x, y, .55 - 1.2*t, fade(t), () => {
+      for (const side of [-1, 1]) {
+        const reach = side * (7 + 4*cos(6*tau*t));
+        pen.beginPath();
+        pen.moveTo(0, 1);
+        pen.bezierCurveTo(reach, -15, 1.5*reach, -3, .63*reach, 1);
+        pen.bezierCurveTo(1.2*reach, 7, .17*reach, 10, 0, 2);
+        path('#59d1fa', '#276cb2', .86);
+        oval(.65*reach, -3.6, 1.3, 1.4, white);
+        oval(.43*reach, 3.4, 1, 1, '#3578b6');
+        stroke(0, -2, 2.2*side, -3.5, '#30547a', .7);
+      }
+      oval(0, 1, 1.1, 4.2, '#30547a');
+    });
+  }
+
+  function ball(t) {
+    // Decreasing heights and contact intervals after each bounce.
+    const y = 85 - 36*arc(t/.49) - 16*arc((t-.49)/.32) - 5*arc((t-.81)/.19);
+    at(74 + 24*t, y, 4*t, fade(t), () => {
+      const gradient = pen.createRadialGradient(-3, -3, 1, 0, 0, 9);
+      gradient.addColorStop(0, '#ff8c60');
+      gradient.addColorStop(1, '#e73c37');
+      oval(0, 0, 8.2, 8.2, gradient, white, 1);
+      pen.beginPath();
+      pen.moveTo(-7, -3);
+      pen.quadraticCurveTo(0, 5, 7, -3);
+      path(null, '#ffe78d', 2);
+      oval(-3, -4.5, 1.5, 1, white);
+    });
+  }
+
+  function bubbles(t, waterline) {
+    for (let i = 0; i < 3; i++) {
+      const u = (t - .12*i)/.72;
+      at(50, waterline + 3*i, 0, .78*fade(u), () => {
+        pen.beginPath();
+        pen.ellipse(0, 0, 16 + 32*u, 2 + 3*u, 0, .1, PI-.1);
+        path(null, white, 2.7);
+        path(null, '#49b9e4', 1.3);
+      });
+    }
+    for (const dir of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const u = (t - .09*i - (dir > 0 ? .05 : 0))/.72;
+        const x = 50 + dir*(28 + (21 + 10*i)*u);
+        at(x, waterline - (22-5*i)*arc(u), dir*(u-.48)*1.5, fade(u), () => {
+          oval(0, 0, 2.1 - i*.27, 3.1 - i*.47, '#50c5f1', white, .85);
+          oval(-.6, -.75, .5, .8, white);
+        });
+      }
+    }
+  }
+
+  function puffs(t, x, y, dx, dy, color = white) {
+    for (let i = 0; i < 4; i++) {
+      const u = (t - i*.13)/.6;
+      at(x + dx*u, y + dy*u + 2*sin(8*u), .3*i, .86*fade(u), () => {
+        const r = 2 + 5*u;
+        oval(0, 0, r, r, color);
+        oval(.88*r, .22*r, .68*r, .68*r, color);
+        oval(-.95*r, .22*r, .65*r, .65*r, color);
+      });
+    }
+  }
+
+  function sleep(t) {
+    // A rising dream bubble with a crescent moon.
+    const x = 16 + 7*sin(t*PI);
+    const y = 26 - 16*t;
+    at(x, y, -.1 - .25*t, fade(t), () => {
+      oval(-8, 21, 1.7, 1.7, white);
+      oval(-3, 16, 3.1, 3.1, '#a6cff9', white, 1.3);
+      oval(0, 0, 12, 12, '#779bdc', white, 1.6);
+      pen.beginPath();
+      pen.arc(0, 0, 8.1, -.27, 1.45*PI);
+      pen.bezierCurveTo(-4, -1, 2, 3, 7.8, -2);
+      path('#ffe986');
+      stroke(4,-6,0,4,white,1.25);
+      stroke(2,-4,4,0,white,1.25);
+    });
+  }
+
+  function chimes(t) {
+    for (const side of [-1, 1]) {
+      const u = (t - (side === 1 ? .13 : 0))/.85;
+      at(50 + side * (38 + 10*u), 58 - 48*u, side * (.35*cos(5*u)), fade(u), () => {
+        const color = side === -1 ? '#597ae2' : '#eb6a91';
+        stroke(3, 3, 0, -13, white, 4.6);
+        stroke(3, -10, 5, 1.8, white, 4.6);
+        oval(0, 4, 4.4, 3.6, color, white, 2.1);
+        stroke(3, 3, 0, -13, color, 2.5);
+        stroke(3, -10, 5, 1.8, color, 2.9);
+      });
+      for (let i = 0; i < 3; i++) {
+        const life = (u-.08*i)/.72;
+        at(50 + side * (26 + 22*life), 50 - (22-7*i)*arc(life) + 28*life, 0, fade(life), () => {
+          oval(0, 0, 2, 2, i === 1 ? accent : '#ffbf24', white, .75);
+        });
+      }
+    }
+  }
+
+  function fruit(t) {
+    const hop = arc(t/.62) + .24*arc((t-.62)/.32);
+    const sway = sin(tau*t)*sin(PI*t);
+    switch (word) {
+      case 'Banana': move(0, -4*hop, 12*sway, '65% 88%'); break;
+      case 'Grapes': move(0, 0, 12*sway, '66% 7%'); break;
+      case 'Pineapple': move(0, -3*hop, -11*sway, '55% 90%'); break;
+      case 'Watermelon': move(2*sway, -4*hop, 12*sway); break;
+      case 'Orange': move(8*sway, -3*hop, 16*sway, '50% 50%'); break;
+      case 'Pear': move(0, -5*hop, 9*sway, '38% 87%'); break;
+      case 'Apple': move(0, -9*hop, -6*sway); break;
+      case 'Strawberry': move(-4*sway, -10*hop, 9*sway); break;
+    }
+    chimes(t);
+  }
+
+  function animal(t) {
+    const lift = sin(t*PI);
+    const sway = lift*sin(tau*t);
+    switch (word) {
+      case 'Cat':
+        move(0, -1.7*lift, 4*sway);
+        butterfly(t, alternate);
+        break;
+      case 'Dog':
+        move(-3*sway, -7*arc(2*t) - 4*arc(2*t-1), -5*sway);
+        ball(t);
+        break;
+      case 'Rabbit':
+        move(4*sway, -7*arc((t-.09)/.26) - 10*arc((t-.35)/.32) - 3*arc((t-.67)/.23), -3*sway);
+        puffs(t, 75, alternate ? 91 : 80, 21, -10);
+        break;
+      case 'Duck':
+        move(-5*sway, -3*lift, 4*sin(3*tau*t)*lift);
+        bubbles(t, alternate ? 77 : 91);
+        break;
+      case 'Elephant':
+        move(0, -2*lift, 3*sway);
+        if (alternate) {
+          call(t, 11, 21, -2.35, blue);
+          call(t, 89, 21, -.8, blue);
+        } else {
+          call(t, 10, 12, -.96, blue);
+          call((t-.34)/.66, 10, 12, -.96, blue);
+        }
+        break;
+      case 'Lion':
+        move(0, -2*lift, -3*sway);
+        call(t/.7, alternate ? 50 : 87, alternate ? 28 : 37, -.35, orange);
+        call((t-.37)/.63, alternate ? 50 : 87, alternate ? 28 : 37, -.35, orange);
+        break;
+      case 'Monkey':
+        if (alternate) move(0, -5*arc(2*t) - 4*arc(2*t-1), 5*sway);
+        else move(0, 0, 13*sway, '43% 6%');
+        leaves(t, 1);
+        break;
+      case 'Panda':
+        if (alternate) {
+          move(0, -2*lift, 1.8*sway);
+          sleep(t);
+        } else {
+          move(0, -1.2*lift, 3*sin(3*tau*t)*lift);
+          leaves(t, -1);
+        }
+        break;
+    }
+  }
+
+  function vehicle(t) {
+    const lift = sin(PI*t);
+    const drive = sin(tau*t)*lift;
+    const roll = sin(5*tau*t)*lift;
+    switch (word) {
+      case 'Car':
+        move(6*drive, -.9*roll, -2*drive);
+        call(t/.46, 94, 54, -.24, orange);
+        call((t-.45)/.55, 94, 54, -.24, orange);
+        break;
+      case 'Bus':
+        move(7*lift, -.6*roll, 2*drive);
+        puffs((t-.34)/.66, 89, 79, 14, -8);
+        break;
+      case 'Train':
+        move(-8*lift, -1.5*roll, 0);
+        puffs(t, 21, 15, 48, -16);
+        break;
+      case 'Airplane':
+        move(11*drive, -9*lift, -6*drive, '50% 50%');
+        puffs(t, 16, 62, -28, 12);
+        break;
+      case 'Boat':
+        move(5*drive, -2*lift, 7*drive, '50% 87%');
+        bubbles(t, 87);
+        break;
+      case 'Bicycle':
+        move(8*drive, -1.6*roll, -3*drive);
+        call(t/.55, 68, 17, -.79, orange);
+        call((t-.29)/.71, 68, 17, -.79, orange);
+        break;
+      case 'Truck':
+        move(-7*lift, -1.6*roll, -2*drive);
+        puffs(t, 85, 81, 19, -12, '#fddcb1');
+        break;
+      case 'Helicopter':
+        move(-6*drive, -10*lift, 4*drive, '50% 44%');
+        at(50-6*drive, 20-10*lift, -.08, .95*fade(t), () => {
+          for (let i=0; i<2; i++) {
+            pen.beginPath();
+            pen.ellipse(0, 0, 45, 7, 0, t*11*PI+i*PI, t*11*PI+i*PI+1.9);
+            path(null, white, 2.5);
+          }
+        });
+        break;
+    }
+  }
+
+  function sparkle(u, x, y, radius, color) {
+    at(x, y, .65*(u-.5), fade(u), () => {
+      const r = radius*arc(u);
+      pen.beginPath();
+      pen.moveTo(0,-r);
+      for (let i=0; i<4; i++) {
+        pen.quadraticCurveTo(.16*r, -.16*r, r, 0);
+        pen.rotate(PI/2);
+      }
+      path(white, color, 1.2);
+    });
+  }
+
+  function colors(t) {
+    const ink = card.style.getPropertyValue('--ink');
+    const rim = word === 'White' ? accent : white;
+    const bounce = arc(t/.44) - .32*arc((t-.44)/.32);
+    toy.style.transform = 'scale(' + (1 + .12*bounce) + ')';
+    for (let i=0; i<9; i++) {
+      const angle = i*tau/9 + .19;
+      const u = (t - .05*(i%3)) / .9;
+      const d = 30 + 19*u;
+      at(50+cos(angle)*d, 50+sin(angle)*d-9*arc(u)+7*u*u, angle, fade(u), () => {
+        const r = (i%2 ? 3.7 : 2.6)*(1-.4*u);
+        oval(0, 0, r*(1.65-u), r, ink, rim, .85);
+      });
+    }
+  }
+
+  function shapes(t) {
+    const sway = sin(tau*t)*sin(PI*t);
+    const beat = arc(t/.36) + .77*arc((t-.42)/.37);
+    switch (word) {
+      case 'Circle':
+        move(13*sway, 0, 19*sway, '50% 50%');
+        break;
+      case 'Oval':
+        move(4*sway, -4*arc(t), 22*sway, '50% 60%');
+        break;
+      case 'Heart':
+        toy.style.transform = 'scale(' + (1+.12*beat) + ')';
+        break;
+      case 'Square':
+      case 'Rectangle':
+        move(0, -7*beat, (word === 'Square' ? 7 : -5)*sway, '50% 55%');
+        break;
+      default: {
+        // Light up one corner at a time in the order of the notes.
+        const corners = {
+          Triangle: [[6,86],[50,8],[94,86]],
+          Star: [[50,5],[95,37],[78,90],[22,90],[5,37]],
+          Diamond: [[50,4],[87,48],[50,93],[13,48]]
+        }[word];
+        corners.forEach(([x,y], i) => sparkle((t - i*.56/(corners.length-1))/.44, x, y, 10, accent));
+      }
+    }
+  }
+
+  function body(t) {
+    const wave = sin(2*tau*t)*sin(PI*t);
+    const twice = arc(t/.42) + .7*arc((t-.47)/.45);
+    switch (word) {
+      case 'Head':
+        move(0, 4*twice, 6*twice, '50% 90%');
+        break;
+      case 'Eye':
+        sparkle(t/.74, 54, 54, 7, blue);
+        sparkle((t-.34)/.66, 43, 61, 4, blue);
+        break;
+      case 'Ear':
+        move(2*twice, 0, 6*twice);
+        call(t, 19, 48, PI, accent);
+        break;
+      case 'Nose':
+        move(0, -4*twice);
+        for (const side of [-1,1]) call(t, 50+side*34, 65, side===1 ? .32 : PI-.32, accent);
+        break;
+      case 'Mouth':
+        at(72+18*t, 51-38*t, .32, fade(t), () => {
+          pen.beginPath();
+          pen.moveTo(0,8);
+          pen.bezierCurveTo(-19,-5, -4,-13, 0,-5);
+          pen.bezierCurveTo(4,-13, 19,-5, 0,8);
+          path('#ff6583', white, 1.4);
+        });
+        break;
+      case 'Hand':
+        move(0, -3*arc(t), 16*wave, '52% 89%');
+        break;
+      case 'Arm':
+        move(0, -4*arc(t), -10*arc(t), '29% 74%');
+        sparkle(t, 77, 52, 8, orange);
+        break;
+      case 'Foot':
+        move(0, -8*twice, -8*twice, '77% 69%');
+        for (const delay of [.31,.73]) call((t-delay)/.27, 22, 71, 2.56, accent);
+        break;
+    }
+  }
+
+  const render = {animals: animal, fruits: fruit, vehicles: vehicle, colors, shapes, body}[card.parentElement.dataset.topic];
+  const start = performance.now();
+  function tick(now) {
+    const t = clamp((now - start) / duration);
+    pen.clearRect(-20, -10, 140, 120);
+    render(t);
+    if (t < 1) frameId = requestAnimationFrame(tick);
+  }
+  frameId = requestAnimationFrame(tick);
+  return () => {
+    cancelAnimationFrame(frameId);
+    canvas.remove();
+    toy.style.removeProperty('transform');
+    toy.style.removeProperty('transform-origin');
+  };
+}

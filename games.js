@@ -1,0 +1,673 @@
+// The games share the lessons' audio player, voice speed, art and preferences.
+(() => {
+  const el = selector => document.querySelector(selector);
+  const lessons = el('#lessons'), menu = el('#game-menu'), play = el('#play-game');
+  const stage = el('#game-stage'), line = el('#game-line'), replay = el('#replay');
+  const finish = el('#game-finish'), prizes = el('#prizes'), sparks = el('#game-sparks');
+  const animals = topics.animals.map(name => name.toLowerCase());
+  const meals = {
+    carrot: ['rabbit', 78, 39], banana: ['monkey', 62, 33], bamboo: ['panda', 47, 46],
+    apple: ['elephant', 22, 39], fish: ['cat', 60, 19], bone: ['dog', 50, 30]
+  };
+  const food = Object.keys(meals);
+  const books = [
+    {apple: 'Red', sun: 'Yellow', leaf: 'Green'},
+    {boat: 'Blue', flag: 'Red', fish: 'Orange'},
+    {flower: 'Pink', butterfly: 'Purple', snail: 'Brown'}
+  ];
+  const requests = ['a carrot', 'a banana', 'some bamboo', 'an apple', 'a fish', 'a bone'];
+  const praise = {great:'Great job!', yay:'Well done!', beauty:'Wow! Beautiful!', yummy:'Yummy! Thank you!'};
+  const cap = word => word[0].toUpperCase() + word.slice(1);
+  const shuffled = list => {
+    const items = list.slice();
+    for (let i=items.length-1; i>0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [items[i],items[j]] = [items[j],items[i]];
+    }
+    return items;
+  };
+  const motionOn = () => motion.checked && !reduced.matches;
+  function preferences() {
+    play.classList.toggle('no-words', !labels.checked);
+    for (const section of [play,menu]) section.classList.toggle('no-motion', !motionOn());
+  }
+  reduced.addEventListener('change', preferences);
+
+  const voice = (name, text) => ({src:'voice/'+name+'.mp3', text});
+  const sound = name => ({src:'effects/'+name+'.mp3'});
+  const fx = name => sound('game-'+name);
+  const colorVoice = name => ({src:'audio/'+name.toLowerCase()+'.mp3',text:name});
+  const talk = (id,text) => ({src:'talk/'+id+'.mp3',text});
+  const noise = id => ({src:'sounds/'+id+'.mp3'});
+  const world = el('#little-world');
+  warmUp(fx('pop').src);
+  let sequence, round, game, dragging, teachingTimer, ongoingAction, exploring;
+  const decks = {};
+
+  // An interrupted utterance must never start the rest of its old queue.
+  function hush() {
+    if (!sequence) return;
+    const previous = sequence;
+    sequence = null;
+    player.onplaying = null;
+    replay.classList.remove('speaking');
+    player.onended = player.onerror = null;
+    player.pause();
+    if (previous.speech) window.speechSynthesis.cancel();
+    previous.cancel?.();
+  }
+  async function tell(...clipsToPlay) {
+    hush();
+    const turn = sequence = {};
+    for (const cue of clipsToPlay) {
+      if (sequence !== turn || document.hidden) break;
+      if (!cue.text && !effects.checked) continue;
+      const pending = warmUp(cue.src);
+      if (pending) {
+        await Promise.race([pending, wait(2100)]);
+        if (sequence !== turn || document.hidden) break;
+      }
+      replay.classList.toggle('speaking', !!cue.text);
+      await new Promise(resolve => {
+        let done = false, timeout;
+        const end = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timeout);
+          if (turn === sequence) {
+            player.onplaying = null;
+            player.onended = player.onerror = null;
+            player.pause();
+            if (turn.speech) {
+              turn.speech = null;
+              window.speechSynthesis.cancel();
+            }
+          }
+          resolve();
+        };
+        turn.cancel = end;
+        const backup = () => {
+          if (done || turn !== sequence || turn.speech) return;
+          if (!cue.text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return end();
+          player.onended = player.onerror = null;
+          const speech = turn.speech = new SpeechSynthesisUtterance(cue.text);
+          speech.lang = 'en-US';
+          speech.rate = .86 * speed;
+          speech.onend = speech.onerror = end;
+          window.speechSynthesis.speak(speech);
+        };
+        player.src = clips.get(cue.src);
+        player.onplaying = cue.onPlay ? () => { if (turn===sequence) cue.onPlay(player); } : null;
+        player.playbackRate = player.defaultPlaybackRate = cue.text ? speed : 1;
+        player.onended = () => { if (player.ended) end(); };
+        player.onerror = backup;
+        timeout = setTimeout(end, cue.text ? 5400 : 5900);
+        player.play().catch(backup);
+      });
+    }
+    if (sequence !== turn) return false;
+    sequence = null;
+    replay.classList.remove('speaking');
+    return true;
+  }
+
+  const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+  function clearStage() {
+    hush();
+    clearTimeout(teachingTimer);
+    if (dragging) releaseDrag();
+    ongoingAction?.();
+    ongoingAction = null;
+    round = null;
+    stage.replaceChildren();
+    sparks.replaceChildren();
+  }
+  function menuPage() {
+    exploring?.close();
+    exploring=null;
+    world.hidden=true;
+    clearStage();
+    game = null;
+    stopAudio();
+    preferences();
+    document.body.classList.remove('meadow');
+    message.hidden = play.hidden = lessons.hidden = true;
+    menu.hidden = false;
+    el('#games-home').focus({preventScroll:true});
+    // Preload short instructions, including the first tap on a new iPad session.
+    for (const animal of animals) {
+      warmUp(voice('find-'+animal).src);
+      warmUp(sound(animal).src);
+    }
+    for (const name of food) warmUp(voice('feed-'+name).src);
+    for (const name of ['apple','boat','flower']) warmUp(voice('paint-'+name).src);
+    warmUp(voice('hiding').src);
+    for (const id of ['hungry','thirsty','sleepy','dirty','cold','sad','clap','nose-action','stomp','up','jump','wave']) warmUp(talk(id).src);
+    for (const id of ['circle','triangle','square','rectangle','oval','star']) warmUp(talk('match-'+id).src);
+    for (const name of ['crunch','munch','rustle','peek','splash','pick','star','win','fly','pop']) warmUp(fx(name).src);
+    for (const name of ['again','great','yay','beauty','yummy','all-done']) warmUp(voice(name).src);
+    tell(fx('pop'));
+  }
+  function home() {
+    hush();
+    menu.hidden = true;
+    lessons.hidden = false;
+    el('#open-games').focus({preventScroll:true});
+  }
+  el('#open-games').onclick = menuPage;
+  el('#games-home').onclick = home;
+  el('#game-back').onclick = el('#other-games').onclick = menuPage;
+  el('#play-again').onclick = () => start(game.mode);
+  menu.querySelectorAll('[data-game]').forEach(button => button.onclick = () => start(button.dataset.game));
+  replay.onclick = () => { if (round && !round.locked) ask(); };
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (exploring) exploring.back();
+    else if (!play.hidden) menuPage();
+    else if (!menu.hidden) home();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      hush();
+      if (dragging) releaseDrag();
+    }
+  });
+  window.addEventListener('pagehide',hush);
+
+  // Deal every item once before building a new shuffled deck.
+  function deal(key, choices) {
+    const deck = decks[key] ||= [];
+    if (!deck.length) {
+      deck.push(...shuffled(choices));
+      if (deck[0] === deck.last) deck.push(deck.shift());
+    }
+    return deck.last = deck.shift();
+  }
+  function start(mode) {
+    clearStage();
+    preferences();
+    if (mode==='world') {
+      menu.hidden=play.hidden=true;
+      world.hidden=false;
+      exploring=openTinyWorld({world, tell, hush, motionOn, exit:menuPage});
+      return;
+    }
+    game = {mode, step:0};
+    if (mode==='paint') game.index = deal('books',[0,1,2]);
+    if (mode==='hide') game.spots = shuffled([0,1,2]);
+    menu.hidden = finish.hidden = true;
+    play.hidden = false;
+    play.dataset.mode = mode;
+    document.body.classList.toggle('meadow', ['hide','feed'].includes(mode));
+    play.classList.remove('finished');
+    el('#game-title').textContent = menu.querySelector('[data-game="'+mode+'"]').textContent;
+    prizes.querySelectorAll('i').forEach(s=>s.className='');
+    prizes.setAttribute('aria-label','0 / 3 sao');
+    el('#game-back').focus({preventScroll:true});
+    next();
+  }
+  function next() {
+    const keepPainting = game.mode==='paint' && game.step>0;
+    if (!keepPainting) clearStage();
+    round = {locked:false};
+    play.dataset.step = game.step;
+    play.classList.remove('success');
+    replay.disabled = false;
+    delete play.dataset.ink;
+    ({find:findScene, feed:feedScene, hide:hideScene, paint:paintScene,
+      care:careScene, move:moveScene, match:matchScene})[game.mode]();
+    play.dataset.answer = String(round.answer);
+    ask();
+  }
+  function ask() {
+    const r = round;
+    line.textContent = r.question[0].text;
+    r.onReplay?.();
+    tell(...r.question);
+    clearTimeout(teachingTimer);
+    if (r.hint) teachingTimer = setTimeout(() => {
+      if (r === round && !r.locked) r.hint();
+    }, 5500);
+  }
+  function pulse(element, name='nudge') {
+    element.classList.remove(name);
+    void element.getBoundingClientRect();
+    element.classList.add(name);
+    if (!motionOn()) setTimeout(()=>element.classList.remove(name),1700);
+  }
+  async function retry(element, words, text) {
+    const r = round;
+    pulse(element);
+    clearTimeout(teachingTimer);
+    line.textContent = text;
+    const done = await tell(...words);
+    if (done && round === r && !r.locked) {
+      ask();
+      r.hint?.();
+    }
+  }
+  function burst(element, count=16, colors=['#ffca18','#ff7997','#fff','#43bdfa','#83d54b']) {
+    if (!motionOn()) return;
+    const box = element.getBoundingClientRect();
+    for (let i=0; i<count; i++) {
+      const bit = document.createElement('i');
+      sparks.append(bit);
+      const a = 2*Math.PI*i/count, r = (40+Math.random()*100) * Math.min(1,innerWidth/700);
+      const dx = r*Math.cos(a), dy = r*Math.sin(a)-60;
+      bit.style.cssText = 'left:'+(box.left+box.width/2)+'px;top:'+(box.top+box.height/2)+'px;background:'+colors[i%colors.length];
+      const anim = bit.animate(Array.from({length:13}, (_,n)=>{
+        const t = n/12;
+        return {transform:'translate('+dx*t+'px,'+(dy*t + 135*t*t)+'px) rotate('+t*460+'deg) scale('+(1.2-.55*t)+')',opacity:Math.min(1,4*(1-t))};
+      }), {duration:740+Math.random()*340,easing:'ease-out'});
+      anim.onfinish = () => bit.remove();
+    }
+  }
+  function earn(item) {
+    const r = round;
+    r.locked = true;
+    replay.disabled = true;
+    clearTimeout(teachingTimer);
+    hush();
+    play.classList.add('success');
+    for (const hint of stage.querySelectorAll('.hint, .paint-hint, .rustling')) {
+      hint.classList.remove('hint','paint-hint','rustling');
+    }
+    const prize = prizes.children[game.step];
+    prize.className = 'earned';
+    prizes.setAttribute('aria-label', (game.step+1)+' / 3 sao');
+    burst(item);
+    burst(prize,9);
+    return r;
+  }
+  async function advance(r, cues, minTime=1600) {
+    await Promise.all([tell(...cues), wait(minTime)]);
+    if (r !== round) return;
+    ongoingAction?.();
+    ongoingAction = null;
+    if (++game.step<3) return next();
+    play.dataset.step = 3;
+    play.classList.add('finished');
+    finish.hidden = false;
+    line.textContent = 'You did it!';
+    if (game.mode==='paint') stage.querySelector('.book-scene').classList.add('complete');
+    for (const star of prizes.children) burst(star,18);
+    burst(stage,30);
+    tell(fx('win'),voice('all-done','You did it!'));
+  }
+
+  // Each animal is painted in two poses on the same sheets as the lessons.
+  const poses = {cat:1,dog:0,rabbit:1,duck:0,elephant:0,lion:1,monkey:1,panda:0};
+  function critter(name, pose=poses[name]) {
+    const id = animals.indexOf(name);
+    return '<span class="play-pet '+name+(pose ? ' alternate' : '')+'" data-topic="animals" aria-hidden="true" style="--x:'+
+      (id%4)*100/3+'%;--y:'+(id<4 ? 0 : 100)+'%"><span class="picture"><span class="toy"></span></span></span>';
+  }
+  function item(index) {
+    return '<span class="play-item" aria-hidden="true" style="--left:'+(index%3)*50+'%;--top:'+Math.floor(index/3)*50+'%"></span>';
+  }
+  function options(all, right, count) {
+    return shuffled([right,...shuffled(all.filter(n=>n!==right)).slice(0,count-1)]);
+  }
+
+  function findScene() {
+    const answer = round.answer = deal('find',animals);
+    const count = [3,4,6][game.step];
+    const pack = document.createElement('div');
+    pack.className='find-pack pack-'+count;
+    stage.append(pack);
+    for (const name of options(animals, answer, count)) {
+      if (name!==answer) warmUp(voice('try-'+name).src);
+      const option = document.createElement('button');
+      option.dataset.topic='animals';
+      option.dataset.animal = name;
+      option.setAttribute('aria-label',cap(name));
+      option.lang = 'en';
+      option.innerHTML = critter(name);
+      pack.append(option);
+      if (name===answer) round.hint = () => pulse(option,'hint');
+      option.onclick = () => {
+        if (round.locked) return;
+        if (name!==answer) {
+          const text = "That's "+(name==='elephant'?'an ':'a ')+name+'. Try again!';
+          return retry(option, [voice('try-'+name,text)],text);
+        }
+        const r = earn(option);
+        option.classList.add('found');
+        const pet = option.firstElementChild;
+        // Start moving right as the animal calls back.
+        if (name!=='panda') pet.classList.toggle('alternate');
+        if (motionOn()) ongoingAction = showAction(pet,cap(name),1250);
+        const cheer = game.step % 2 ? 'yay':'great';
+        line.textContent = praise[cheer];
+        advance(r,[sound(name),voice(cheer,praise[cheer]),fx('star')]);
+      };
+    }
+    round.question = [voice('find-'+answer,'Where is the '+answer+'?')];
+  }
+
+  function feedScene() {
+    const answer = round.answer = deal('feed',food);
+    const [name,x,y] = meals[answer];
+    round.question = [voice('feed-'+answer,'I want '+requests[food.indexOf(answer)]+'!')];
+    stage.innerHTML = '<div class="diner"><div id="hungry">'+critter(name, name==='monkey'?0:poses[name])+
+      '<span class="bite" style="left:'+x+'%;top:'+y+'%"></span><span class="wish">'+item(food.indexOf(answer))+
+      '</span></div></div><div class="dishes"></div>';
+    const tray = stage.querySelector('.dishes');
+    for (const snack of options(food,answer,3)) {
+      const dish = document.createElement('button');
+      dish.dataset.food=snack;
+      dish.lang='en';
+      dish.setAttribute('aria-label',cap(snack));
+      dish.innerHTML=item(food.indexOf(snack));
+      dish.onpointerdown=grab;
+      dish.onpointermove=drag;
+      dish.onpointercancel=dish.onlostpointercapture=e=>{
+        if (dragging?.id===e.pointerId) releaseDrag();
+      };
+      dish.onpointerup=drop;
+      // Synthesized clicks from touch or mouse are handled on pointerup.
+      dish.onclick=e=>{ if (!e.detail && !round.locked && !dragging) feed(dish); };
+      if (snack===answer) round.hint=()=>pulse(dish,'hint');
+      tray.append(dish);
+    }
+  }
+  function grab(e) {
+    if (round.locked || dragging || e.button!==0 || !e.isPrimary) return;
+    e.preventDefault();
+    const dish=e.currentTarget;
+    dish.setPointerCapture(e.pointerId);
+    dragging = {id:e.pointerId,dish,x:e.clientX,y:e.clientY,offsetX:0,offsetY:0};
+    dish.classList.add('lift');
+    clearTimeout(teachingTimer);
+  }
+  function drag(e) {
+    if (dragging?.id!==e.pointerId) return;
+    const d=dragging;
+    d.offsetX=e.clientX-d.x;
+    d.offsetY=e.clientY-d.y;
+    d.dish.firstElementChild.style.transform='translate('+d.offsetX+'px,'+d.offsetY+'px) scale(1.12)';
+  }
+  function releaseDrag() {
+    const {dish,id}=dragging;
+    dragging=null;
+    if (dish.hasPointerCapture(id)) dish.releasePointerCapture(id);
+    dish.classList.remove('lift');
+    dish.firstElementChild.style.removeProperty('transform');
+  }
+  function drop(e) {
+    if (dragging?.id!==e.pointerId) return;
+    drag(e);
+    const d=dragging;
+    const zone=el('#hungry').getBoundingClientRect();
+    const near=e.clientX>zone.left-zone.width*.38 && e.clientX<zone.right+zone.width*.38 &&
+      e.clientY>zone.top-35 && e.clientY<zone.bottom+38;
+    releaseDrag();
+    if (near || Math.hypot(d.offsetX,d.offsetY)<32) feed(d.dish,d.offsetX,d.offsetY);
+    else ask();
+  }
+  async function feed(dish,dx=0,dy=0) {
+    if (dish.dataset.food!==round.answer) return retry(dish,[voice('again','Try again!')],'Try again!');
+    const hungry=el('#hungry'), bite=el('#hungry .bite');
+    const r=earn(hungry);
+    const snack=dish.firstElementChild;
+    const from=snack.getBoundingClientRect(), to=bite.getBoundingClientRect();
+    const x=to.left-from.left-from.width/2, y=to.top-from.top-from.height/2;
+    dish.classList.add('served');
+    if (motionOn()) {
+      snack.animate(Array.from({length:13},(_,k)=>{
+        const t=k/12;
+        return {transform:'translate('+(dx+(x-dx)*t)+'px,'+(dy+(y-dy)*t-155*t*(1-t))+'px) scale('+(1-.48*t)+') rotate('+t*30+'deg)'};
+      }),{duration:410,fill:'forwards',easing:'ease-in-out'});
+    }
+    await Promise.all([tell(fx('fly')), wait(motionOn()?405:100)]);
+    if (r!==round) return;
+    if (motionOn()) {
+      // The food recedes in three steps, timed with the crunches.
+      const bites = [0,.08,.19,.36,.47,.65,.77,1].map((offset,i)=>({
+        offset, transform:'translate('+x+'px,'+y+'px) rotate(30deg) scale('+[.52,.52,.37,.37,.21,.21,0,0][i]+')'
+      }));
+      snack.animate(bites,{duration:690,fill:'forwards'});
+      for (const ms of [50,250,450]) setTimeout(()=>{
+        if (r===round) burst(bite,5,['#ffd053','#fff7e4','#e8a451']);
+      },ms);
+    } else snack.hidden=true;
+    hungry.classList.add('eating');
+    if (r.answer==='banana') hungry.querySelector('.play-pet').classList.add('alternate');
+    hungry.insertAdjacentHTML('beforeend','<div class="love" aria-hidden="true">'+
+      '<svg viewBox="0 0 36 32"><path d="M18 30C-19 7 11 -6 18 8C25 -6 55 7 18 30" stroke="white" stroke-width="2" fill="#ff627c"/></svg>'.repeat(3)+'</div>');
+    line.textContent=praise.yummy;
+    advance(r,[fx(['banana','fish'].includes(r.answer)?'munch':'crunch'),voice('yummy',praise.yummy),fx('star')],1900);
+  }
+
+  function hideScene() {
+    const name=deal('hide',animals);
+    warmUp(voice('peek-'+name).src);
+    const index=round.answer=game.spots[game.step];
+    stage.innerHTML='<div class="grove"></div>';
+    const grove=stage.firstElementChild;
+    shuffled([6,7,8]).forEach((prop,i)=>{
+      const spot=document.createElement('button');
+      spot.dataset.hide=i;
+      spot.setAttribute('aria-label',['Bụi hoa','Gốc cây','Giỏ mây'][prop-6]);
+      if (i===index) {
+        spot.dataset.topic='animals';
+        spot.innerHTML=critter(name);
+        round.hint=()=>pulse(spot,'rustling');
+      }
+      spot.insertAdjacentHTML('beforeend',item(prop));
+      spot.onclick=()=>{
+        if (round.locked || spot.classList.contains('empty')) return;
+        if (i!==index) {
+          spot.classList.add('empty');
+          burst(spot,7,['#f7d151','#b8eb67','#7bce5b']);
+          return retry(spot,[fx('rustle'),voice('again','Try again!')],'Try again!');
+        }
+        const r=earn(spot);
+        spot.classList.add('uncovered');
+        if (motionOn()) ongoingAction=showAction(spot.firstElementChild,cap(name),1450);
+        const text='Peekaboo! It’s '+(name==='elephant'?'an ':'a ')+name+'!';
+        line.textContent=text;
+        advance(r,[fx('peek'),voice('peek-'+name,text),sound(name)]);
+      };
+      grove.append(spot);
+    });
+    round.question=[voice('hiding','Who’s hiding?'),fx('rustle'),sound(name)];
+  }
+
+  function paintScene() {
+    const book=books[game.index];
+    const name=round.answer=Object.keys(book)[game.step];
+    const color=book[name];
+    play.dataset.ink=color.toLowerCase();
+    const question='Color the '+name+' '+color.toLowerCase()+'.';
+    round.question=[voice('paint-'+name,question)];
+    if (!game.step) {
+      for (const key of Object.keys(book)) warmUp(voice('paint-'+key).src);
+      stage.innerHTML='<div class="color-page">'+gameColorScene(game.index)+'</div><div class="paints"></div>';
+      for (const ink of shuffled(Object.values(book))) {
+        const button=document.createElement('button');
+        button.dataset.color=ink.toLowerCase();
+        button.style.setProperty('--ink',paints[ink]);
+        button.setAttribute('aria-label',ink);
+        button.setAttribute('aria-pressed','false');
+        button.lang='en';
+        button.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="m31 52 13 13 26-30" stroke="white" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        button.onclick=()=>{
+          if (round.locked) return;
+          round.chosen=button;
+          for (const swatch of stage.querySelectorAll('[data-color]')) swatch.setAttribute('aria-pressed',swatch===button);
+          line.textContent=round.question[0].text;
+          tell(colorVoice(ink),fx('pick'));
+          round.hint();
+        };
+        warmUp(colorVoice(ink).src);
+        stage.querySelector('.paints').append(button);
+      }
+      for (const area of stage.querySelectorAll('[data-paint]')) {
+        area.addEventListener('click',()=>fill(area));
+        area.addEventListener('keydown',e=>{
+          if (e.key==='Enter' || e.key===' ') { e.preventDefault(); fill(area); }
+        });
+      }
+    }
+    for (const swatch of stage.querySelectorAll('[data-color]')) swatch.setAttribute('aria-pressed','false');
+    round.target=stage.querySelector('[data-paint="'+name+'"]');
+    round.swatch=stage.querySelector('[data-color="'+color.toLowerCase()+'"]');
+    round.hint=()=>{
+      const selected=round.chosen;
+      const target=!selected || selected!==round.swatch ? round.swatch:round.target;
+      pulse(target,target===round.swatch?'hint':'paint-hint');
+    };
+  }
+  function fill(area) {
+    if (round.locked || area.classList.contains('filled')) return;
+    if (!round.chosen) {
+      ask();
+      round.hint();
+      return;
+    }
+    if (round.chosen!==round.swatch || area!==round.target) {
+      round.hint();
+      return retry(round.chosen,[voice('again','Try again!')],'Try again!');
+    }
+    const r=earn(area);
+    area.classList.remove('paint-hint');
+    area.style.setProperty('--paint',r.swatch.style.getPropertyValue('--ink'));
+    area.classList.add('filled');
+    const cheer=['great','yay','beauty'][game.step];
+    line.textContent=praise[cheer];
+    advance(r,[fx('splash'),voice(cheer,praise[cheer]),fx('star')]);
+  }
+
+  // A tap works just like a successful drop for small hands.
+  function draggable(piece, onRelease) {
+    let drag;
+    piece.onpointerdown=e=>{
+      if (!e.isPrimary || e.button!==0 || round.locked || drag) return;
+      e.preventDefault();
+      piece.setPointerCapture(e.pointerId);
+      drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+      piece.classList.add('carrying');
+    };
+    piece.onpointermove=e=>{
+      if (drag?.id===e.pointerId)
+        piece.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px) scale(1.08)';
+    };
+    piece.onpointerup=piece.onlostpointercapture=piece.onpointercancel=e=>{
+      if (drag?.id!==e.pointerId) return;
+      const isTap=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<25;
+      drag=null;
+      piece.style.transform='';
+      piece.classList.remove('carrying');
+      if (e.type==='pointerup' && !round.locked) onRelease(isTap ? null:e);
+    };
+    piece.onclick=e=>{ if (!e.detail && !round.locked) onRelease(null); };
+  }
+
+  // Emotion, request, prop, response and motion are paired, so the same
+  // character reacts to what the child chooses.
+  const needs = {
+    hungry:["I'm hungry!",'rice','fed',"Yummy! I'm full!",fx('munch')],
+    thirsty:["I'm thirsty!",'water','drinking','Water! Thank you!',noise('drink')],
+    sleepy:["I'm sleepy!",'blanket','asleep','Good night!',noise('sleep')],
+    dirty:["I'm dirty!",'soap','clean','All clean!',noise('wash')],
+    cold:["I'm cold!",'coat','warm','I feel warm!',noise('coat')],
+    sad:["I'm sad.",'teddy-bear','hug','I love hugs!',noise('hug')]
+  };
+  const props=Object.values(needs).map(row=>row[1]);
+  function careScene() {
+    const need=deal('needs',Object.keys(needs));
+    const [question,prop,result,response,clip]=needs[need];
+    round.answer=prop;
+    round.question=[talk(need,question)];
+    stage.innerHTML='<div class="little-pal">'+tinyFriend(need)+'</div><div class="care-items"></div>';
+    const pal=stage.firstElementChild, tray=stage.lastElementChild;
+    for (const id of options(props,prop,3)) {
+      const button=document.createElement('button');
+      button.lang='en';
+      button.dataset.care=id;
+      const label=cap(id.replace('-',' '));
+      button.setAttribute('aria-label',label);
+      button.innerHTML=toyArt(id);
+      tray.append(button);
+      if (id===prop) round.hint=()=>pulse(button,'hint');
+      warmUp(talk(id).src);
+      draggable(button,e=>{
+        if (e && e.clientY>tray.getBoundingClientRect().top+20) return;
+        if (id!==prop) return retry(button,[talk(id,label),voice('again','Try again!')],'Try again!');
+        const r=earn(pal);
+        button.classList.add('right-choice');
+        pal.innerHTML=tinyFriend(result);
+        line.textContent=response;
+        advance(r,[talk(id,label),clip,talk(result,response)],2350);
+      });
+    }
+    warmUp(clip.src);
+    warmUp(talk(result).src);
+  }
+
+  const moves={
+    clap:'Clap your hands!',nose:'Touch your nose!',stomp:'Stomp your feet!',
+    up:'Hands up!',jump:'Jump like a rabbit!',wave:'Wave hello!'
+  };
+  function moveScene() {
+    const name=round.answer=deal('actions',Object.keys(moves));
+    round.question=[talk(name==='nose'?'nose-action':name,moves[name]),noise(name)];
+    warmUp(noise(name).src);
+    stage.innerHTML='<div class="follow"><div class="little-pal"></div></div>'+
+      '<button type="button" class="art-btn" id="did-it"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m5 15 6 6 12-14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Bé làm được rồi!</button>';
+    const pal=stage.querySelector('.little-pal');
+    const button=stage.lastElementChild;
+    round.onReplay=()=>{pal.innerHTML=tinyFriend(name);};
+    round.hint=()=>pulse(button,'hint');
+    button.onclick=()=>{
+      if (round.locked) return;
+      const r=earn(pal);
+      line.textContent=praise.great;
+      advance(r,[voice('great',praise.great),fx('star')]);
+    };
+  }
+
+  const pairings={circle:'ball',triangle:'pizza',rectangle:'book',square:'box',oval:'mirror',star:'star'};
+  function matchScene() {
+    const shapes=Object.keys(pairings);
+    const shape=round.answer=deal('match',shapes), item=pairings[shape];
+    const term=item==='star'?colorVoice('Star'):talk(item,cap(item));
+    round.question=[talk('match-'+shape,'Find the '+shape+'!'),term];
+    warmUp(term.src);
+    warmUp(noise('fit').src);
+    stage.innerHTML='<div id="sockets"></div><button id="piece" lang="en" aria-label="'+item+'">'+toyArt(item)+'</button>';
+    const sockets=stage.firstElementChild, piece=stage.lastElementChild;
+    for (const key of options(shapes,shape,3)) {
+      const slot=document.createElement('button');
+      slot.dataset.slot=key;
+      slot.lang='en'; slot.setAttribute('aria-label',cap(key));
+      slot.innerHTML='<svg viewBox="0 0 120 120" aria-hidden="true">'+cutouts[cap(key)][1]+'</svg>';
+      sockets.append(slot);
+      if (key===shape) round.hint=()=>pulse(slot,'hint');
+      slot.onclick=()=>{
+        if (round.locked) return;
+        if (key!==shape) return retry(slot,[colorVoice(cap(key)),voice('again','Try again!')],'Try again!');
+        const r=earn(slot);
+        line.textContent=cap(key)+'!';
+        const a=piece.getBoundingClientRect(), b=slot.getBoundingClientRect();
+        piece.style.transform='translate('+(b.left-a.left+(b.width-a.width)/2)+'px,'+(b.top-a.top+(b.height-a.height)/2)+'px)';
+        slot.classList.add('matched');
+        setTimeout(()=>{
+          if (r!==round) return;
+          slot.insertAdjacentHTML('beforeend',toyArt(item));
+          piece.style.visibility='hidden';
+        },motionOn()?290:0);
+        advance(r,[noise('fit'),colorVoice(cap(key)),fx('star')]);
+      };
+    }
+    draggable(piece,e=>{
+      if (!e) { tell(term); round.hint(); return; }
+      const slot=Array.from(sockets.children).find(child=>{
+        const b=child.getBoundingClientRect();
+        return e.clientX>=b.left-6 && e.clientX<=b.right+6 && e.clientY>=b.top-8 && e.clientY<=b.bottom+8;
+      });
+      if (slot) slot.click(); else round.hint();
+    });
+  }
+})();

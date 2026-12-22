@@ -1,0 +1,132 @@
+.tiny-friend { width: 100%; height: 100%; display: block; overflow: visible; }
+.tiny-friend :is(.kid-upper,.kid-lower,.kid-palm,.kid-leg,.kid-shin,.kid-foot) { transform: var(--rest); }
+.tiny-friend .kid-head { transform-origin: 0 216px; }
+.tiny-friend .kid-chest { transform-origin: 0 302px; }
+.tiny-friend .kid-whole { transform-origin: 0 398px; }
+.tiny-friend .kid-blink { animation: kid-blink 3.2s infinite; }
+.tiny-friend .kid-yawn, .tiny-friend .kid-chew { transform-origin: 0 190px; }
+.tiny-friend .kid-head { animation: kid-tilt 3.8s ease-in-out infinite alternate; }
+.tiny-friend .kid-chest { animation: kid-breath 1.45s ease-in-out infinite alternate; }
+.tiny-friend .kid-float { animation: kid-float 2.15s ease-in-out infinite; }
+.tiny-friend .kid-arm-relax .kid-lower { animation: kid-relax 1.8s ease-in-out infinite alternate; }
+@keyframes kid-blink { 0%,64%,72%,100% { transform:scaleY(1) } 68% { transform:scaleY(.08) } }
+@keyframes kid-tilt { from { transform:rotate(-3deg) } to { transform:rotate(4deg) } }
+@keyframes kid-breath { to { transform:translateY(3px) } }
+@keyframes kid-float { 0%,100% { opacity:0 } 20%,70% { opacity:1 } 0% { transform:translateY(25px) } 100% { transform:translateY(-30px) } }
+@keyframes kid-relax { to { transform:rotate(3deg) } }
+
+/* Care routines */
+.tiny-friend .kid-arm-rub .kid-upper { animation: kid-rub .94s ease-in-out infinite; }
+.tiny-friend .kid-arm-rub .kid-lower { animation: kid-stroke .94s ease-in-out infinite; }
+.tiny-friend .kid-rumble { animation: kid-rumble .94s ease-in-out infinite; }
+.tiny-friend .kid-chew { animation: kid-chew .4s ease-in-out infinite; }
+.tiny-friend.kid-fed .kid-head { animation: kid-chew-bob .4s ease-in-out infinite; }
+.tiny-friend .kid-tear { animation: kid-drop 1.75s ease-in infinite; }
+.tiny-friend .kid-tear-b { animation-delay: -.72s; }
+.tiny-friend .kid-arm-thirst .kid-lower { animation: kid-thirst 1.6s ease-in-out infinite; }
+.tiny-friend.kid-drinking .kid-head { animation: kid-sip 1s ease-in-out infinite; }
+.tiny-friend.kid-drinking .kid-chest { animation: kid-gulp 1s ease-in-out infinite; }
+.tiny-friend .kid-yawn { animation: kid-yawn 2.6s ease-in-out infinite; }
+.tiny-friend.kid-sleepy .kid-head { animation: kid-nod 2.6s ease-in-out infinite; }
+.tiny-friend .kid-arm-yawn .kid-lower { animation: kid-cover 2.6s ease-in-out infinite; }
+.tiny-friend.kid-asleep .kid-head { transform: rotate(-8deg); animation: kid-sleep 3s ease-in-out infinite; }
+.tiny-friend .kid-arm-oops .kid-lower { animation: kid-shrug 1.9s ease-in-out infinite; }
+.tiny-friend .kid-arm-clean .kid-upper { animation: kid-tada 1.4s ease-in-out infinite; }
+.tiny-friend .kid-flurry { animation: kid-flurry 1.8s ease-in-out infinite; }
+.tiny-friend.kid-cold .kid-chest { animation: kid-shiver .17s ease-in-out infinite alternate; }
+.tiny-friend.kid-warm .kid-head { animation: kid-snuggle 2s ease-in-out infinite; }
+.tiny-friend.kid-sad .kid-head { animation: kid-sob 1.5s ease-in-out infinite; }
+.tiny-friend.kid-hug .kid-chest { animation: kid-sway 2.4s ease-in-out infinite alternate; }
+.tiny-friend .kid-arm-cuddle .kid-lower { animation: kid-cuddle 1.2s ease-in-out infinite alternate; }
+.tiny-friend .kid-bear { animation: kid-squeeze 1.2s ease-in-out infinite alternate; }
+@keyframes kid-rub { 25% { transform: var(--rest) rotate(7deg) } 75% { transform: var(--rest) rotate(-7deg) } }
+@keyframes kid-stroke { 25% { transform: var(--rest) rotate(-8deg) } 50% { transform: var(--rest) rotate(-12deg) } 75% { transform: var(--rest) rotate(8deg) } }
+@keyframes kid-rumble { 0%,100% { opacity:.12 } 35%,70% { transform:translateX(13px) } 50% { transform:translateX(5px) } }
+@keyframes kid-chew { 50% { transform:scale(.78,1.35) translateY(3px) } }
+@keyframes kid-chew-bob { 50% { transform:scale(1.025,.98) } }
+@keyframes kid-drop { 0% { opacity:0 } 20%,54% { opacity:1 } 90%,100% { opacity:0; transform:translateY(49px) } }
+@keyframes kid-thirst { 44%,75% { transform:var(--rest) rotate(-12deg) } }
+@keyframes kid-sip { 25%,65% { transform: translateY(2px) scale(1.023,1.01) } }
+@keyframes kid-gulp { 70% { transform:translateY(-4px) } }
+@keyframes kid-yawn { 0%,12%,100% { transform:scale(.76,.32) } 45%,75% { transform:scale(1.13,1.06) } }
+@keyframes kid-nod { 44%,65% { transform:translateY(-5px) rotate(4deg) } 90% { transform:translateY(3px) rotate(-5deg) } }
+@keyframes kid-cover { 0%,12%,100% { transform:rotate(144deg) } 45%,75% { transform:rotate(180deg) } }
+@keyframes kid-sleep { 50% { transform:translateY(-4px) rotate(-10deg) } }
+@keyframes kid-shrug { 35%,53% { transform:var(--rest) rotate(-24deg) } }
+@keyframes kid-tada { 44% { transform:var(--rest) rotate(-15deg) } }
+@keyframes kid-flurry { 0%,100% { opacity:0 } 12%,66% { opacity:1 } to { transform:translateY(51px) rotate(110deg) } }
+@keyframes kid-shiver { from { transform:translate(-3px,-2px) rotate(-1deg) } to { transform:translate(3px,1px) rotate(1deg) } }
+@keyframes kid-snuggle { 50% { transform:translateY(9px) rotate(9deg) } }
+@keyframes kid-sob { 30%,60% { transform:translateY(5px) rotate(-3deg) } 43% { transform:translateY(1px) rotate(-2deg) } }
+@keyframes kid-sway { from { transform:rotate(6deg) } to { transform:rotate(-6deg) } }
+@keyframes kid-cuddle { to { transform:var(--rest) rotate(9deg) } }
+@keyframes kid-squeeze { to { transform:translateY(-7px) scaleX(.95) } }
+
+/* Follow along. Distinct joints share the same beat. */
+.tiny-friend .kid-arm-clap .kid-upper { animation: kid-clap-arm 1s ease-in-out infinite; }
+.tiny-friend .kid-arm-clap .kid-lower { animation: kid-clap-elbow 1s ease-in-out infinite; }
+.tiny-friend .kid-arm-clap .kid-palm { animation: kid-clap-wrist 1s ease-in-out infinite; }
+.tiny-friend .kid-hit { animation: kid-hit 1s ease-out infinite; }
+@keyframes kid-clap-arm { 0%,100% { transform:rotate(-55deg) } 40%,55% { transform:rotate(-25deg) } }
+@keyframes kid-clap-elbow { 0%,100% { transform:rotate(197deg) } 40%,55% { transform:rotate(142deg) } }
+@keyframes kid-clap-wrist { 0%,100% { transform:rotate(26deg) } 40%,55% { transform:rotate(47deg) } }
+@keyframes kid-hit { 0%,37%,72%,100% { opacity:0 } 38% { transform:translateX(-6px) } 42%,50% { opacity:1 } 73% { transform:translateX(22px) } }
+.tiny-friend.kid-nose .kid-head { animation: kid-touch 2s ease-in-out infinite; }
+.tiny-friend .kid-arm-nose .kid-upper { animation: kid-tip 2s ease-in-out infinite; }
+.tiny-friend .kid-arm-nose .kid-lower { animation: kid-point 2s ease-in-out infinite; }
+.tiny-friend .kid-arm-nose .kid-palm { animation: kid-finger 2s ease-in-out infinite; }
+@keyframes kid-finger { 0%,100% { transform:rotate(83deg) } 35%,72% { transform:rotate(-2deg) } }
+@keyframes kid-tip { 0%,100% { transform:rotate(-60deg) } 35%,72% { transform:rotate(-42deg) } }
+@keyframes kid-point { 0%,100% { transform:rotate(158deg) } 35%,72% { transform:rotate(184deg) } }
+@keyframes kid-touch { 0%,100% { transform:rotate(-6deg) } 35%,72% { transform:rotate(1deg) } }
+.tiny-friend.kid-stomp .kid-leg { animation:kid-lift 2s ease-in-out infinite; }
+.tiny-friend.kid-stomp .kid-shin { animation:kid-knee 2s ease-in-out infinite; }
+.tiny-friend.kid-stomp .kid-foot { animation:kid-step 2s ease-in-out infinite; }
+.tiny-friend.kid-stomp .kid-dust { animation:kid-dust 2s ease-out infinite; }
+.tiny-friend.kid-stomp .kid-leg-left, .tiny-friend.kid-stomp .kid-leg-left :is(.kid-shin,.kid-foot),
+.tiny-friend.kid-stomp .kid-dust-left { animation-delay:-1s; }
+.tiny-friend.kid-stomp .kid-chest { animation:kid-march 2s ease-in-out infinite; }
+.tiny-friend .kid-arm-pump .kid-lower { animation:kid-pump 1s ease-in-out infinite; }
+@keyframes kid-lift {
+  0%,43%,100% { transform:translateY(0) rotate(-4deg) }
+  24%,30% { transform:translateY(-15px) rotate(-30deg) }
+}
+@keyframes kid-knee { 0%,43%,100% { transform:rotate(0deg) } 24%,30% { transform:rotate(60deg) } }
+@keyframes kid-step { 0%,43%,100% { transform:rotate(4deg) } 24%,30% { transform:rotate(-22deg) } }
+@keyframes kid-dust { 0%,39%,64%,100% { opacity:0 } 40% { transform:translateX(-11px) } 45%,51% { opacity:1 } 64% { transform:translateX(26px) } }
+@keyframes kid-march { 24% { transform:rotate(-4deg) } 43%,93% { transform:translateY(4px) } 74% { transform:rotate(4deg) } }
+@keyframes kid-pump { 34% { transform:var(--rest) rotate(17deg) } }
+.tiny-friend .kid-arm-up .kid-upper { animation:kid-reach 2s ease-in-out infinite; }
+.tiny-friend .kid-arm-up .kid-lower { animation:kid-raise 2s ease-in-out infinite; }
+.tiny-friend.kid-up .kid-chest { animation:kid-stretch 2s ease-in-out infinite; }
+.tiny-friend .kid-air { animation:kid-woosh 2s ease-in-out infinite; }
+@keyframes kid-reach { 0%,100% { transform:rotate(-36deg) } 38%,72% { transform:rotate(-134deg) } }
+@keyframes kid-raise { 0%,100% { transform:rotate(-106deg) } 38%,72% { transform:rotate(-35deg) } }
+@keyframes kid-stretch { 38%,72% { transform:translateY(-6px) } }
+@keyframes kid-woosh { 0%,10%,79%,100% { opacity:0 } 38%,60% { opacity:1 } 0% { transform:translateY(46px) } 80% { transform:translateY(-27px) } }
+.tiny-friend.kid-jump .kid-whole { animation:kid-hop 1s infinite; }
+.tiny-friend.kid-jump .kid-shadow { animation:kid-floor 1s ease-in-out infinite; }
+.tiny-friend.kid-jump .kid-leg { animation:kid-spring 1s ease-in-out infinite; }
+.tiny-friend.kid-jump .kid-shin { animation:kid-tuck 1s ease-in-out infinite; }
+.tiny-friend.kid-jump .kid-foot { animation:kid-land 1s ease-in-out infinite; }
+.tiny-friend.kid-jump .kid-dust { animation:kid-landed 1s ease-out infinite; }
+.tiny-friend .kid-arm-jump .kid-lower { animation:kid-ears 1s ease-in-out infinite; }
+@keyframes kid-hop {
+  0%,100% { transform:translateY(0) }
+  17% { transform:scale(1.025,.93); animation-timing-function:ease-out }
+  48% { transform:translateY(-42px) scale(.98,1); animation-timing-function:ease-in }
+  80% { transform:scale(1.02,.93) }
+}
+@keyframes kid-floor { 48% { transform:scaleX(.65); opacity:.09 } }
+@keyframes kid-spring { 0%,80%,100% { transform:rotate(-4deg) } 48% { transform:rotate(-21deg) } }
+@keyframes kid-tuck { 0%,80%,100% { transform:rotate(0deg) } 48% { transform:rotate(40deg) } }
+@keyframes kid-land { 0%,80%,100% { transform:rotate(4deg) } 48% { transform:rotate(-9deg) } }
+@keyframes kid-landed { 0%,74%,100% { opacity:0 } 75% { transform:translateX(-7px) } 80%,84% { opacity:1 } 100% { transform:translateX(22px) } }
+@keyframes kid-ears { 0%,100% { transform:rotate(-37deg) } 48% { transform:rotate(-53deg) } }
+.tiny-friend .kid-arm-wave .kid-lower { animation:kid-wave 1s ease-in-out infinite; }
+.tiny-friend .kid-arm-wave .kid-palm { animation:kid-wave-hand 1s ease-in-out infinite; }
+@keyframes kid-wave { 0%,100% { transform:rotate(-58deg) } 50% { transform:rotate(-31deg) } }
+@keyframes kid-wave-hand { 0%,100% { transform:rotate(-9deg) } 50% { transform:rotate(9deg) } }
+@media (prefers-reduced-motion:reduce) {
+  .tiny-friend * { animation:none !important; }
+}

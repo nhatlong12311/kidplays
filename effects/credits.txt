@@ -1,0 +1,44 @@
+TinyTalk animal sound effects
+All source clips are offered on Freesound under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+All clips have been shortened, filtered, faded, balanced and encoded in mono MP3.
+
+cat.mp3 — Cat meow
+  cat meow by tuberatanka (CC0 1.0)
+  https://freesound.org/people/tuberatanka/sounds/110011/
+
+dog.mp3 — Two soft puppy barks, from a dog recording by moffet edited by AntumDeluge
+  Puppy Bark by AntumDeluge (CC0 1.0)
+  https://freesound.org/people/AntumDeluge/sounds/583142/
+
+duck.mp3 — Three duck quacks, pitched down
+  Duck quacking.mp3 by DigPro120 (CC0 1.0)
+  https://freesound.org/people/DigPro120/sounds/558858/
+
+elephant.mp3 — Elephant trumpet, softer high frequencies
+  Elephant Trumpets Growls.flac by D.jones (CC0 1.0)
+  https://freesound.org/people/D.jones/sounds/527845/
+
+lion.mp3 — Low rumble from a lion growl, filtered and pitched up for a softer effect
+  Lion Growl.wav by LilMati (CC0 1.0)
+  https://freesound.org/people/LilMati/sounds/516829/
+
+monkey.mp3 — Playful monkey imitation blended with softer, lowered spider monkey calls
+  Monkey noise (imitation) 3 by wilika2 (CC0 1.0)
+  https://freesound.org/people/wilika2/sounds/588625/
+  Primates - Geoffroy's Spider Monkey, Take 2 by TheKingOfGeeks360 (CC0 1.0)
+  https://freesound.org/people/TheKingOfGeeks360/sounds/843477/
+
+rabbit.mp3 — Three hops made from rabbit thumps on soil with gentle synthesized taps
+  Rabbit Thump on Soil by kessir (CC0 1.0)
+  https://freesound.org/people/kessir/sounds/386007/
+
+panda.mp3 — Bamboo munching effect made with crunchy apple and cucumber sounds
+  apple crunch eat sound by kirikkola (CC0 1.0)
+  https://freesound.org/people/kirikkola/sounds/822335/
+  A rabbit is eating a cucumber by davi-sh (CC0 1.0)
+  https://freesound.org/people/davi-sh/sounds/482732/
+
+The sleepy panda, eight vehicle effects and eight musical fruit notes were synthesized for TinyTalk.
+All 26 color, shape and body sound effects were synthesized for TinyTalk.
+The ten game sound effects and their musical cues were synthesized for TinyTalk.
