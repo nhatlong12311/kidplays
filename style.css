@@ -197,21 +197,24 @@ nav {
   max-width: 100%;
   background: var(--art) no-repeat var(--x, 0) var(--y, 0) / 400% 200%;
 }
-.card:nth-child(4n+2) { --x: 33.33333%; }
-.card:nth-child(4n+3) { --x: 66.66667%; }
-.card:nth-child(4n) { --x: 100%; }
-.card:nth-child(n+5) { --y: 100%; }
-/* Center the asymmetric fruit and keep the wheels within their cells. */
-[data-topic=fruits] .card:nth-child(-n+4) .toy { clip-path: inset(0 0 3%); }
-[data-topic=fruits] .card:nth-child(4) { --x: 102%; }
-[data-topic=fruits] .card:nth-child(5),
-[data-topic=fruits] .card:nth-child(7) { --y: 97.5%; }
-[data-topic=vehicles] .card:nth-child(5) .toy { clip-path: inset(0 5% 0 0); }
-[data-topic=vehicles] .card:nth-child(6) { --x: 32.75%; }
+/* These crops belong to the word, independent of its place in a shuffled set. */
+[data-topic=fruits] :is([data-word=apple],[data-word=banana],[data-word=orange],[data-word=strawberry]) .toy { clip-path: inset(0 0 3%); }
+[data-word=strawberry] .toy { --x: 102%; }
+[data-word=grapes] .toy, [data-word=pineapple] .toy { --y: 97.5%; }
+[data-word=boat] .toy { clip-path: inset(0 5% 0 0); }
+[data-word=bicycle] .toy { --x: 32.75%; }
+
+.cup, .cards[data-topic=things] .lesson-tile { background-image: url("art/learn-things.webp"); }
+.cards[data-topic=animals] .lesson-tile { background-image: url("art/learn-animals.webp"); }
+.cards[data-topic=vehicles] .lesson-tile { background-image: url("art/learn-vehicles.webp"); }
+.cards[data-topic=fruits] .lesson-tile { background-image: url("art/learn-fruits.webp"); }
+.cards[data-topic=body] .lesson-tile { background-image: url("art/learn-body.webp"); }
+.cup, .lesson-tile { background-size: 300% 300%; background-repeat:no-repeat; }
+.toy.world-toy { background: none; }
 /* Both poses are ready before the first tap and each animal changes independently. */
-[data-topic=animals] .toy { position: relative; }
-[data-topic=animals] .toy::before,
-[data-topic=animals] .toy::after {
+.two-poses { position: relative; }
+.two-poses::before,
+.two-poses::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -219,7 +222,7 @@ nav {
   filter: url("#matte");
   transition: opacity .13s ease;
 }
-[data-topic=animals] .toy::after {
+.two-poses::after {
   background-image: url("art/wildlife-2.webp");
   filter: url("#matte-alt");
   opacity: 0;
@@ -228,22 +231,22 @@ nav {
 [data-topic=animals] .alternate .toy::after { opacity: 1; }
 
 /* Frame the outstretched paws, the branch and the sleeping panda's back. */
-[data-topic=animals] .card:nth-child(1) .toy::before { --x: 1%; }
-[data-topic=animals] .card:nth-child(2) .toy::before {
+[data-word=cat] .two-poses::before { --x: 1%; }
+[data-word=dog] .two-poses::before {
   --x: 34.5%;
   clip-path: inset(0 5% 0 2%);
 }
-[data-topic=animals] .card:nth-child(3) .toy::before {
+[data-word=rabbit] .two-poses::before {
   inset: 0 -2%;
   background-size: 384.615% 200%;
   --x: 67.35%;
   clip-path: inset(0 0 4%);
 }
-[data-topic=animals] .card:nth-child(4) .toy::before { clip-path: inset(0 0 0 5%); }
-[data-topic=animals] .card:nth-child(7) .toy::before { --y: 96.6%; }
-[data-topic=animals] .card:nth-child(2) .toy::after { clip-path: inset(0 0 3%); }
-[data-topic=animals] .card:nth-child(7) .toy::after { --x: 65%; }
-[data-topic=animals] .card:nth-child(8) .toy::after {
+[data-word=duck] .two-poses::before { clip-path: inset(0 0 0 5%); }
+[data-word=monkey] .two-poses::before { --y: 96.6%; }
+[data-word=dog] .two-poses::after { clip-path: inset(0 0 3%); }
+[data-word=monkey] .two-poses::after { --x: 65%; }
+[data-word=panda] .two-poses::after {
   inset: 0 -2%;
   background-size: 384.615% 200%;
 }
@@ -255,6 +258,7 @@ nav {
 }
 .sound { width: .76em; height: .76em; color: var(--accent); margin-top: .12em; }
 .card[data-length="9"] .caption, .card[data-length="10"] .caption { font-size: .89em; }
+.card[data-length="11"] .caption { font-size: .78em; }
 .pictures-only .caption { display: none; }
 .pictures-only .picture { max-height: 95%; }
 .star {
@@ -319,7 +323,7 @@ dialog::backdrop { background: #12346766; }
 dialog { max-height:92dvh; overflow:auto; }
 .credits { margin-top:10px; border-top:1px solid #dfe9f7; padding-top:12px; font-size:15px; color:#39729f; }
 .credits summary { cursor:pointer; padding:.4em 0; }
-#audio-sources { max-height:26dvh; overflow:auto; overscroll-behavior:contain; white-space:pre-line; overflow-wrap:anywhere;
+.credits div { max-height:26dvh; overflow:auto; overscroll-behavior:contain; white-space:pre-line; overflow-wrap:anywhere;
   font:14px/1.45 system-ui,sans-serif; color:#314360; user-select:text; -webkit-user-select:text; padding:8px 4px; }
 .dialog-heading, .option {
   display: flex;
@@ -420,6 +424,7 @@ fieldset { min-width: 0; margin: 24px 0 26px; }
   .card .caption { flex-direction: column; width: 49%; }
   .card .sound { width: 1em; height: 1em; }
   .card[data-length="10"] .caption { font-size: .8em; }
+  .card[data-length="11"] .caption { font-size: .72em; }
 }
 @media (max-width: 620px) and (orientation: portrait) {
   :root {
@@ -475,7 +480,7 @@ fieldset { min-width: 0; margin: 24px 0 26px; }
   button { transform: none !important; }
 }
 
-/* Six picture topics and a separate drawing page. */
+/* Picture topics and a separate drawing page. */
 [hidden] { display: none !important; }
 .child, .cards[data-topic=body] { --art: url("art/body.webp"); }
 .child {
@@ -483,18 +488,14 @@ fieldset { min-width: 0; margin: 24px 0 26px; }
   filter: url("#matte-alt");
   transform: scale(1.12);
 }
-.cards[data-topic=body] .toy { filter: url("#matte-alt"); }
-.cards[data-topic=colors] {
-  grid-template-columns: repeat(5, minmax(0,1fr));
-  column-gap: calc(.8 * var(--gap));
-}
+.cards[data-topic=body] .toy:not(.lesson-tile) { filter: url("#matte-alt"); }
 .cards[data-topic=colors] .card {
   --light: #fff;
   --base: #fafcff;
   font-size: calc(3.65 * var(--unit));
   row-gap: calc(.68 * var(--unit));
 }
-.cards[data-topic=colors] .card:last-child { --base: #cce4f7; --light: #daeaff; }
+.cards[data-topic=colors] [data-word=white] { --base: #cce4f7; --light: #daeaff; }
 .cards:is([data-topic=colors],[data-topic=shapes]) .toy { background: none; }
 .cards:is([data-topic=colors],[data-topic=shapes]) .toy svg {
   width: 100%;
@@ -527,38 +528,36 @@ fieldset { min-width: 0; margin: 24px 0 26px; }
 .art-btn:disabled { cursor: default; opacity: .63; }
 #open-drawing { position: absolute; left: 0; color: #774ec2; padding-left: .54em; }
 #open-drawing svg { width: 1.95em; height: 1.95em; }
-nav { gap: clamp(8px, 1.35vw, 18px); }
+nav { gap: clamp(8px, 1vw, 14px); }
 .topic {
   min-width: 0;
-  padding-inline: .68em .83em;
+  padding-inline: .59em .72em;
   gap: .38em;
-  font-size: min(1.93vw, calc(var(--pill) * .345));
+  font-size: min(1.62vw, calc(var(--unit) * 2.18));
 }
 .topic-icon { width: 1.65em; height: 1.65em; }
 @media (max-aspect-ratio: 1/1) {
-  .cards[data-topic=colors] {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    grid-template-rows: repeat(5,minmax(0,1fr));
-    row-gap: calc(var(--gap)*.86);
-  }
   .cards[data-topic=colors] .card { font-size: min(4vw, calc(3.35 * var(--unit))); }
   .cards[data-topic=colors] .card .caption { width: 49%; }
 }
 @media (min-width: 621px) and (max-aspect-ratio: 1/1) {
   main { width: min(100%, calc(82 * var(--unit))); }
   nav { gap: 1.1vw; }
-  .topic { padding-inline: .58em; gap: .25em; font-size: min(1.98vw, 17px); height: clamp(46px,6.3vw,58px); }
+  .topic {
+    width: 100%; padding-inline: .12em; gap: .16em; border-radius: 1.45em;
+    flex-direction: column; font-size: min(1.96vw, calc(var(--unit)*1.68)); height: calc(7.45 * var(--unit));
+  }
+  .topic-icon { width: 1.94em; height: 1.94em; }
 }
 @media (max-width: 620px) and (orientation: portrait) {
-  nav { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px 2vw; }
-  .topic { font-size: clamp(13px, 3.83vw, 18px); padding: 0 .16em; gap: .2em; }
+  nav { flex-wrap: wrap; gap: 8px 1.6vw; }
+  .topic { font-size: clamp(12px, 3.34vw, 18px); width: 23.3%; padding: 0 .1em; gap: .12em; }
+  .topic:nth-child(n+5) { width: 30%; }
+  .topic-icon { width: 1.38em; height: 1.38em; }
   #open-drawing { height: max(42px,10vw); width: max(42px,10vw); padding: 0; }
   #open-drawing span { display: none; }
   .cards { height: min(calc(var(--screen) - 44vw - 64px), 150vw); min-height: 362px; }
-  .cards[data-topic=colors] .card { display: flex; flex-direction: row; justify-content: space-evenly; font-size: clamp(16px,4.9vw,23px); }
-  .cards[data-topic=colors] .card .caption { flex-direction: column; gap: .08em; }
-  .cards[data-topic=colors] .card .picture { max-width: 46%; }
-  .cards[data-topic=colors].pictures-only .card .picture { max-width: 70%; }
+  .cards[data-topic=colors] .card { font-size: clamp(16px,4.9vw,23px); }
   main { padding-bottom: 1.5vh; }
 }
 @media (max-width: 355px) and (orientation: portrait) {
@@ -570,7 +569,7 @@ nav { gap: clamp(8px, 1.35vw, 18px); }
   #open-drawing span, header h1 { display: none; }
   main { width: 100%; }
   nav { padding: 0 52px; gap: 1vw; justify-content: center; }
-  .topic { width: 100%; padding: 0 .18em; font-size: min(1.64vw,16px); gap: .2em; }
+  .topic { width: 100%; padding: 0 .18em; font-size: min(1.4vw,16px); gap: .2em; }
   .topic .topic-icon { width: min(3vw, 26px); height: min(3vw, 26px); }
   .cards[data-topic=colors] .card { font-size: clamp(14px,2.55vw,22px); }
 }

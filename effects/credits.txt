@@ -1,5 +1,5 @@
 TinyTalk animal sound effects
-All source clips are offered on Freesound under CC0 1.0.
+The sources for the eight original animal effects below are offered on Freesound under CC0 1.0.
 https://creativecommons.org/publicdomain/zero/1.0/
 All clips have been shortened, filtered, faded, balanced and encoded in mono MP3.
 
@@ -42,3 +42,47 @@ panda.mp3 — Bamboo munching effect made with crunchy apple and cucumber sounds
 The sleepy panda, eight vehicle effects and eight musical fruit notes were synthesized for TinyTalk.
 All 26 color, shape and body sound effects were synthesized for TinyTalk.
 The ten game sound effects and their musical cues were synthesized for TinyTalk.
+
+TinyTalk • Nine more animal recordings
+
+Each field recording below was excerpted, filtered, faded, level-matched and converted to mono MP3. The original pitch and playback speed were preserved.
+
+tiger.mp3 — “Tiger Roar” by lauramellis, recorded at Louisville Zoo, Kentucky.
+  https://freesound.org/people/lauramellis/sounds/263115/
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+
+giraffe.mp3 — Nocturnal hum, Additional file 8 (Fig. 3d) in “Nocturnal ‘humming’ vocalizations: adding a piece to the puzzle of giraffe vocal communication” by A. Baotic, F. Sicks and A. S. Stoeger (2015), BMC Research Notes 8, 425.
+  https://doi.org/10.1186/s13104-015-1394-3
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC4565008/#MOESM8
+  CC BY 4.0 • https://creativecommons.org/licenses/by/4.0/
+
+zebra.mp3 — “Zebras - Grant's Zebra Braying” by TheKingOfGeeks360.
+  https://freesound.org/people/TheKingOfGeeks360/sounds/850661/
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+
+bear.mp3 — “Bear And Ber Cubs” by the U.S. National Park Service, via SoundBible.
+  https://soundbible.com/868-Bear-And-Ber-Cubs.html
+  Public domain
+
+fox.mp3 — “foxBark2.wav” by Setzilla.
+  https://freesound.org/people/Setzilla/sounds/173208/
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+
+koala.mp3 — Andy at Lone Pine Koala Sanctuary. Audio from Movie S1 in “Perception of Male Caller Identity in Koalas (Phascolarctos cinereus): Acoustic Analysis and Playback Experiments” by B. Charlton, W. Ellis, A. McKinnon, J. Brumm, K. Nilsson and W. Fitch (2011), PLOS ONE.
+  https://doi.org/10.1371/journal.pone.0020329.s001
+  https://commons.wikimedia.org/wiki/File:Perception-of-Male-Caller-Identity-in-Koalas-(Phascolarctos-cinereus)-Acoustic-Analysis-and-pone.0020329.s001.ogv
+  CC BY 2.5 • https://creativecommons.org/licenses/by/2.5/
+
+penguin.mp3 — “Pinguin Colony at Gourdin Island in the Antarctica Peninsula” by al.barbosa.
+  https://freesound.org/people/al.barbosa/sounds/150873/
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+
+squirrel.mp3 — “Squirrel Chirping” by eclectic-kitty, recorded in Montréal.
+  https://freesound.org/people/eclectic-kitty/sounds/757642/
+  CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+
+frog.mp3 — “Croaking 2x” by snottyboy, via SoundBible.
+  https://soundbible.com/1340-Croaking-2x.html
+  CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
+
+The motorcycle, ambulance, taxi, excavator, sailboat, rocket, dump-truck, scooter and bulldozer effects were synthesized for TinyTalk.

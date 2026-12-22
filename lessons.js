@@ -1,7 +1,8 @@
 // Swatches share the same ink values as the drawing case.
 const paints = {
   Red: '#ec3039', Orange: '#ff8517', Yellow: '#ffda12', Green: '#28b451', Blue: '#1e7ce8',
-  Purple: '#8846d9', Pink: '#ff81be', Brown: '#975737', Black: '#20212a', White: '#ffffff'
+  Purple: '#8846d9', Pink: '#ff81be', Brown: '#975737', Black: '#20212a', White: '#ffffff',
+  Gray: '#8a929b', Turquoise: '#16c9be'
 };
 
 const cutouts = {
@@ -12,7 +13,11 @@ const cutouts = {
   Star:      ['#ffca18', '<path d="M60 5L76 39L114 44L87 70L93 108L60 90L27 108L33 70L6 44L44 39Z"/>'],
   Heart:     ['#f65487', '<path d="M60 107C53 100 6 70 6 40C6 11 40 1 60 26C80 1 114 11 114 40C114 70 67 100 60 107Z"/>'],
   Oval:      ['#9361df', '<ellipse cx="60" cy="58" rx="37" ry="53"/>'],
-  Diamond:   ['#12bacc', '<path d="M60 4L104 58L60 112L16 58Z"/>']
+  Diamond:   ['#12bacc', '<path d="M60 4L104 58L60 112L16 58Z"/>'],
+  Crescent:  ['#6795f4', '<path d="M84 10A52 52 0 1 0 109 79A46 46 0 0 1 84 10Z"/>'],
+  Semicircle:['#fa6b53', '<path d="M6 85a54 54 0 0 1 108 0Z"/>'],
+  Pentagon:  ['#ed6caf', '<path d="M60 5 114 44 93 107 27 107 6 44Z"/>'],
+  Hexagon:   ['#38ad92', '<path d="M32 10H88L116 58 88 106H32L4 58Z"/>']
 };
 
 function drawConcept(card, id, word, index) {
@@ -46,4 +51,121 @@ function drawConcept(card, id, word, index) {
     </g>
     <use href="#${prefix}" fill="url(#${prefix}-wash)"/>
   </svg>`;
+}
+
+// Positions in the original 4 × 2 paintings. The games use these same eight pets.
+const topics = {
+  animals: ['Cat', 'Dog', 'Rabbit', 'Duck', 'Elephant', 'Lion', 'Monkey', 'Panda'],
+  fruits: ['Apple', 'Banana', 'Orange', 'Strawberry', 'Grapes', 'Watermelon', 'Pineapple', 'Pear'],
+  vehicles: ['Car', 'Bus', 'Train', 'Airplane', 'Boat', 'Bicycle', 'Truck', 'Helicopter'],
+  body: ['Head', 'Eye', 'Ear', 'Nose', 'Mouth', 'Hand', 'Arm', 'Foot']
+};
+
+// Each line follows one 3 × 3 painting in art/learn-*.webp.
+const lessonSheets = {
+  animals: ['Tiger', 'Giraffe', 'Zebra', 'Bear', 'Fox', 'Koala', 'Penguin', 'Squirrel', 'Frog'],
+  fruits: ['Mango', 'Peach', 'Cherries', 'Lemon', 'Coconut', 'Avocado', 'Kiwi', 'Blueberries', 'Dragon fruit'],
+  vehicles: ['Motorcycle', 'Ambulance', 'Taxi', 'Excavator', 'Sailboat', 'Rocket', 'Dump truck', 'Scooter', 'Bulldozer'],
+  things: ['Cup', 'Spoon', 'Bowl', 'Toothbrush', 'Shoes', 'Chair', 'Scissors', 'Umbrella', 'Hat'],
+  body: ['Hair', 'Teeth', 'Tongue', 'Chin', 'Knee', 'Leg', 'Elbow', 'Finger', 'Toes']
+};
+
+// The matching pictures, voices and sound recordings also appear in Tiny World.
+const worldWords = {
+  animals: ['Cow', 'Rooster', 'Sheep', 'Pig', 'Chick', 'Horse', 'Goat', 'Bird', 'Butterfly',
+            'Fish', 'Turtle', 'Dolphin', 'Octopus', 'Crab', 'Starfish', 'Jellyfish', 'Dinosaur'],
+  vehicles: ['Tractor', 'Fire truck', 'Police car'],
+  things: ['Ball', 'Book', 'Box', 'Basket', 'Teddy bear', 'Blanket', 'Soap', 'Coat', 'Mirror',
+           'Lamp', 'Clock', 'Door', 'Fan', 'Piano', 'Refrigerator']
+};
+const lessonBank = {colors: Object.keys(paints), shapes: Object.keys(cutouts)};
+for (const [id, words] of Object.entries(lessonSheets)) {
+  lessonBank[id] = [...(topics[id] || []), ...words, ...(worldWords[id] || [])];
+}
+
+const lessonSounds = {
+  fruits: {Mango:'apple', Peach:'pear', Cherries:'grapes', Lemon:'orange', Coconut:'watermelon',
+    Avocado:'banana', Kiwi:'strawberry', Blueberries:'grapes', 'Dragon fruit':'pineapple'},
+  colors: {Gray:'color-black', Turquoise:'color-blue'},
+  shapes: {Crescent:'oval', Semicircle:'circle', Pentagon:'star', Hexagon:'diamond'},
+  body: {Hair:'head', Teeth:'game-star', Tongue:'game-pop', Chin:'game-pick', Knee:'foot',
+    Leg:'foot', Elbow:'arm', Finger:'game-pick', Toes:'game-pop'},
+  things: {Cup:'sounds/drink', Spoon:'game-pick', Bowl:'oval', Toothbrush:'sounds/wash', Shoes:'foot',
+    Chair:'sounds/fit', Scissors:'game-rustle', Umbrella:'sounds/splash', Hat:'game-fly',
+    Book:'game-rustle', Box:'game-pop', Blanket:'game-rustle', Soap:'sounds/bubbles', 'Teddy bear':'sounds/hug',
+    Mirror:'game-star'}
+};
+const wordSlug = word => word.toLowerCase().replaceAll(' ', '-');
+function lessonAudio(id, word) {
+  const slug = wordSlug(word);
+  const shared = worldWords[id]?.includes(word);
+  const voice = (shared ? 'talk/' : 'audio/') + slug + '.mp3';
+  if (shared && animalRecordings[slug]) {
+    return {voice, effects: animalRecordings[slug].map(name => 'sounds/' + name + '.mp3')};
+  }
+  const sound = lessonSounds[id]?.[word] || (shared ? 'sounds/' : id === 'colors' ? 'color-' : '') + slug;
+  const effects = [(sound.includes('/') ? '' : 'effects/') + sound + '.mp3'];
+  if (word === 'Panda') effects.push('effects/panda-sleep.mp3');
+  return {voice, effects};
+}
+
+function drawLessonCard(card, id, word, index) {
+  card.dataset.word = wordSlug(word);
+  if (id === 'colors' || id === 'shapes') return drawConcept(card, id, word, index);
+  const toy = card.querySelector('.toy');
+  if (worldWords[id]?.includes(word)) {
+    toy.classList.add('world-toy');
+    toy.innerHTML = toyArt(card.dataset.word);
+    return;
+  }
+  const tile = lessonSheets[id].indexOf(word);
+  if (tile >= 0) {
+    toy.classList.add('lesson-tile');
+    toy.style.backgroundPosition = (tile % 3 * 50) + '% ' + (Math.floor(tile / 3) * 50) + '%';
+  } else {
+    const pos = topics[id].indexOf(word);
+    card.style.setProperty('--x', pos % 4 * 100 / 3 + '%');
+    card.style.setProperty('--y', pos < 4 ? '0%' : '100%');
+    if (id === 'animals') toy.classList.add('two-poses');
+  }
+}
+
+// A shuffled bag per topic survives a reload and works without storage too.
+const lessonDecks = new Map();
+function shuffleLesson(words) {
+  for (let i = words.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [words[i], words[j]] = [words[j], words[i]];
+  }
+  return words;
+}
+
+function nextLesson(id) {
+  const words = lessonBank[id];
+  const size = Math.min(8, words.length);
+  const key = 'tinytalk.cards.' + id;
+  let deck = lessonDecks.get(id);
+  if (!deck) {
+    try { deck = JSON.parse(localStorage.getItem(key)); } catch { /* Storage is optional. */ }
+    const valid = list => Array.isArray(list) && new Set(list).size === list.length && list.every(w => words.includes(w));
+    if (deck?.count !== words.length || !valid(deck.remaining) || !valid(deck.last)) {
+      deck = {count: words.length, remaining: [], last: []};
+    }
+    lessonDecks.set(id, deck);
+  }
+
+  const selected = [];
+  while (selected.length < size) {
+    if (!deck.remaining.length) deck.remaining = shuffleLesson([...words]);
+    // At the end of a bag, fill from a new one. Defer anything already on
+    // this page, then prefer words that did not appear on the previous page.
+    const priority = w => selected.includes(w) ? 2 : Number(deck.last.includes(w));
+    deck.remaining.sort((a, b) => priority(a) - priority(b));
+    selected.push(...deck.remaining.splice(0, size - selected.length));
+  }
+  shuffleLesson(selected);
+  if (size > 1 && selected.every((word, i) => word === deck.last[i])) selected.push(selected.shift());
+  deck.last = selected;
+  try { localStorage.setItem(key, JSON.stringify(deck)); } catch { /* Keep the in-memory deck. */ }
+  return selected;
 }
