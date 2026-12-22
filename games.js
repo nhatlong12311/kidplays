@@ -3,7 +3,7 @@
   const el = selector => document.querySelector(selector);
   const lessons = el('#lessons'), menu = el('#game-menu'), play = el('#play-game');
   const stage = el('#game-stage'), line = el('#game-line'), replay = el('#replay');
-  const finish = el('#game-finish'), prizes = el('#prizes'), sparks = el('#game-sparks');
+  const prizes = el('#prizes'), sparks = el('#game-sparks');
   // Food, animal, bite point (% of illustration), spoken request and original tile.
   const meals = {
     carrot: ['Rabbit',78,39,'a carrot',0], banana: ['Monkey',62,33,'a banana',1],
@@ -149,8 +149,7 @@
   }
   el('#open-games').onclick = menuPage;
   el('#games-home').onclick = home;
-  el('#game-back').onclick = el('#other-games').onclick = menuPage;
-  el('#play-again').onclick = () => start(game.mode);
+  el('#game-back').onclick = menuPage;
   menu.querySelectorAll('[data-game]').forEach(button => button.onclick = () => start(button.dataset.game));
   replay.onclick = () => { if (round && !round.locked) ask(); };
   document.addEventListener('keydown', e => {
@@ -187,13 +186,10 @@
       return;
     }
     game = {mode, step:0};
-    if (mode==='paint') game.index = deal('books',[0,1,2]);
-    if (mode==='hide') game.spots = shuffled([0,1,2]);
-    menu.hidden = finish.hidden = true;
+    menu.hidden = true;
     play.hidden = false;
     play.dataset.mode = mode;
     document.body.classList.toggle('meadow', ['hide','feed'].includes(mode));
-    play.classList.remove('finished');
     el('#game-title').textContent = menu.querySelector('[data-game="'+mode+'"]').textContent;
     el('#game-back').focus({preventScroll:true});
     next();
@@ -274,26 +270,18 @@
     prizes.setAttribute('aria-label', (game.step+1)+' / 3 sao');
     burst(item);
     burst(prize,9);
+    if (game.step===2) burst(prizes,22);
     return r;
   }
+  const starSound = () => fx(game.step===2 ? 'win' : 'star');
   async function advance(r, cues, minTime=1600) {
     await Promise.all([tell(...cues), wait(minTime)]);
     if (r !== round) return;
     ongoingAction?.();
     ongoingAction = null;
-    if (++game.step<3) return next();
-    if (game.mode==='find') {
-      game.step = 0;
-      return next();
-    }
-    play.dataset.step = 3;
-    play.classList.add('finished');
-    finish.hidden = false;
-    line.textContent = 'You did it!';
-    if (game.mode==='paint') stage.querySelector('.book-scene').classList.add('complete');
-    for (const star of prizes.children) burst(star,18);
-    burst(stage,30);
-    tell(fx('win'),voice('all-done','You did it!'));
+    // Start a new set after three stars, keeping each game's shuffled decks.
+    game.step = (game.step + 1) % 3;
+    next();
   }
 
   // Use the lesson painter for every game piece, including its crop and SVG layers.
@@ -397,7 +385,6 @@
         if (round.locked) return;
         if (!right) return retry(option,wrongCues,retryText);
         const r = earn(option);
-        if (game.step===2) burst(prizes,22);
         option.classList.add('found');
         if (original && choice!=='Panda') picture.classList.add('alternate');
         if (motionOn()) ongoingAction = showAction(picture,choice,1250);
@@ -502,7 +489,7 @@
     hungry.insertAdjacentHTML('beforeend','<div class="love" aria-hidden="true">'+
       '<svg viewBox="0 0 36 32"><path d="M18 30C-19 7 11 -6 18 8C25 -6 55 7 18 30" stroke="white" stroke-width="2" fill="#ff627c"/></svg>'.repeat(3)+'</div>');
     line.textContent=praise.yummy;
-    advance(r,[fx(['banana','fish','mango','blueberries','peach','strawberry'].includes(r.answer)?'munch':'crunch'),voice('yummy',praise.yummy),fx('star')],1900);
+    advance(r,[fx(['banana','fish','mango','blueberries','peach','strawberry'].includes(r.answer)?'munch':'crunch'),voice('yummy',praise.yummy),starSound()],1900);
   }
 
   function hideScene() {
@@ -511,7 +498,7 @@
     const call={src:lessonAudio('animals',word).effects[0]};
     warmUp(call.src);
     warmUp(voice('peek-'+name).src);
-    const index=round.answer=game.spots[game.step];
+    const index=round.answer=deal('hide-spots',[0,1,2]);
     stage.innerHTML='<div class="grove"></div>';
     const grove=stage.firstElementChild;
     shuffled([6,7,8]).forEach((prop,i)=>{
@@ -544,6 +531,7 @@
   }
 
   function paintScene() {
+    if (game.step===0) game.index=deal('books',[0,1,2]);
     const book=books[game.index];
     const name=round.answer=Object.keys(book)[game.step];
     const color=book[name];
@@ -603,9 +591,10 @@
     area.classList.remove('paint-hint');
     area.style.setProperty('--paint',r.swatch.style.getPropertyValue('--ink'));
     area.classList.add('filled');
+    if (game.step===2) stage.querySelector('.book-scene').classList.add('complete');
     const cheer=['great','yay','beauty'][game.step];
     line.textContent=praise[cheer];
-    advance(r,[fx('splash'),voice(cheer,praise[cheer]),fx('star')]);
+    advance(r,[fx('splash'),voice(cheer,praise[cheer]),starSound()]);
   }
 
   // A tap works just like a successful drop for small hands.
@@ -692,8 +681,9 @@
     button.onclick=()=>{
       if (round.locked) return;
       const r=earn(pal);
-      line.textContent=praise.great;
-      advance(r,[voice('great',praise.great),fx('star')]);
+      const cheer=game.step===2 ? voice('all-done','You did it!') : voice('great',praise.great);
+      line.textContent=cheer.text;
+      advance(r,[cheer,starSound()]);
     };
   }
 
@@ -729,7 +719,7 @@
           slot.insertAdjacentHTML('beforeend',artwork());
           piece.style.visibility='hidden';
         },motionOn()?290:0);
-        advance(r,[noise('fit'),colorVoice(cap(key)),fx('star')]);
+        advance(r,[noise('fit'),colorVoice(cap(key)),starSound()]);
       };
     }
     draggable(piece,e=>{

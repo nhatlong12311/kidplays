@@ -27,7 +27,9 @@ python3 -m http.server 3000 --bind 127.0.0.1
 - **Bé vẽ** có bút nhiều màu, ba cỡ nét, tẩy và hoàn tác.
 - **Bé chơi** gồm Tìm đúng hình, Cho thú ăn, Trốn tìm, Bé tô màu, Chăm sóc bạn, Cùng vận động, Ghép hình và Thế giới tí hon.
 
-**Tìm đúng hình** dùng đủ 136 thẻ của **Bé học**. Trên cùng màn hình, mỗi hình thuộc một chủ đề khác nhau. Bé lần lượt chọn trong 3, 4 rồi 6 hình. Khi bé đạt 3 sao, trò chơi tự chuyển sang câu tiếp theo với 3 hình mới. Bé có thể chơi liên tục và chạm **Bé chơi** ở góc trên bên trái để dừng.
+**Cả 7 trò có sao đều chơi liên tục.** Khi bé đạt 3 sao, trò chơi tự chuyển sang lượt mới sau lời khen hoặc hiệu ứng. Bé chạm **Bé chơi** ở góc trên bên trái để đổi trò. Trong **Bé tô màu**, bé tô đủ 3 phần để xem bức tranh chuyển động rồi nhận một bức tranh mới.
+
+**Tìm đúng hình** dùng đủ 136 thẻ của **Bé học**. Trên cùng màn hình, mỗi hình thuộc một chủ đề khác nhau. Bé lần lượt chọn trong 3, 4 rồi 6 hình. Lượt tiếp theo bắt đầu với 3 hình mới.
 
 Chạm nút loa để nghe lại câu hỏi. Nếu chạm nhầm, bé được nghe tên hình vừa chọn và thử lại với các hình ở nguyên vị trí. Trò chơi hỏi lần lượt cả 7 chủ đề theo thứ tự ngẫu nhiên rồi mới trộn lại. Trong mỗi chủ đề, trò chơi hỏi hết các từ trước khi lặp lại một từ trong cùng phiên chơi.
 
@@ -72,13 +74,15 @@ ENGINE=webkit node tests/offline.cjs
 
 ## Kiểm tra thẻ từ và trò chơi
 
-Khi máy chủ cục bộ đang chạy ở cổng 3000, chạy các lệnh sau để kiểm tra lượt đổi hình, kích thước thẻ và âm thanh trên màn hình iPad dọc và ngang. Bài kiểm tra trò chơi kiểm tra các bản ghi câu hỏi, thứ tự chủ đề, nút nghe lại và cách trò chơi phản hồi khi bé chọn nhầm.
+Khi máy chủ cục bộ đang chạy ở cổng 3000, chạy các lệnh sau để kiểm tra lượt đổi hình, kích thước thẻ và âm thanh trên màn hình iPad dọc và ngang. Các bài kiểm tra trò chơi bao gồm phát câu hỏi, đổi chủ đề, nghe lại, chọn nhầm, chơi tiếp sau 3 sao và thoát giữa lượt.
 
 ```sh
 ENGINE=chromium node tests/lessons.cjs
 ENGINE=webkit node tests/lessons.cjs
 ENGINE=chromium node tests/play-words.cjs
 ENGINE=webkit node tests/play-words.cjs
+ENGINE=chromium node tests/continuous.cjs
+ENGINE=webkit node tests/continuous.cjs
 ```
 
 ## Kiểm tra Thế giới tí hon

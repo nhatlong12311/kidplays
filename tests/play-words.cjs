@@ -22,10 +22,7 @@ async function decodePrompts(files) {
 }
 
 function observe() {
-  window.qa = {playing:[], ended:[], fast:false, heard:[], finished:false};
-  const finish = document.querySelector('#game-finish');
-  new MutationObserver(()=>{ if (!finish.hidden) qa.finished = true; })
-    .observe(finish,{attributeFilter:['hidden']});
+  window.qa = {playing:[], ended:[], fast:false, heard:[]};
   // A speech-synthesis fallback must not pass the playback checks.
   for (const event of ['playing','ended']) player.addEventListener(event,()=>{
     const src = player.currentSrc || player.src;
@@ -111,7 +108,7 @@ async function run(browser, view) {
     await page.locator('#play-game[data-mode=find][data-step="'+((step+1)%3)+'"] .find-pack').waitFor();
   }
   assert.deepEqual([...new Set(topics.slice(0,7))].sort(),Object.keys(bank).sort());
-  assert.equal(await page.evaluate(()=>qa.finished),false,'Continuous play showed the finish screen');
+  assert.equal(await page.locator('#play-again').count(),0);
   await tap('#game-back');
   await page.locator('.game-list').waitFor();
   for (const [mode,attribute] of [['feed','food'],['hide','hide'],['match','slot']]) {

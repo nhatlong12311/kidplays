@@ -67,7 +67,6 @@
   background:#159e84; color:white; box-shadow:0 .65vmin #08705e,0 1vmin 1vmin #32879550;
   min-height:clamp(48px,9vmin,90px); font-size:clamp(18px,3.3vmin,36px); margin-bottom:2vh;
 }
-#play-game.finished :is(.care-items,#did-it) { display:none; }
 #play-game[data-mode=match] #game-stage { grid-template-rows: 1fr 1fr; }
 #sockets { display:flex; gap:4vmin; }
 #sockets button {
@@ -85,8 +84,6 @@
   transform:rotate(45deg); top:-12%; left:43%; animation:match-drag 1.3s ease-out infinite; filter:drop-shadow(0 2px 1px #3090c8ab);
 }
 #piece.carrying::after, #play-game.success #piece::after { display:none; }
-#play-game[data-mode=match].finished #game-stage { grid-template-rows:1fr 0; }
-#play-game.finished #piece { display:none; }
 @keyframes match-drag { 80%,100% { translate:0 -2vmin; opacity:0; } }
 @media (orientation:portrait) {
   .care-items button { width:27vw; }
