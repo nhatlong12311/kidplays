@@ -162,6 +162,12 @@
     screens.enter(home);
     start('find',plan);
   }
+  el('#practice-again').onclick = () => {
+    const plan=learningProgress.plan();
+    if (!plan) return;
+    dialog.close();
+    playLesson(plan);
+  };
   el('#play-set').onclick = () => playLesson(lessonPlan());
   el('#open-games').onclick = () => { screens.enter(home); menuPage(); };
   el('#games-home').onclick = el('#game-back').onclick = () => screens.back();
@@ -299,6 +305,7 @@
   function earn(item) {
     const r = round;
     r.locked = true;
+    if (game.mode==='find') learningProgress.answer(r.targetWord,r.helped);
     game.reviews.push(r);
     game.streak = r.helped ? 0 : game.streak + 1;
     replay.disabled = guide.disabled = true;
@@ -359,6 +366,7 @@
     tell(cue).then(done=>{ if (done) button.classList.remove('listening'); });
   }
   function showReview() {
+    learningProgress.finish();
     const coloring=game.mode==='paint';
     play.classList.add('finished');
     finish.hidden=false;

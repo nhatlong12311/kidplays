@@ -27,6 +27,7 @@
     <script src="objects.js" defer></script>
     <script src="recordings.js" defer></script>
     <script src="lessons.js" defer></script>
+    <script src="progress.js" defer></script>
     <script src="app.js" defer></script>
     <script src="drawing.js" defer></script>
     <script src="scenes.js" defer></script>
@@ -327,6 +328,19 @@
           </button>
         </form>
       </div>
+      <section id="parent-progress" aria-labelledby="parent-title">
+        <h3 id="parent-title">Góc bố mẹ</h3>
+        <div class="totals">
+          <div><strong id="heard-total"></strong>Từ đã nghe</div>
+          <div><strong id="found-total"></strong>Tự tìm đúng</div>
+          <div><strong id="round-total"></strong>Vòng 3 sao</div>
+        </div>
+        <p id="practice-words"></p>
+        <button type="button" class="art-btn primary" id="practice-again" hidden>
+          <svg aria-hidden="true"><use href="#gamepad"/></svg>Ôn cùng bé
+        </button>
+        <p class="storage-note"></p>
+      </section>
       <label class="level-option">Mức học
         <select id="level">
           <option value="start">Mới làm quen</option>

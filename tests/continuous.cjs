@@ -59,8 +59,19 @@ async function run(browser, view) {
         const review = mode==='paint' ? game.locator('.book-scene.complete .filled') : finish.locator('[data-review]');
         assert.equal(await review.count(),3,mode+' missing review items');
         const since = await page.evaluate(()=>recordings.length);
-        await review.first().tap();
-        await page.waitForFunction(i=>recordings.slice(i).some(name=>/^(voice|audio|talk)\//.test(name)),since);
+        if (mode==='paint') {
+          // Finished paintings keep moving. Tap the illustration itself without
+          // waiting for a stationary frame and verify its specific phrase.
+          const area = review.first();
+          const {x,y,width,height} = await area.boundingBox();
+          const name = await area.getAttribute('data-paint');
+          await page.touchscreen.tap(x+width/2,y+height/2);
+          await page.waitForFunction(([i,id])=>recordings.slice(i).includes('voice/review-'+id+'.mp3'),[since,name]);
+        } else {
+          await review.first().tap();
+          await page.waitForFunction(i=>recordings.slice(i).some(name=>
+            /^(voice|audio|talk)\//.test(name) && !name.startsWith('voice/sao-')),since);
+        }
         assert(await finish.isVisible(),mode+' advanced during review');
         await tap('#play-again');
         await finish.waitFor({state:'hidden'});

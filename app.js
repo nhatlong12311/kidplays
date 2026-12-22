@@ -99,6 +99,7 @@ function speak(card, word, audio) {
     if (playing !== current) return;
     clearTimeout(current.timer);
     current.speech = null;
+    if (card.classList.contains('card')) learningProgress.listen({topic:grid.dataset.topic,word});
     if (voiceOnly) return finish();
     card.classList.add('acting');
     if (!effects.checked) return silentAction();
@@ -268,7 +269,9 @@ sources.parentElement.addEventListener('toggle', async () => {
 document.querySelector('.settings').addEventListener('click', () => {
   stopAudio();
   message.hidden = true;
+  learningProgress.display();
   dialog.showModal();
+  dialog.scrollTop = 0;
 });
 dialog.addEventListener('click', event => {
   if (event.target !== dialog) return;
