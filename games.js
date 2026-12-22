@@ -195,14 +195,16 @@
     document.body.classList.toggle('meadow', ['hide','feed'].includes(mode));
     play.classList.remove('finished');
     el('#game-title').textContent = menu.querySelector('[data-game="'+mode+'"]').textContent;
-    prizes.querySelectorAll('i').forEach(s=>s.className='');
-    prizes.setAttribute('aria-label','0 / 3 sao');
     el('#game-back').focus({preventScroll:true});
     next();
   }
   function next() {
     const keepPainting = game.mode==='paint' && game.step>0;
     if (!keepPainting) clearStage();
+    if (game.step===0) {
+      prizes.querySelectorAll('i').forEach(s=>s.className='');
+      prizes.setAttribute('aria-label','0 / 3 sao');
+    }
     round = {locked:false};
     play.dataset.step = game.step;
     play.classList.remove('success');
@@ -280,6 +282,10 @@
     ongoingAction?.();
     ongoingAction = null;
     if (++game.step<3) return next();
+    if (game.mode==='find') {
+      game.step = 0;
+      return next();
+    }
     play.dataset.step = 3;
     play.classList.add('finished');
     finish.hidden = false;
@@ -334,13 +340,23 @@
     warmUp(cue.src);
   }
 
-  // Don't offer a sailboat as a wrong answer to "Where is the boat?".
-  const similarPictures = [
-    ['Boat','Sailboat'], ['Car','Police car','Taxi'], ['Truck','Fire truck','Dump truck'],
-    ['Bird','Penguin','Rooster','Chick','Duck'], ['Head','Hair'], ['Foot','Toes','Leg'],
-    ['Knee','Leg'], ['Arm','Elbow'], ['Hand','Finger'], ['Mouth','Tongue','Teeth','Chin'],
-    ['Pentagon','Hexagon']
-  ];
+  // Draw one card per topic without consuming future questions. Keep "orange"
+  // the fruit and "orange" the color apart, and avoid similar-looking pairs.
+  const similarPictures = [['Bear','Teddy bear'], ['Star','Starfish']];
+  let lastBoard = [];
+  function mixedPictures(topic, word, count, nextWord) {
+    const choices = [{topic, word}];
+    const otherTopics = shuffled(Object.keys(lessonBank).filter(id => id!==topic));
+    for (const id of otherTopics.slice(0,count-1)) {
+      const candidate = shuffled(lessonBank[id]).find(name =>
+        name!==nextWord && !lastBoard.includes(name) &&
+        !choices.some(card => card.word===name ||
+          similarPictures.some(pair => pair.includes(name) && pair.includes(card.word))));
+      choices.push({topic:id, word:candidate});
+    }
+    lastBoard = choices.map(card => card.word);
+    return shuffled(choices);
+  }
   function findScene() {
     prepareFind();
     const {topic, word, cue} = upcoming;
@@ -350,26 +366,25 @@
     play.dataset.topic = topic;
     round.answer = wordSlug(word);
     round.question = [cue];
+    prepareFind();
     const count = [3,4,6][game.step];
     const pack = document.createElement('div');
     pack.className='find-pack pack-'+count;
     stage.append(pack);
-    const pool = lessonBank[topic].filter(candidate =>
-      !similarPictures.some(group => group.includes(word) && group.includes(candidate)));
-    options(pool,word,count).forEach((choice,index) => {
+    mixedPictures(topic,word,count,upcoming.word).forEach(({topic:cardTopic,word:choice},index) => {
       const slug = wordSlug(choice);
-      const audio = lessonAudio(topic, choice);
+      const audio = lessonAudio(cardTopic, choice);
       const noun = {src:audio.voice,text:choice};
       const option = document.createElement('button');
-      option.dataset.topic = topic;
+      option.dataset.topic = cardTopic;
       option.dataset.word = slug;
       option.setAttribute('aria-label',choice);
       option.lang = 'en';
-      const picture = gamePicture(topic,choice,index);
+      const picture = gamePicture(cardTopic,choice,index);
       option.append(picture);
       pack.append(option);
-      const right = choice === word;
-      const original = topics.animals.includes(choice);
+      const right = cardTopic===topic && choice===word;
+      const original = cardTopic==='animals' && topics.animals.includes(choice);
       const retryText = original ? "That's "+(slug==='elephant'?'an ':'a ')+slug+'. Try again!' :
         choice+'. Try again!';
       const wrongCues = original ? [voice('try-'+slug,retryText)] : [noun,voice('again','Try again!')];
@@ -382,6 +397,7 @@
         if (round.locked) return;
         if (!right) return retry(option,wrongCues,retryText);
         const r = earn(option);
+        if (game.step===2) burst(prizes,22);
         option.classList.add('found');
         if (original && choice!=='Panda') picture.classList.add('alternate');
         if (motionOn()) ongoingAction = showAction(picture,choice,1250);
@@ -390,7 +406,6 @@
         advance(r,[{src:audio.effects[0]},noun,voice(cheer,praise[cheer])]);
       };
     });
-    prepareFind();
   }
 
   function feedScene() {
