@@ -142,3 +142,52 @@
   #play-game.finished[data-mode=paint] #game-finish { grid-area:2/1; width:32%; justify-self:end; }
   #play-game.finished[data-mode=paint] :is(.finish-actions,.finish-heading) { flex-direction:column; gap:8px; }
 }
+
+/* Sao can be tapped for a hint. Keep the spoken word on its own audio channel. */
+.sao {
+  display:inline-flex; justify-content:center; align-items:center; gap:6px;
+  min-width:48px; min-height:48px; color:#245277;
+}
+.sao img { display:block; width:clamp(48px,7.6vmin,74px); filter:drop-shadow(0 3px 2px #77561938); }
+#lesson-guide { justify-self:start; }
+#lesson-guide span {
+  display:inline-block; padding:.48em .9em; font-size:clamp(14px,2vmin,20px);
+  background:white; border-radius:30px 30px 30px 5px; box-shadow:0 4px #a0cfdb8a;
+}
+#game-cue { align-items:center; gap:2vmin; }
+#game-guide img { width:clamp(48px,7.45vmin,69px); }
+#game-guide:disabled { cursor:default; }
+#review-guide { display:flex; margin:0 auto; }
+#review-guide img { width:clamp(65px,12vmin,120px); }
+@keyframes sao-hello { 0%,100% {transform:rotate(0)} 35% {transform:rotate(-11deg) translateY(-5%)} 70% {transform:rotate(10deg)} }
+@keyframes sao-cheer { 40% {transform:translateY(-13%) scale(1.12) rotate(12deg)} }
+body:not(.still-guides) #lesson-guide img { animation:sao-hello .85s .5s 2; }
+body:not(.still-guides) #lesson-guide:is(.ready,.playing) img,
+.success #game-guide img, #review-guide img { animation:sao-cheer .61s ease-out 2; }
+@media (max-width:900px) {
+  #lesson-guide span { display:none; }
+  #lesson-guide img { width:clamp(48px,8vw,70px); }
+}
+@media (max-width:700px) {
+  #replay { font-size:clamp(16px,4.4vw,21px); min-height:44px; }
+  #review-guide img { width:clamp(58px,16vw,85px); }
+}
+@media (max-width:520px) {
+  #lessons .lesson-tools { grid-template-columns:minmax(48px,1fr) auto minmax(48px,1fr); }
+  #lessons .lesson-tools:has(#previous-set:not([hidden])) { grid-template-columns:auto minmax(0,1fr) auto; }
+}
+@media (max-width:359px) {
+  #lessons .lesson-tools { gap:4px; }
+  #play-set { font-size:13px; padding-inline:.33em; gap:.2em; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  #game-cue { margin:0 15%; }
+  #game-guide { pointer-events:auto; }
+  #game-guide img, #review-guide img, #lesson-guide img { width:44px; }
+  #review-guide { display:none; }
+  #lesson-guide span { display:none; }
+}
+@media (max-height:450px) and (orientation:landscape) {
+  #game-cue { margin:0 16%; }
+  #replay { font-size:clamp(14px,2.5vw,21px); }
+}

@@ -168,6 +168,9 @@
       </nav>
       <section class="cards" aria-label="Con vật"></section>
       <div class="lesson-tools">
+        <button type="button" class="sao" id="lesson-guide" aria-label="Nghe bạn Sao hướng dẫn">
+          <img src="art/star.svg" alt=""><span>Chạm vào hình nhé!</span>
+        </button>
         <button type="button" class="art-btn primary" id="play-set">
           <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="white"/>
             <path d="M15 12Q15 9 18 11L30 19Q31 20 30 21L18 29Q15 31 15 28Z" fill="#0b9c7a"/></svg>
@@ -218,6 +221,9 @@
         <div id="prizes" role="img"><i></i><i></i><i></i></div>
       </div>
       <div id="game-cue">
+        <button type="button" class="sao" id="game-guide" aria-label="Bạn Sao gợi ý">
+          <img src="art/star.svg" alt="">
+        </button>
         <button type="button" id="replay" aria-label="Nghe lại">
           <svg aria-hidden="true"><use href="#speaker"/></svg>
           <span id="game-line" lang="en" aria-live="polite"></span>
@@ -227,6 +233,9 @@
       <div id="game-stage"></div>
       <section id="game-finish" hidden aria-labelledby="finish-title">
         <div class="finish-heading">
+          <button type="button" class="sao" id="review-guide" aria-label="Nghe bạn Sao hướng dẫn ôn tập">
+            <img src="art/star.svg" alt="">
+          </button>
           <h3 id="finish-title" tabindex="-1">Bé được 3 sao rồi!</h3>
           <div class="review-tip" role="status"></div>
         </div>
@@ -335,6 +344,7 @@
       </fieldset>
       <label class="option">Hiệu ứng âm thanh<input type="checkbox" id="effects" role="switch" checked></label>
       <label class="option">Chuyển động<input type="checkbox" id="motion" role="switch" checked></label>
+      <label class="option">Lời nhắc của Sao<input type="checkbox" id="coach" role="switch" checked></label>
       <label class="option">Hiện chữ tiếng Anh<input type="checkbox" id="show-words" role="switch" checked></label>
       <section id="offline-state" hidden>
         <strong id="offline-label" role="status"></strong>

@@ -4,6 +4,7 @@
   const lessons = el('#lessons'), menu = el('#game-menu'), play = el('#play-game');
   const stage = el('#game-stage'), line = el('#game-line'), replay = el('#replay');
   const prizes = el('#prizes'), sparks = el('#game-sparks');
+  const guide = el('#game-guide');
   const finish = el('#game-finish'), pictures = el('.review-pictures'), shop = el('#go-shopping');
   // Food, animal, bite point (% of illustration), spoken request and original tile.
   const meals = {
@@ -88,7 +89,7 @@
           if (!cue.text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return end();
           player.onended = player.onerror = null;
           const speech = turn.speech = new SpeechSynthesisUtterance(cue.text);
-          speech.lang = 'en-US';
+          speech.lang = cue.lang || 'en-US';
           speech.rate = .86 * speed;
           speech.onend = speech.onerror = end;
           window.speechSynthesis.speak(speech);
@@ -168,6 +169,17 @@
     screens.enter(menuPage);
     start(button.dataset.game);
   });
+  guide.onclick=()=>{
+    if (!round || round.locked) return;
+    clearTimeout(teachingTimer);
+    round.helped=true;
+    round.hint?.();
+    tell(...round.question);
+  };
+  el('#review-guide').onclick=()=>{
+    if (coach.checked) tell(saoLine('review'));
+    if (motionOn()) pulse(el('#review-guide'));
+  };
   replay.onclick = () => { if (round && !round.locked) ask(); };
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
@@ -223,6 +235,8 @@
     round = {locked:false, mistakes:0, helped:false};
     play.dataset.step = game.step;
     play.classList.remove('success');
+    guide.disabled = false;
+    guide.classList.remove('nudge');
     replay.disabled = false;
     delete play.dataset.ink;
     delete play.dataset.topic;
@@ -253,6 +267,8 @@
   async function retry(element, words, text) {
     const r = round;
     r.mistakes++;
+    pulse(guide);
+    if (coach.checked && r.mistakes===2) words=[...words,saoLine('again')];
     r.helped = true;
     pulse(element);
     clearTimeout(teachingTimer);
@@ -285,7 +301,7 @@
     r.locked = true;
     game.reviews.push(r);
     game.streak = r.helped ? 0 : game.streak + 1;
-    replay.disabled = true;
+    replay.disabled = guide.disabled = true;
     clearTimeout(teachingTimer);
     hush();
     play.classList.add('success');
@@ -384,6 +400,7 @@
       }
     }
     shop.hidden=!game.reviews.every(r=>r.targetWord?.topic==='fruits');
+    if (coach.checked) tell(saoLine('bravo'));
     el('#finish-title').focus({preventScroll:true});
   }
   shop.onclick=()=>{

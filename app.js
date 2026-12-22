@@ -8,7 +8,8 @@ const motion = document.querySelector('#motion');
 const message = document.querySelector('.message');
 const rates = dialog.querySelectorAll('[name="rate"]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const switches = {words: labels, effects, motion};
+const coach = document.querySelector('#coach');
+const switches = {words: labels, effects, motion, coach};
 
 let speed = 1;
 try {
@@ -22,6 +23,7 @@ for (const radio of rates) radio.checked = Number(radio.value) === speed;
 function applyPreferences() {
   grid.classList.toggle('pictures-only', !labels.checked);
   grid.classList.toggle('still', !motion.checked || reduced.matches);
+  document.body.classList.toggle('still-guides',!motion.checked || reduced.matches);
 }
 applyPreferences();
 reduced.addEventListener('change', () => {
@@ -64,7 +66,7 @@ function stopAudio() {
 }
 
 function speak(card, word, audio) {
-  const voiceOnly = !audio;
+  const voiceOnly = !audio?.effects;
   stopAudio();
   message.hidden = true;
   const current = { card };
@@ -121,7 +123,7 @@ function speak(card, word, audio) {
     player.onended = null;
     const speech = new SpeechSynthesisUtterance(word);
     current.speech = speech;
-    speech.lang = 'en-US';
+    speech.lang = audio?.lang || 'en-US';
     speech.rate = speed * 0.86;
     speech.onend = afterWord;
     speech.onerror = unavailable;
@@ -131,7 +133,7 @@ function speak(card, word, audio) {
   // Play the word first, synchronously inside the user gesture.
   void card.offsetWidth;
   card.classList.add('playing');
-  player.src = clips.get(voiceOnly ? 'audio/' + wordSlug(word) + '.mp3' : audio.voice);
+  player.src = clips.get(audio?.voice || 'audio/' + wordSlug(word) + '.mp3');
   player.defaultPlaybackRate = player.playbackRate = speed;
   player.onended = () => { if (player.ended) afterWord(); };
   current.timer = setTimeout(unavailable, 6000);
@@ -167,6 +169,32 @@ function lessonPlan() {
   return {pool, targets:shuffleLesson(targets)};
 }
 
+const saoLines = {
+  hello:'Chào con! Chạm vào hình để nghe nhé!',
+  play:'Giỏi lắm! Mình cùng tìm hình nhé!',
+  again:'Con thử lại nhé!',
+  bravo:'Hoan hô! Con được ba ngôi sao rồi!',
+  review:'Chạm vào hình và nói cùng mình nhé!'
+};
+function saoLine(id) {
+  return {src:'voice/sao-'+id+'.mp3',text:saoLines[id],lang:'vi-VN'};
+}
+for (const id of Object.keys(saoLines)) warmUp(saoLine(id).src);
+const lessonGuide = document.querySelector('#lesson-guide');
+function guideLesson() {
+  const ready=heardOnPage.length===3;
+  lessonGuide.querySelector('span').textContent=ready?'Cùng tìm hình nhé!':'Chạm vào hình nhé!';
+  lessonGuide.classList.toggle('ready',ready);
+}
+lessonGuide.onclick=()=>{
+  const ready=heardOnPage.length===3;
+  const cue=saoLine(ready?'play':'hello');
+  if (coach.checked) speak(lessonGuide,cue.text,{voice:cue.src,lang:cue.lang});
+  const target=ready?document.querySelector('#play-set'):grid.querySelector('.card:not(.heard)');
+  if (!grid.classList.contains('still')) target?.animate?.(
+    [{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:520,iterations:2});
+};
+
 const previousSet = document.querySelector('#previous-set');
 function chooseTopic(button, action = 'resume') {
   const id = button.dataset.topic;
@@ -181,6 +209,7 @@ function chooseTopic(button, action = 'resume') {
   heardOnPage = recentCards.get(key) || [];
   recentCards.set(key,heardOnPage);
   if (recentCards.size > 32) recentCards.delete(recentCards.keys().next().value);
+  guideLesson();
   previousSet.hidden = !deck.previous.length;
   const cards = deck.last.map((word, index) => {
     const card = cardTemplate.content.firstElementChild.cloneNode(true);
@@ -196,6 +225,7 @@ function chooseTopic(button, action = 'resume') {
       heardOnPage.unshift(word);
       heardOnPage.length = Math.min(3,heardOnPage.length);
       for (const tile of grid.children) tile.classList.toggle('heard',heardOnPage.includes(tile.getAttribute('aria-label')));
+      guideLesson();
       if (topics.animals.includes(word)) card.classList.toggle('alternate');
       speak(card, word, audio);
     });
