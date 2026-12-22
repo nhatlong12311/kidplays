@@ -147,16 +147,16 @@
     lessons.hidden = false;
     el('#open-games').focus({preventScroll:true});
   }
-  el('#open-games').onclick = menuPage;
-  el('#games-home').onclick = home;
-  el('#game-back').onclick = menuPage;
-  menu.querySelectorAll('[data-game]').forEach(button => button.onclick = () => start(button.dataset.game));
+  el('#open-games').onclick = () => { screens.enter(home); menuPage(); };
+  el('#games-home').onclick = el('#game-back').onclick = () => screens.back();
+  menu.querySelectorAll('[data-game]').forEach(button => button.onclick = () => {
+    screens.enter(menuPage);
+    start(button.dataset.game);
+  });
   replay.onclick = () => { if (round && !round.locked) ask(); };
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (exploring) exploring.back();
-    else if (!play.hidden) menuPage();
-    else if (!menu.hidden) home();
+    if (exploring || !play.hidden || !menu.hidden) screens.back();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -182,7 +182,8 @@
     if (mode==='world') {
       menu.hidden=play.hidden=true;
       world.hidden=false;
-      exploring=openTinyWorld({world, tell, hush, motionOn, exit:menuPage});
+      exploring=openTinyWorld({world, tell, hush, motionOn, exit:()=>screens.back(),
+        onVisit:()=>screens.enter(()=>exploring.back()), backToMap:()=>screens.back()});
       return;
     }
     game = {mode, step:0};

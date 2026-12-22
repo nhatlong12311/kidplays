@@ -1,0 +1,46 @@
+/* Make space for lesson actions without covering the bottom row of cards. */
+#lessons {
+  --available: calc(var(--screen) - max(12px, env(safe-area-inset-top)) - max(20px, env(safe-area-inset-bottom)));
+  display: grid;
+  grid-template: auto auto minmax(0,1fr) auto / minmax(0,1fr);
+  height: min(var(--available), 1020px);
+  padding: 0;
+}
+#lessons .cards { height: auto; min-height: 0; }
+#lessons header { grid-template-columns: 1fr minmax(0, 1.2fr) 1fr auto; }
+#lessons .lesson-actions { justify-self: start; }
+#lessons #open-drawing { justify-self:end; }
+.lesson-tools, .turn-pages {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(8px,1vw,16px);
+}
+.lesson-tools {
+  margin-top:clamp(14px,2.6vmin,26px);
+  --pill:clamp(48px,6.6vmin,64px);
+}
+#lessons #change-set, #previous-set { height:var(--pill); min-width:var(--pill); font-size:calc(var(--pill)*.34); }
+#previous-set { width:var(--pill); }
+#lessons #change-set { width:auto; padding-inline:.6em .9em; }
+@media (max-width:700px) and (orientation:portrait) {
+  #lessons header { grid-template-columns:auto minmax(0,1fr) auto auto; gap:7px; }
+  #lessons :is(#open-games,#open-drawing,.settings) { width:48px; height:48px; }
+  #lessons #open-games { width:auto; padding:0 9px; gap:4px; font-size:14px; }
+  #lessons #open-games svg { width:31px; }
+  #lessons #open-games span { display:inline; }
+  #lessons .topic { height:max(44px,var(--pill)); }
+  #lessons .card { padding-block:3px 5px; }
+  #lessons { min-height:488px; }
+}
+@media (max-width:359px) and (orientation:portrait) {
+  #lessons #open-games span { display:none; }
+  #lessons header { gap:4px; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  #lessons { grid-template-rows:auto minmax(0,1fr) auto; }
+  #lessons nav { padding-left:54px; }
+  #lessons .lesson-tools { --pill:44px; margin-top:10px; }
+  #lessons .card { padding-block:3px 4px; }
+}
+#lessons #offline-flash { pointer-events:none; bottom:2px; padding-block:2px; }

@@ -138,14 +138,17 @@ function speak(card, word, audio) {
   player.play().catch(useDeviceVoice);
 }
 
-function chooseTopic(button) {
+const previousSet = document.querySelector('#previous-set');
+function chooseTopic(button, action = 'resume') {
   const id = button.dataset.topic;
   stopAudio();
   message.hidden = true;
   for (const item of topicButtons) item.setAttribute('aria-pressed', String(item === button));
   grid.dataset.topic = id;
   grid.setAttribute('aria-label', button.textContent.trim());
-  const cards = nextLesson(id).map((word, index) => {
+  const deck = nextLesson(id, action);
+  previousSet.hidden = !deck.previous.length;
+  const cards = deck.last.map((word, index) => {
     const card = cardTemplate.content.firstElementChild.cloneNode(true);
     card.querySelector('.label').textContent = word;
     card.dataset.length = Math.min(word.length, 11);
@@ -163,10 +166,14 @@ function chooseTopic(button) {
   grid.replaceChildren(...cards);
 }
 
-for (const button of topicButtons) button.addEventListener('click', () => chooseTopic(button));
+for (const button of topicButtons) button.addEventListener('click', () => {
+  if (button.getAttribute('aria-pressed') !== 'true') chooseTopic(button);
+});
+const activeTopic = () => document.querySelector('.topic[aria-pressed=true]');
+previousSet.onclick = () => chooseTopic(activeTopic(), 'previous');
 const changeSet = document.querySelector('#change-set');
 changeSet.addEventListener('click', () => {
-  chooseTopic(document.querySelector('.topic[aria-pressed="true"]'));
+  chooseTopic(activeTopic(), 'next');
   if (!grid.classList.contains('still')) {
     changeSet.querySelector('svg').animate?.(
       [{transform:'rotate(-15deg)'}, {transform:'rotate(370deg)'}, {transform:'rotate(360deg)'}],
@@ -213,3 +220,32 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopAudio();
 });
 window.addEventListener('pagehide', stopAudio);
+
+// Keep the browser Back gesture in sync with the on-screen arrows. A local
+// file or private window may decline pushState, so arrows also work in memory.
+const screens = (() => {
+  const stack = [];
+  let useHistory = true;
+  const state = () => ({tinyTalkDepth: stack.length});
+  try { history.replaceState(state(), ''); } catch { useHistory = false; }
+  function leaveTo(depth) {
+    while (stack.length > depth) stack.pop()();
+  }
+  window.addEventListener('popstate', e => {
+    if (!useHistory) return;
+    leaveTo(Math.max(0, e.state?.tinyTalkDepth || 0));
+  });
+  function enter(leave) {
+    stack.push(leave);
+    if (useHistory) {
+      try { history.pushState(state(), ''); } catch { useHistory = false; }
+    }
+  }
+  function back(count = 1) {
+    const steps = Math.min(count, stack.length);
+    if (!steps) return;
+    if (useHistory) history.go(-steps);
+    else leaveTo(stack.length - steps);
+  }
+  return {enter, back, home: () => back(stack.length)};
+})();

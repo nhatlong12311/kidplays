@@ -38,7 +38,10 @@ const littlePlaces = {
   ]}
 };
 
-function openTinyWorld({world, tell, hush, motionOn, exit}) {
+// Keep discoveries while moving between places, games and lessons in this session.
+const worldDiscoveries = new Map();
+
+function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap}) {
   const names=Object.keys(littlePlaces);
   const select=s=>world.querySelector(s);
   const label=s=>s.charAt(0).toUpperCase()+s.slice(1).replaceAll('-',' ');
@@ -110,7 +113,9 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
       b.className='postcard';
       b.style.cssText=art(i);
       b.innerHTML=toyArt(scene.cover[0])+toyArt(scene.cover[1])+'<span class="post-title">'+scene.title+'</span>';
-      b.onclick=()=>visit(i);
+      const count=worldDiscoveries.get(id)?.size;
+      if(count) b.insertAdjacentHTML('beforeend','<span class="post-progress">'+count+' / '+scene.things.length+'</span>');
+      b.onclick=()=>{visit(i); onVisit?.();};
       grid.append(b);
       warmUp(talk(id).src);
       if (effects.checked) warmUp(ambienceTrack(id));
@@ -138,7 +143,8 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
     total=0;
     sign=0;
     const id=names[index], scene=littlePlaces[id];
-    seen=new Set();
+    if(!worldDiscoveries.has(id)) worldDiscoveries.set(id,new Set());
+    seen=worldDiscoveries.get(id);
     world.classList.add('exploring');
     world.innerHTML='<div class="world-top">'+backButton('Bản đồ')+
       '<button id="world-repeat" aria-label="Nghe lại">'+icon('speaker')+'<span lang="en" id="world-word" aria-live="polite"></span></button>'+
@@ -146,18 +152,19 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
       '<button class="circle" id="world-hint" aria-label="Gợi ý">'+icon('glow')+'</button></div></div>'+
       '<div class="field-wrap"><div class="field" data-scene="'+id+'" style="'+art(index)+'"></div></div>'+
       '<div class="place-stepper"><button type="button" class="circle prev-place" aria-label="Cảnh trước">'+icon('go-back')+'</button>'+
-      '<button class="place-name" type="button"><span>'+scene.title+'</span><span id="discoveries"></span></button>'+
+      '<button class="place-name" type="button"><span>'+scene.title+'</span><span class="found-count">Đã tìm <span id="discoveries"></span></span></button>'+
       '<button type="button" class="circle next-place" aria-label="Cảnh tiếp theo">'+icon('go-back')+'</button></div>';
     board=select('.field');
-    select('.world-back').onclick=map;
+    select('.world-back').onclick=backToMap || map;
     select('.prev-place').onclick=()=>visit(index-1);
     select('.next-place').onclick=()=>visit(index+1);
-    select('.place-name').onclick=map;
+    select('.place-name').onclick=backToMap || map;
     select('#world-hint').onclick=hint;
     select('#world-audio').onclick=()=>{ music=!music; bed(); };
     select('#world-audio').hidden=!effects.checked;
     select('#world-repeat').onclick=()=>tell(...phrase);
-    if (id==='supermarket') board.innerHTML='<div class="plank top-shelf"></div><div class="plank"></div><output class="items-count">0</output>';
+    if (id==='supermarket') board.innerHTML='<div class="plank top-shelf"></div><div class="plank"></div>'+
+      '<span class="basket-label">Giỏ <output class="items-count" aria-label="Số món trong giỏ">0</output></span>';
     if (id==='ocean') {
       for(let k=0;k<16;k++){
         const bubble=document.createElement('b');

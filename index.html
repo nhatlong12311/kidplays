@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="house.css">
     <link rel="stylesheet" href="more.css">
     <link rel="stylesheet" href="world.css">
+    <link rel="stylesheet" href="journey.css">
     <script src="motion.js" defer></script>
     <script src="house.js" defer></script>
     <script src="objects.js" defer></script>
@@ -112,18 +113,6 @@
           <button type="button" id="open-games" class="art-btn" aria-label="Bé chơi">
             <svg aria-hidden="true"><use href="#gamepad"/></svg><span>Bé chơi</span>
           </button>
-          <button type="button" id="change-set" class="art-btn" aria-label="Đổi hình">
-            <svg viewBox="0 0 48 48" aria-hidden="true">
-              <g transform="rotate(-12 24 24)" fill="white">
-                <rect x="5" y="8" width="38" height="37" rx="10" fill="#118c84"/>
-                <rect x="5" y="4" width="38" height="37" rx="10" fill="#19c4a6"/>
-                <path d="M10 14Q11 8 17 8h14" fill="none" stroke="#86ead0" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="14" cy="15" r="3.5"/><circle cx="34" cy="15" r="3.5"/>
-                <circle cx="24" cy="23" r="3.5"/>
-                <circle cx="14" cy="31" r="3.5"/><circle cx="34" cy="31" r="3.5"/>
-              </g>
-            </svg><span>Đổi hình</span>
-          </button>
         </div>
         <h1><img draggable="false" src="art/brand.svg" alt="TinyTalk"></h1>
         <button type="button" id="open-drawing" class="art-btn" aria-label="Bé vẽ">
@@ -178,6 +167,25 @@
         </button>
       </nav>
       <section class="cards" aria-label="Con vật"></section>
+      <div class="lesson-tools">
+        <div class="turn-pages">
+          <button type="button" id="previous-set" class="circle" hidden aria-label="Bộ hình trước">
+            <svg aria-hidden="true"><use href="#go-back"/></svg>
+          </button>
+          <button type="button" id="change-set" class="art-btn" aria-label="Đổi hình">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <g transform="rotate(-12 24 24)" fill="white">
+                <rect x="5" y="8" width="38" height="37" rx="10" fill="#118c84"/>
+                <rect x="5" y="4" width="38" height="37" rx="10" fill="#19c4a6"/>
+                <path d="M10 14Q11 8 17 8h14" fill="none" stroke="#86ead0" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="14" cy="15" r="3.5"/><circle cx="34" cy="15" r="3.5"/>
+                <circle cx="24" cy="23" r="3.5"/>
+                <circle cx="14" cy="31" r="3.5"/><circle cx="34" cy="31" r="3.5"/>
+              </g>
+            </svg><span>Đổi hình</span>
+          </button>
+        </div>
+      </div>
     </main>
 
     <section id="game-menu" class="play-space" hidden aria-label="Bé chơi">
