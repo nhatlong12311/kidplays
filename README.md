@@ -6,9 +6,9 @@ TinyTalk là ứng dụng web dành cho trẻ nhỏ trên iPad. Bé chạm vào 
 
 1. Mở [TinyTalk](https://nhatlong12311.github.io/kidplays/) bằng Safari. Chọn **Chia sẻ → Thêm vào Màn hình chính**. Nếu đã có biểu tượng, dùng lại biểu tượng đó.
 2. Khi còn Wi-Fi, **mở TinyTalk từ biểu tượng trên Màn hình chính**. Safari và ứng dụng đã cài có thể dùng hai vùng lưu trữ riêng. Giữ ứng dụng mở trong lần tải đầu.
-3. Đợi dấu tích xanh bên cạnh bánh răng. Trong **Cài đặt** sẽ có dòng **Sẵn sàng chơi ngoại tuyến**. Bé có thể dùng cả sáu chủ đề, trang vẽ và tám trò chơi mà không phải mở thử từng mục trước.
+3. Đợi dấu tích xanh bên cạnh bánh răng. Trong **Cài đặt** sẽ có dòng **Sẵn sàng chơi ngoại tuyến**. Bé có thể dùng cả bảy chủ đề, trang vẽ và tám trò chơi mà không phải mở thử từng mục trước.
 
-Ứng dụng tự lưu khoảng 14 MB nội dung, kể cả tất cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu.
+Ứng dụng tự lưu khoảng 16,4 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
 
 ## Chạy trên máy
 
@@ -22,7 +22,8 @@ python3 -m http.server 3000 --bind 127.0.0.1
 
 ## Khám phá cùng bé
 
-- **Bé học** có sáu chủ đề gồm động vật, trái cây, phương tiện, màu sắc, hình dạng và cơ thể.
+- **Bé học** có 136 thẻ gồm 34 con vật, 17 thẻ trái cây, 20 phương tiện, 24 đồ dùng, 12 màu sắc, 12 hình dạng và 17 thẻ về cơ thể.
+- Mỗi lượt có 8 hình khác nhau. Bé chạm vào hình để nghe lại, chạm **Đổi hình** hoặc chạm lại tên chủ đề để xem lượt tiếp theo. Mỗi chủ đề có thứ tự ngẫu nhiên riêng được lưu trên máy. Với màu sắc và hình dạng, mỗi lượt mới có 4 thẻ mới và 4 thẻ ôn lại.
 - **Bé vẽ** có bút nhiều màu, ba cỡ nét, tẩy và hoàn tác.
 - **Bé chơi** gồm Tìm đúng hình, Cho thú ăn, Trốn tìm, Bé tô màu, Chăm sóc bạn, Cùng vận động, Ghép hình và Thế giới tí hon.
 
@@ -34,6 +35,7 @@ Phần **Cài đặt** ở màn hình học cho phép đọc chậm, ẩn chữ,
 
 - [Nguồn bản thu thiên nhiên và giấy phép](sounds/credits.txt) ghi rõ tên bản thu, tác giả, liên kết và cách biên tập. Mục này cũng mở được trong Cài đặt.
 - Bảy loài ở nông trại có hai đoạn thu cho mỗi loài. Tiếng chim và cá heo lấy từ các bản ghi thực địa của U.S. National Park Service và NOAA Fisheries. Tiếng mèo là bản thu của tuberatanka.
+- Trong **Bé học**, hổ, hươu cao cổ, ngựa vằn, gấu, cáo, koala, chim cánh cụt, sóc và ếch đều có tiếng thu thật. Xem tác giả và giấy phép trong **Cài đặt → Nguồn âm thanh Bé học**.
 - Khi chạm vào sứa, bạch tuộc và những loài biển khác ngoài cá heo, bé nghe âm thanh của nước. Các cử động của khủng long đi kèm tiếng bước chân, lá hoặc cành cây. Tiếng lá khô gợi tiếng trứng nứt và tiếng bướm vỗ cánh.
 - [Nguồn hiệu ứng của phần học và các trò khác](effects/credits.txt). Giọng đọc tiếng Anh được tạo với Kokoro-82M v1.0, giọng af_heart và af_bella.
 - Tranh minh họa kết hợp hình tạo bằng AI và đồ họa SVG. [Fredoka](fonts/Fredoka-LICENSE.txt) và [Nunito](fonts/Nunito-LICENSE.txt) dùng giấy phép SIL Open Font License.
@@ -60,6 +62,15 @@ node tools/prepare-offline.cjs --check
 ```sh
 ENGINE=chromium node tests/offline.cjs
 ENGINE=webkit node tests/offline.cjs
+```
+
+## Kiểm tra thẻ từ
+
+Khi máy chủ cục bộ đang chạy ở cổng 3000, chạy các lệnh sau để kiểm tra lượt đổi hình, kích thước thẻ và âm thanh trên màn hình iPad dọc và ngang.
+
+```sh
+ENGINE=chromium node tests/lessons.cjs
+ENGINE=webkit node tests/lessons.cjs
 ```
 
 ## Kiểm tra Thế giới tí hon

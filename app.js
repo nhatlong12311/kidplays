@@ -1,12 +1,3 @@
-const topics = {
-  animals: ['Cat', 'Dog', 'Rabbit', 'Duck', 'Elephant', 'Lion', 'Monkey', 'Panda'],
-  fruits: ['Apple', 'Banana', 'Orange', 'Strawberry', 'Grapes', 'Watermelon', 'Pineapple', 'Pear'],
-  vehicles: ['Car', 'Bus', 'Train', 'Airplane', 'Boat', 'Bicycle', 'Truck', 'Helicopter'],
-  colors: Object.keys(paints),
-  shapes: Object.keys(cutouts),
-  body: ['Head', 'Eye', 'Ear', 'Nose', 'Mouth', 'Hand', 'Arm', 'Foot']
-};
-
 const grid = document.querySelector('.cards');
 const cardTemplate = document.querySelector('#word');
 const topicButtons = document.querySelectorAll('.topic');
@@ -72,18 +63,13 @@ function stopAudio() {
   last.card.classList.remove('playing', 'acting');
 }
 
-function effectName(topic, word) {
-  return (topic === 'colors' ? 'color-' : '') + word.toLowerCase();
-}
-
-function speak(card, word, voiceOnly = false) {
+function speak(card, word, audio) {
+  const voiceOnly = !audio;
   stopAudio();
   message.hidden = true;
   const current = { card };
   playing = current;
   const animate = !voiceOnly && !grid.classList.contains('still');
-  const name = word.toLowerCase();
-  const sleeping = word === 'Panda' && card.classList.contains('alternate');
 
   function finish() {
     if (playing === current) stopAudio();
@@ -115,8 +101,9 @@ function speak(card, word, voiceOnly = false) {
     card.classList.add('acting');
     if (!effects.checked) return silentAction();
 
-    const sound = sleeping ? 'panda-sleep' : effectName(grid.dataset.topic, word);
-    player.src = clips.get('effects/' + sound + '.mp3');
+    const index = word === 'Panda' ? Number(card.classList.contains('alternate')) : audio.next || 0;
+    audio.next = (index + 1) % audio.effects.length;
+    player.src = clips.get(audio.effects[index]);
     player.defaultPlaybackRate = player.playbackRate = 1;
     player.onended = () => { if (player.ended) finish(); };
     // Skip a missing or stalled effect without blocking the next word.
@@ -144,7 +131,7 @@ function speak(card, word, voiceOnly = false) {
   // Play the word first, synchronously inside the user gesture.
   void card.offsetWidth;
   card.classList.add('playing');
-  player.src = clips.get('audio/' + name + '.mp3');
+  player.src = clips.get(voiceOnly ? 'audio/' + wordSlug(word) + '.mp3' : audio.voice);
   player.defaultPlaybackRate = player.playbackRate = speed;
   player.onended = () => { if (player.ended) afterWord(); };
   current.timer = setTimeout(unavailable, 6000);
@@ -153,32 +140,53 @@ function speak(card, word, voiceOnly = false) {
 
 function chooseTopic(button) {
   const id = button.dataset.topic;
-  if (grid.dataset.topic === id) return;
   stopAudio();
   message.hidden = true;
   for (const item of topicButtons) item.setAttribute('aria-pressed', String(item === button));
   grid.dataset.topic = id;
   grid.setAttribute('aria-label', button.textContent.trim());
-  const cards = topics[id].map((word, index) => {
+  const cards = nextLesson(id).map((word, index) => {
     const card = cardTemplate.content.firstElementChild.cloneNode(true);
     card.querySelector('.label').textContent = word;
-    card.dataset.length = word.length;
-    if (id === 'colors' || id === 'shapes') drawConcept(card, id, word, index);
+    card.dataset.length = Math.min(word.length, 11);
+    drawLessonCard(card, id, word, index);
     card.setAttribute('aria-label', word);
+    const audio = lessonAudio(id, word);
     card.addEventListener('click', () => {
-      if (id === 'animals') card.classList.toggle('alternate');
-      speak(card, word);
+      if (topics.animals.includes(word)) card.classList.toggle('alternate');
+      speak(card, word, audio);
     });
-    warmUp('audio/' + word.toLowerCase() + '.mp3');
+    warmUp(audio.voice);
+    audio.effects.forEach(warmUp);
     return card;
   });
   grid.replaceChildren(...cards);
-  for (const word of topics[id]) warmUp('effects/' + effectName(id, word) + '.mp3');
-  if (id === 'animals') warmUp('effects/panda-sleep.mp3');
 }
 
 for (const button of topicButtons) button.addEventListener('click', () => chooseTopic(button));
+const changeSet = document.querySelector('#change-set');
+changeSet.addEventListener('click', () => {
+  chooseTopic(document.querySelector('.topic[aria-pressed="true"]'));
+  if (!grid.classList.contains('still')) {
+    changeSet.querySelector('svg').animate?.(
+      [{transform:'rotate(-15deg)'}, {transform:'rotate(370deg)'}, {transform:'rotate(360deg)'}],
+      {duration: 410, easing:'ease-out'}
+    );
+  }
+});
 chooseTopic(topicButtons[0]);
+
+const sources = document.querySelector('#lesson-sources');
+sources.parentElement.addEventListener('toggle', async () => {
+  if (!sources.parentElement.open || sources.textContent) return;
+  try {
+    const response = await fetch('effects/credits.txt');
+    if (!response.ok) throw Error();
+    sources.textContent = await response.text();
+  } catch {
+    sources.textContent = 'Xem nguồn âm thanh trong tệp effects/credits.txt.';
+  }
+});
 
 document.querySelector('.settings').addEventListener('click', () => {
   stopAudio();

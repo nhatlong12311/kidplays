@@ -51,6 +51,7 @@ function include(file) {
   assets[file] = createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('base64');
 }
 include('index.html');
+include('effects/credits.txt');
 const html = fs.readFileSync(path.join(root,'index.html'),'utf8');
 for (const [,file] of html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css|webmanifest))"/g)) include(file);
 for (const dir of ['audio','effects','voice','talk','sounds','art','fonts']) {
@@ -70,6 +71,7 @@ async function exercise(page) {
   }
   await tap('.topic[data-topic=vehicles]');
   const car = '.card[aria-label="Car"]';
+  for (let i=0; i<2 && !await page.locator(car).count(); i++) await tap('#change-set');
   assert.match(await page.locator(car+' .toy').evaluate(el=>getComputedStyle(el).backgroundImage), /transport\.webp/);
   await tap(car);
   await hear('audio/car.mp3');

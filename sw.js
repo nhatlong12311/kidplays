@@ -9,7 +9,7 @@ const entries=[...resources,...tracks];
 const totalBytes=entries.reduce((sum,[,len])=>sum+len,0);
 const addresses=new Set(entries.map(([p])=>url(p)));
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',
-  css:'text/css; charset=utf-8',webmanifest:'application/manifest+json',
+  css:'text/css; charset=utf-8',txt:'text/plain; charset=utf-8',webmanifest:'application/manifest+json',
   svg:'image/svg+xml',webp:'image/webp',png:'image/png',woff2:'font/woff2',mp3:'audio/mpeg'};
 
 async function notify(state,progress=0) {

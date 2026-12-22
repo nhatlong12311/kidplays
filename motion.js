@@ -201,13 +201,16 @@ function showAction(card, word, duration) {
     const sway = sin(tau*t)*sin(PI*t);
     switch (word) {
       case 'Banana': move(0, -4*hop, 12*sway, '65% 88%'); break;
+      case 'Cherries':
       case 'Grapes': move(0, 0, 12*sway, '66% 7%'); break;
       case 'Pineapple': move(0, -3*hop, -11*sway, '55% 90%'); break;
       case 'Watermelon': move(2*sway, -4*hop, 12*sway); break;
+      case 'Peach': case 'Coconut': case 'Lemon':
       case 'Orange': move(8*sway, -3*hop, 16*sway, '50% 50%'); break;
       case 'Pear': move(0, -5*hop, 9*sway, '38% 87%'); break;
       case 'Apple': move(0, -9*hop, -6*sway); break;
       case 'Strawberry': move(-4*sway, -10*hop, 9*sway); break;
+      default: move(2*sway, -7*hop, -8*sway, '50% 63%');
     }
     chimes(t);
   }
@@ -261,6 +264,43 @@ function showAction(card, word, duration) {
           leaves(t, -1);
         }
         break;
+      case 'Fish': case 'Turtle': case 'Dolphin': case 'Crab':
+      case 'Jellyfish': case 'Starfish': case 'Octopus':
+        if (word === 'Dolphin') move(-10*sway, -11*lift, -17*sway, '50% 50%');
+        else if (word === 'Crab') move(11*sway, -1.5*lift, 3*sin(6*tau*t)*lift);
+        else if (word === 'Jellyfish' || word === 'Octopus') move(3*sway, -7*arc(t*2)-5*arc(2*t-1), 6*sway);
+        else move(8*sway, -4*lift, (word === 'Starfish' ? 19 : 6)*sway, '50% 50%');
+        bubbles(t, 86);
+        break;
+      case 'Butterfly': case 'Bird':
+        move(10*sway, -9*lift, -8*sway, '50% 50%');
+        if (word === 'Bird') chimes(t);
+        else leaves(t, -1);
+        break;
+      case 'Frog': case 'Squirrel': case 'Chick':
+        move(5*sway, -10*arc(t/.52) - 5*arc((t-.52)/.4), 5*sway);
+        if (word === 'Frog') bubbles((t-.37)/.63, 91);
+        else puffs(t, 19, 82, -14, -11);
+        break;
+      case 'Zebra': case 'Horse': case 'Dinosaur':
+        move(6*sway, -5*arc(2*t) - 3*arc(2*t-1), -4*sway);
+        puffs(t, 16, 88, -13, -8, '#ffe9bd');
+        break;
+      case 'Giraffe': case 'Koala': case 'Goat': case 'Bear':
+        move(0, 2*lift, 4*sway, '50% 86%');
+        leaves(t, word === 'Giraffe' ? 1 : -1);
+        break;
+      case 'Penguin':
+        move(4*sway, -3*lift, 8*sin(2*tau*t)*lift, '50% 90%');
+        bubbles(t, 88);
+        break;
+      case 'Tiger': case 'Fox':
+        move(0, -2*lift, -3*sway);
+        butterfly(t, true);
+        break;
+      default:
+        move(0, -2*lift, 3*sway);
+        for (const side of [-1,1]) call(t, 50+side*37, 32, side === 1 ? -.5 : PI+.5, orange);
     }
   }
 
@@ -269,7 +309,7 @@ function showAction(card, word, duration) {
     const drive = sin(tau*t)*lift;
     const roll = sin(5*tau*t)*lift;
     switch (word) {
-      case 'Car':
+      case 'Taxi': case 'Car':
         move(6*drive, -.9*roll, -2*drive);
         call(t/.46, 94, 54, -.24, orange);
         call((t-.45)/.55, 94, 54, -.24, orange);
@@ -286,18 +326,37 @@ function showAction(card, word, duration) {
         move(11*drive, -9*lift, -6*drive, '50% 50%');
         puffs(t, 16, 62, -28, 12);
         break;
-      case 'Boat':
+      case 'Sailboat': case 'Boat':
         move(5*drive, -2*lift, 7*drive, '50% 87%');
         bubbles(t, 87);
         break;
-      case 'Bicycle':
+      case 'Scooter': case 'Bicycle':
         move(8*drive, -1.6*roll, -3*drive);
         call(t/.55, 68, 17, -.79, orange);
         call((t-.29)/.71, 68, 17, -.79, orange);
         break;
-      case 'Truck':
+      case 'Tractor': case 'Bulldozer': case 'Excavator': case 'Truck':
         move(-7*lift, -1.6*roll, -2*drive);
         puffs(t, 85, 81, 19, -12, '#fddcb1');
+        break;
+      case 'Dump truck': case 'Motorcycle':
+        move(9*lift, -1.3*roll, -3*drive);
+        puffs(t, 16, 78, -23, -10);
+        break;
+      case 'Rocket':
+        move(9*lift, -10*lift, 3*drive, '50% 50%');
+        puffs(t, 21, 79, -23, 15);
+        sparkle(t/.75, 24, 19, 7, orange);
+        sparkle((t-.22)/.78, 85, 70, 6, blue);
+        break;
+      case 'Ambulance': case 'Fire truck': case 'Police car':
+        move(7*drive, -.9*roll, -2*drive);
+        for (const side of [-1,1]) {
+          const x = 50 + 7*drive + side*16;
+          const color = side > 0 ? '#f74255' : blue;
+          call(t/.6, x, 18, side > 0 ? -.9 : PI+.9, color);
+          call((t-.45)/.55, x, 18, side > 0 ? -.9 : PI+.9, color);
+        }
         break;
       case 'Helicopter':
         move(-6*drive, -10*lift, 4*drive, '50% 44%');
@@ -341,6 +400,51 @@ function showAction(card, word, duration) {
     }
   }
 
+  function things(t) {
+    const lift = sin(PI*t);
+    const sway = sin(tau*t)*lift;
+    const bounce = arc(t/.51)+.51*arc((t-.51)/.32)+.14*arc((t-.83)/.17);
+    switch (word) {
+      case 'Fan': case 'Clock': case 'Lamp': case 'Door': case 'Refrigerator': case 'Piano':
+        // The layered SVGs use the same switches and moving parts as the home scene.
+        break;
+      case 'Ball':
+        move(5*sway, -12*bounce, 18*sway, '50% 50%');
+        break;
+      case 'Soap': case 'Toothbrush': case 'Cup':
+        if (word === 'Toothbrush') move(6*sin(4*tau*t)*lift, -3*lift, 4*sway);
+        else move(4*sway, -5*lift, -8*sway);
+        for (let i=0;i<6;i++) {
+          const u=(t-.07*i)/.65;
+          at(50+(i%2 ? 1 : -1)*(37+6*cos(6*u+i)), 64-57*u, 0, fade(u), () => {
+            const r=3+i%3;
+            oval(0,0,r,r,'#87def4aa',white,1);
+            oval(-1,-1,.9,.9,white);
+          });
+        }
+        break;
+      case 'Umbrella':
+        move(2*sway, -3*lift, 7*sway);
+        for (let i=0; i<10; i++) {
+          const u=(t-.07*i)/.35;
+          at(1+(i*29)%100, -3+42*u, .14, fade(u), () => oval(0,0,1.2,3,blue,white,.6));
+        }
+        break;
+      case 'Shoes': case 'Chair':
+        move(4*sway,-5*bounce,6*sway);
+        puffs((t-.28)/.72, 82, 85, 14, -8);
+        break;
+      case 'Teddy bear': case 'Blanket':
+        move(0,-2*lift,6*sway);
+        sleep(t);
+        break;
+      default:
+        move(0,-4*bounce,9*sway);
+        sparkle(t/.76, 82, 24, 9, orange);
+        sparkle((t-.24)/.76, 14, 67, 6, blue);
+    }
+  }
+
   function shapes(t) {
     const sway = sin(tau*t)*sin(PI*t);
     const beat = arc(t/.36) + .77*arc((t-.42)/.37);
@@ -356,14 +460,21 @@ function showAction(card, word, duration) {
         break;
       case 'Square':
       case 'Rectangle':
+      case 'Semicircle':
         move(0, -7*beat, (word === 'Square' ? 7 : -5)*sway, '50% 55%');
+        break;
+      case 'Crescent':
+        move(0,-4*beat,10*sway);
+        sparkle(t,73,40,12,orange);
         break;
       default: {
         // Light up one corner at a time in the order of the notes.
         const corners = {
           Triangle: [[6,86],[50,8],[94,86]],
           Star: [[50,5],[95,37],[78,90],[22,90],[5,37]],
-          Diamond: [[50,4],[87,48],[50,93],[13,48]]
+          Diamond: [[50,4],[87,48],[50,93],[13,48]],
+          Pentagon: [[50,4],[95,37],[78,89],[22,89],[5,37]],
+          Hexagon: [[27,8],[73,8],[97,48],[73,88],[27,88],[3,48]]
         }[word];
         corners.forEach(([x,y], i) => sparkle((t - i*.56/(corners.length-1))/.44, x, y, 10, accent));
       }
@@ -374,7 +485,7 @@ function showAction(card, word, duration) {
     const wave = sin(2*tau*t)*sin(PI*t);
     const twice = arc(t/.42) + .7*arc((t-.47)/.45);
     switch (word) {
-      case 'Head':
+      case 'Hair': case 'Head':
         move(0, 4*twice, 6*twice, '50% 90%');
         break;
       case 'Eye':
@@ -389,7 +500,7 @@ function showAction(card, word, duration) {
         move(0, -4*twice);
         for (const side of [-1,1]) call(t, 50+side*34, 65, side===1 ? .32 : PI-.32, accent);
         break;
-      case 'Mouth':
+      case 'Tongue': case 'Mouth':
         at(72+18*t, 51-38*t, .32, fade(t), () => {
           pen.beginPath();
           pen.moveTo(0,8);
@@ -398,21 +509,31 @@ function showAction(card, word, duration) {
           path('#ff6583', white, 1.4);
         });
         break;
-      case 'Hand':
+      case 'Teeth':
+        for (let i=0;i<4;i++) sparkle((t-i*.16)/.52, 27+15*i, 51+i%2*5, 8, blue);
+        break;
+      case 'Chin': case 'Knee': case 'Elbow':
+        move(0, -3*twice, 3*wave);
+        if (word === 'Chin') sparkle(t, 43, 46, 8, accent);
+        if (word === 'Knee') sparkle(t, 23, 43, 8, accent);
+        if (word === 'Elbow') sparkle(t, 52, 78, 8, accent);
+        break;
+      case 'Finger': case 'Hand':
         move(0, -3*arc(t), 16*wave, '52% 89%');
         break;
       case 'Arm':
         move(0, -4*arc(t), -10*arc(t), '29% 74%');
         sparkle(t, 77, 52, 8, orange);
         break;
-      case 'Foot':
+      case 'Toes': case 'Leg': case 'Foot':
         move(0, -8*twice, -8*twice, '77% 69%');
         for (const delay of [.31,.73]) call((t-delay)/.27, 22, 71, 2.56, accent);
         break;
     }
   }
 
-  const render = {animals: animal, fruits: fruit, vehicles: vehicle, colors, shapes, body}[card.parentElement.dataset.topic];
+  const render = {animals: animal, fruits: fruit, vehicles: vehicle, things, colors, shapes, body}[card.parentElement.dataset.topic];
+  if (toy.querySelector('.house-toy')) toy.classList.add('on','acting');
   const start = performance.now();
   function tick(now) {
     const t = clamp((now - start) / duration);
@@ -424,6 +545,7 @@ function showAction(card, word, duration) {
   return () => {
     cancelAnimationFrame(frameId);
     canvas.remove();
+    toy.classList.remove('on','acting');
     toy.style.removeProperty('transform');
     toy.style.removeProperty('transform-origin');
   };

@@ -22,6 +22,8 @@ const url=p=>'url("'+dataURL(p)+'")';
 const style=':root{'+shared.map((p,i)=>'--packed-'+i+':'+url(p)).join(';')+'}\n'+
   css.replace(assets,(_,p)=>shared.includes(p)?'var(--packed-'+shared.indexOf(p)+')':url(p));
 const html=index
+  .replace('<div id="lesson-sources" tabindex="0"></div>',()=>'<div id="lesson-sources" tabindex="0">'+
+    source('effects/credits.txt').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</div>')
   .replace(/ *<link rel="manifest"[^>]*>\n/g,'')
   .replace(/ *<link rel="preload"[^>]*>\n/g,'')
   .replace(/(src|href)="(art\/[^"#]+)"/g,(_,a,p)=>a+'="'+dataURL(p)+'"')

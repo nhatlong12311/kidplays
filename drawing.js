@@ -49,7 +49,7 @@
     </svg>`;
     pen.addEventListener('click', () => {
       choose(pen);
-      speak(pen, name, true);
+      speak(pen, name);
     });
     pens.append(pen);
   }

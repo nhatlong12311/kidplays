@@ -22,15 +22,15 @@
     <link rel="stylesheet" href="more.css">
     <link rel="stylesheet" href="world.css">
     <script src="motion.js" defer></script>
+    <script src="house.js" defer></script>
+    <script src="objects.js" defer></script>
+    <script src="recordings.js" defer></script>
     <script src="lessons.js" defer></script>
     <script src="app.js" defer></script>
     <script src="drawing.js" defer></script>
     <script src="scenes.js" defer></script>
     <script src="friend.js" defer></script>
-    <script src="house.js" defer></script>
-    <script src="objects.js" defer></script>
     <script src="wildlife.js" defer></script>
-    <script src="recordings.js" defer></script>
     <script src="world.js" defer></script>
     <script src="games.js" defer></script>
     <script src="offline.js" defer></script>
@@ -108,13 +108,27 @@
     <main id="lessons">
       <div id="offline-flash" hidden></div>
       <header>
-        <button type="button" id="open-games" class="art-btn" aria-label="Bé chơi">
-          <svg aria-hidden="true"><use href="#gamepad"/></svg><span>Bé chơi</span>
-        </button>
+        <div class="lesson-actions">
+          <button type="button" id="open-games" class="art-btn" aria-label="Bé chơi">
+            <svg aria-hidden="true"><use href="#gamepad"/></svg><span>Bé chơi</span>
+          </button>
+          <button type="button" id="change-set" class="art-btn" aria-label="Đổi hình">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <g transform="rotate(-12 24 24)" fill="white">
+                <rect x="5" y="8" width="38" height="37" rx="10" fill="#118c84"/>
+                <rect x="5" y="4" width="38" height="37" rx="10" fill="#19c4a6"/>
+                <path d="M10 14Q11 8 17 8h14" fill="none" stroke="#86ead0" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="14" cy="15" r="3.5"/><circle cx="34" cy="15" r="3.5"/>
+                <circle cx="24" cy="23" r="3.5"/>
+                <circle cx="14" cy="31" r="3.5"/><circle cx="34" cy="31" r="3.5"/>
+              </g>
+            </svg><span>Đổi hình</span>
+          </button>
+        </div>
+        <h1><img draggable="false" src="art/brand.svg" alt="TinyTalk"></h1>
         <button type="button" id="open-drawing" class="art-btn" aria-label="Bé vẽ">
           <svg aria-hidden="true"><use href="#pencils"/></svg><span>Bé vẽ</span>
         </button>
-        <h1><img draggable="false" src="art/brand.svg" alt="TinyTalk"></h1>
         <button class="circle settings" type="button" aria-label="Cài đặt" aria-haspopup="dialog">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <g fill="currentColor">
@@ -149,6 +163,9 @@
         </button>
         <button class="topic" type="button" data-topic="vehicles" aria-pressed="false">
           <span class="topic-icon car" aria-hidden="true"></span>Xe cộ
+        </button>
+        <button class="topic" type="button" data-topic="things" aria-pressed="false">
+          <span class="topic-icon cup" aria-hidden="true"></span>Đồ dùng
         </button>
         <button class="topic" type="button" data-topic="colors" aria-pressed="false">
           <svg class="topic-icon" aria-hidden="true"><use href="#rainbow"/></svg>Màu sắc
@@ -295,6 +312,10 @@
         <p id="offline-note"></p>
         <button type="button" id="offline-retry" hidden>Thử lại</button>
       </section>
+      <details class="credits">
+        <summary>Nguồn âm thanh Bé học</summary>
+        <div id="lesson-sources" tabindex="0"></div>
+      </details>
       <details class="credits">
         <summary>Nguồn âm thanh Thế giới tí hon</summary>
         <div id="audio-sources" tabindex="0"></div>

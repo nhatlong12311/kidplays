@@ -9,7 +9,7 @@ const read = p => fs.readFileSync(p);
 const files = (dir,match) => fs.readdirSync(dir).filter(n=>match.test(n)).sort()
   .map(n=>dir==='.'?n:dir+'/'+n);
 const resources = [
-  'index.html', 'manifest.webmanifest',
+  'index.html', 'manifest.webmanifest', 'effects/credits.txt',
   ...files('.',/\.(js|css)$/).filter(f=>!['sw.js','offline-assets.js'].includes(f)),
   ...files('art',/\.(svg|webp|png)$/), ...files('fonts',/\.woff2$/)
 ].map(p=>{

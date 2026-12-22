@@ -26,7 +26,7 @@
   .game-list button span { font-size:min(2.06vw,3.87vh); }
   #game-menu { gap:8px; padding:0; }
 }
-.play-space .art-piece {
+.play-space .art-piece, .world-toy .art-piece {
   display:block; position:relative; aspect-ratio:1; width:100%; height:auto;
   background:var(--asset,none) var(--ax,0%) var(--ay,0%) / var(--sheet,300% 300%) no-repeat;
   pointer-events:none;

@@ -1,34 +1,43 @@
-/* Easy access to play and drawing from either tablet orientation. */
-#open-games {
-  position: absolute; left: 0; padding-left: .53em;
-  color: #485dc3; gap: .4em;
+/* Easy access to play, new pictures and drawing in either orientation. */
+.lesson-actions {
+  display: flex; align-items: center; gap: min(1.15vw,15px);
+  pointer-events: auto;
 }
+#change-set, #open-games { padding-left:.53em; gap:.36em; }
+#open-games { color: #485dc3; }
 #open-games svg { width: 1.91em; height: 1.91em; }
-#open-drawing {
-  left: auto; right: calc(clamp(48px,6.5 * var(--unit),68px) + 1.35vw);
+#change-set { color: #078372; }
+#change-set svg { width: 1.66em; height: 1.66em; }
+@media (min-height:561px), (orientation:portrait) {
+  header { grid-template-columns: auto minmax(0,1fr) auto auto; column-gap:min(1.15vw,15px); }
+  header h1 { width:100%; }
+  header h1 img { width:100%; object-fit:contain; }
+  header #open-drawing, header .settings { position:relative; left:auto; right:auto; }
 }
 @media (max-aspect-ratio:1/1) {
-  #open-drawing, #open-games { height: min(7vw,62px); min-height: 44px; font-size: min(2.42vw,22px); }
-  #open-drawing { right: calc(clamp(48px,6.5 * var(--unit),68px) + 1.15vw); padding-right: .56em; }
-  header h1 { height: min(9.35vw,8.5 * var(--unit)); }
+  #open-drawing, #open-games, #change-set { height: min(7vw,62px); min-height: 44px; font-size: min(2.2vw,20px); }
+  #open-drawing { padding-right: .56em; }
+  header h1 { height: min(8.8vw,8.5 * var(--unit)); }
 }
 @media (max-width:700px) and (orientation:portrait) {
-  #open-games, #open-drawing { width: max(42px,10vw); height: max(42px,10vw); padding: 0; min-width: 0; min-height: 0; }
-  #open-drawing span, #open-games span { display:none; }
-  #open-games svg, #open-drawing svg { width:75%; height:75%; }
-  header h1 { height:min(11.8vw,10 * var(--unit)); margin-right: max(46px,11vw); }
+  #open-games, #open-drawing, #change-set { width: max(42px,10vw); height: max(42px,10vw); padding: 0; min-width: 0; min-height: 0; }
+  header .art-btn span { display:none; }
+  #open-games svg, #open-drawing svg, #change-set svg { width:72%; height:72%; }
+  header h1 { height:min(11vw,10 * var(--unit)); }
   header { min-height:max(42px,10vw); }
-  #open-drawing { right: calc(max(42px,10vw) + 1.6vw); }
 }
 @media (max-height:560px) and (orientation:landscape) {
-  #open-games { width:44px; height:44px; padding:0; pointer-events:auto; }
-  #open-games span { display:none; }
-  #open-drawing { right:50px; }
-  nav { padding-right:102px; }
+  #open-games, #change-set { width:44px; height:44px; min-width:0; padding:0; }
+  header .art-btn span { display:none; }
+  .lesson-actions { position:absolute; left:0; }
+  #open-drawing { left:auto; right:50px; }
+  nav { padding-inline:102px; }
+  .topic { border-radius:16px; gap:1px; flex-direction:column; }
+  .topic .topic-icon { width: min(4vw,24px); height:min(4vw,24px); }
 }
 @media (max-height:560px) and (orientation:landscape) and (max-width:730px) {
-  .topic .topic-icon { width:4.8vw; height:4.8vw; }
-  .topic { letter-spacing:-.02em; flex-direction:column; }
+  .topic { font-size: 0; border-radius:50%; }
+  .topic .topic-icon { width: 5vw; height:5vw; }
 }
 
 .play-space {
