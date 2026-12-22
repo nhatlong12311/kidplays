@@ -62,7 +62,7 @@ function stopAudio() {
   player.pause();
   if (last.speech) window.speechSynthesis.cancel();
   last.endMotion?.();
-  last.card.classList.remove('playing', 'acting');
+  last.card.classList.remove('playing');
 }
 
 function speak(card, word, audio) {
@@ -73,26 +73,22 @@ function speak(card, word, audio) {
   playing = current;
   const animate = !voiceOnly && !grid.classList.contains('still');
 
-  function finish() {
-    if (playing === current) stopAudio();
+  // Short recordings must not cut off a gesture. A new tap still cancels both.
+  function finishAudio() {
+    if (playing !== current) return;
+    clearTimeout(current.timer);
+    player.onended = null;
+    player.pause();
+    current.audioDone = true;
+    if (!current.endMotion) stopAudio();
   }
   function unavailable() {
     if (playing !== current) return;
-    finish();
+    finishAudio();
     message.textContent = 'Chưa phát được âm thanh. Bạn thử chạm lại nhé!';
     message.hidden = false;
     clearTimeout(noticeTimer);
     noticeTimer = setTimeout(() => message.hidden = true, 3500);
-  }
-
-  function silentAction() {
-    if (playing !== current) return;
-    if (!animate) return finish();
-    clearTimeout(current.timer);
-    player.pause();
-    player.onended = null;
-    current.endMotion = showAction(card, word, 1000);
-    current.timer = setTimeout(finish, 1000);
   }
 
   function afterWord() {
@@ -100,22 +96,16 @@ function speak(card, word, audio) {
     clearTimeout(current.timer);
     current.speech = null;
     if (card.classList.contains('card')) learningProgress.listen({topic:grid.dataset.topic,word});
-    if (voiceOnly) return finish();
-    card.classList.add('acting');
-    if (!effects.checked) return silentAction();
+    if (voiceOnly || !effects.checked) return finishAudio();
 
     const index = word === 'Panda' ? Number(card.classList.contains('alternate')) : audio.next || 0;
     audio.next = (index + 1) % audio.effects.length;
     player.src = clips.get(audio.effects[index]);
     player.defaultPlaybackRate = player.playbackRate = 1;
-    player.onended = () => { if (player.ended) finish(); };
+    player.onended = () => { if (player.ended) finishAudio(); };
     // Skip a missing or stalled effect without blocking the next word.
-    current.timer = setTimeout(finish, 3500);
-    player.play().then(() => {
-      if (playing !== current || !animate) return;
-      const ms = Number.isFinite(player.duration) ? player.duration * 1000 : 1000;
-      current.endMotion = showAction(card, word, ms);
-    }, silentAction);
+    current.timer = setTimeout(finishAudio, 3500);
+    player.play().catch(finishAudio);
   }
 
   function useDeviceVoice() {
@@ -139,6 +129,15 @@ function speak(card, word, audio) {
   player.onended = () => { if (player.ended) afterWord(); };
   current.timer = setTimeout(unavailable, 6000);
   player.play().catch(useDeviceVoice);
+  if (animate) {
+    const duration = (word === 'Rabbit' ? 2100 : 1650) / speed;
+    current.endMotion = showAction(card, word, duration, () => {
+      if (playing !== current) return;
+      current.endMotion();
+      current.endMotion = null;
+      if (current.audioDone) stopAudio();
+    });
+  }
 }
 
 const level = document.querySelector('#level');
@@ -227,7 +226,8 @@ function chooseTopic(button, action = 'resume') {
       heardOnPage.length = Math.min(3,heardOnPage.length);
       for (const tile of grid.children) tile.classList.toggle('heard',heardOnPage.includes(tile.getAttribute('aria-label')));
       guideLesson();
-      if (topics.animals.includes(word)) card.classList.toggle('alternate');
+      if (word === 'Rabbit' && !grid.classList.contains('still')) card.classList.add('alternate');
+      else if (topics.animals.includes(word)) card.classList.toggle('alternate');
       speak(card, word, audio);
     });
     warmUp(audio.voice);

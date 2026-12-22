@@ -285,7 +285,8 @@ nav {
   height: 120%;
   pointer-events: none;
 }
-.playing:not(.acting) .toy { animation: greet .54s ease-out; }
+/* The picture and its canvas pop forward together while the toy moves. */
+.playing .picture { animation: greet .52s ease-out; }
 .playing .star { animation: sparkle .61s ease-out; }
 .playing .star:last-child { animation-delay: .07s; }
 .playing .sound { animation: pulse .58s ease-in-out infinite; }
@@ -296,7 +297,8 @@ nav {
 }
 
 @keyframes greet {
-  40% { transform: translateY(-2%) scale(1.045); }
+  15% { transform: scale(.96); }
+  53% { transform: scale(1.055); }
 }
 @keyframes sparkle {
   0% { opacity: 0; transform: translateY(.3em) scale(0); }
