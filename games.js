@@ -142,11 +142,21 @@
     tell(fx('pop'));
   }
   function home() {
-    hush();
+    clearStage();
+    game = null;
+    play.hidden = true;
+    document.body.classList.remove('meadow');
     menu.hidden = true;
     lessons.hidden = false;
     el('#open-games').focus({preventScroll:true});
   }
+  function playLesson(plan) {
+    stopAudio();
+    message.hidden = lessons.hidden = true;
+    screens.enter(home);
+    start('find',plan);
+  }
+  el('#play-set').onclick = () => playLesson(lessonPlan());
   el('#open-games').onclick = () => { screens.enter(home); menuPage(); };
   el('#games-home').onclick = el('#game-back').onclick = () => screens.back();
   menu.querySelectorAll('[data-game]').forEach(button => button.onclick = () => {
@@ -176,7 +186,7 @@
     const index = deck.findIndex(item => !avoid.includes(item));
     return deck.last = deck.splice(Math.max(0, index), 1)[0];
   }
-  function start(mode) {
+  function start(mode, plan = null) {
     clearStage();
     preferences();
     if (mode==='world') {
@@ -186,7 +196,10 @@
         onVisit:()=>screens.enter(()=>exploring.back()), backToMap:()=>screens.back()});
       return;
     }
-    game = {mode, step:0};
+    game = {mode, step:0, plan, streak:0};
+    const back = el('#game-back');
+    back.querySelector('span').textContent = plan ? 'Bé học' : 'Bé chơi';
+    back.setAttribute('aria-label',plan ? 'Quay lại học' : 'Quay lại mục Bé chơi');
     menu.hidden = true;
     play.hidden = false;
     play.dataset.mode = mode;
@@ -202,7 +215,7 @@
       prizes.querySelectorAll('i').forEach(s=>s.className='');
       prizes.setAttribute('aria-label','0 / 3 sao');
     }
-    round = {locked:false};
+    round = {locked:false, mistakes:0, helped:false};
     play.dataset.step = game.step;
     play.classList.remove('success');
     replay.disabled = false;
@@ -220,8 +233,11 @@
     tell(...r.question);
     clearTimeout(teachingTimer);
     if (r.hint) teachingTimer = setTimeout(() => {
-      if (r === round && !r.locked) r.hint();
-    }, 5500);
+      if (r === round && !r.locked) {
+        r.helped = true;
+        r.hint();
+      }
+    }, level.value === 'start' ? 5500 : 7500);
   }
   function pulse(element, name='nudge') {
     element.classList.remove(name);
@@ -231,13 +247,16 @@
   }
   async function retry(element, words, text) {
     const r = round;
+    r.mistakes++;
+    r.helped = true;
     pulse(element);
     clearTimeout(teachingTimer);
     line.textContent = text;
     const done = await tell(...words);
     if (done && round === r && !r.locked) {
       ask();
-      r.hint?.();
+      if (game.mode !== 'find' || r.mistakes >= 2) r.hint?.();
+      else if (stage.querySelectorAll('.find-pack button').length > 2) element.classList.add('less-likely');
     }
   }
   function burst(element, count=16, colors=['#ffca18','#ff7997','#fff','#43bdfa','#83d54b']) {
@@ -259,6 +278,7 @@
   function earn(item) {
     const r = round;
     r.locked = true;
+    game.streak = r.helped ? 0 : game.streak + 1;
     replay.disabled = true;
     clearTimeout(teachingTimer);
     hush();
@@ -315,18 +335,22 @@
   // One shuffled cycle of seven topics, with a separate word deck for each.
   // Avoid both recent topics even when a three-star game crosses a cycle boundary.
   const recentTopics = [];
+  let introductoryShapes = true;
   const pluralWords = ['Grapes','Blueberries','Cherries','Shoes','Scissors','Teeth','Toes'];
   let upcoming;
   function prepareFind() {
     if (upcoming) return;
     const topic = deal('find-topics', Object.keys(lessonBank), recentTopics);
     const word = deal('find-'+topic, lessonBank[topic]);
+    upcoming = findPrompt({topic,word});
+  }
+  function findPrompt({topic,word}) {
     const color = topic === 'colors';
     const question = color ? 'Find the color '+word.toLowerCase()+'!' :
       'Where '+(pluralWords.includes(word) ? 'are' : 'is')+' the '+word.toLowerCase()+'?';
     const cue = voice('find-'+(color ? 'color-' : '')+wordSlug(word), question);
-    upcoming = {topic, word, cue};
     warmUp(cue.src);
+    return {topic, word, cue};
   }
 
   // Draw one card per topic without consuming future questions. Keep "orange"
@@ -346,21 +370,40 @@
     lastBoard = choices.map(card => card.word);
     return shuffled(choices);
   }
+  function choiceCount() {
+    if (level.value === 'challenge') return [3,4,6][game.step];
+    if (level.value === 'start') return game.streak < 2 ? 2 : 3;
+    return game.streak < 2 ? 3 : game.streak < 4 ? 4 : 6;
+  }
   function findScene() {
-    prepareFind();
-    const {topic, word, cue} = upcoming;
-    upcoming = null;
-    recentTopics.unshift(topic);
-    recentTopics.length = Math.min(2, recentTopics.length);
+    const plan = game.plan;
+    let target;
+    if (plan) {
+      target = findPrompt(plan.targets[game.step]);
+    } else {
+      prepareFind();
+      target = upcoming;
+      upcoming = null;
+      recentTopics.unshift(target.topic);
+      recentTopics.length = Math.min(2, recentTopics.length);
+      prepareFind();
+    }
+    const {topic,word,cue} = target;
     play.dataset.topic = topic;
     round.answer = wordSlug(word);
     round.question = [cue];
-    prepareFind();
-    const count = [3,4,6][game.step];
+    round.targetWord = {topic,word};
+    const count = choiceCount();
+    // Start with the pictures the child touched, then add familiar distractors.
+    const choices = plan
+      ? shuffled([plan.targets[game.step],
+          ...new Set([...shuffled(plan.targets),...shuffled(plan.pool)])]
+          .filter((item,i)=>i===0 || item.word!==word).slice(0,count))
+      : mixedPictures(topic,word,count,upcoming.word);
     const pack = document.createElement('div');
-    pack.className='find-pack pack-'+count;
+    pack.className='find-pack pack-'+choices.length;
     stage.append(pack);
-    mixedPictures(topic,word,count,upcoming.word).forEach(({topic:cardTopic,word:choice},index) => {
+    choices.forEach(({topic:cardTopic,word:choice},index) => {
       const slug = wordSlug(choice);
       const audio = lessonAudio(cardTopic, choice);
       const noun = {src:audio.voice,text:choice};
@@ -460,7 +503,13 @@
     else ask();
   }
   async function feed(dish,dx=0,dy=0) {
-    if (dish.dataset.food!==round.answer) return retry(dish,[voice('again','Try again!')],'Try again!');
+    if (dish.dataset.food!==round.answer) {
+      const id=dish.dataset.food;
+      const title=cap(id);
+      const name = ['bone','bamboo'].includes(id) ? voice('food-'+id,title) :
+        lessonBank.fruits.includes(title) ? colorVoice(title) : talk(id,title);
+      return retry(dish,[name,voice('again','Try again!')],title+'. Try again!');
+    }
     const hungry=el('#hungry'), bite=el('#hungry .bite');
     const r=earn(hungry);
     const snack=dish.firstElementChild;
@@ -692,7 +741,11 @@
     heart:'cookie',diamond:'kite',crescent:'moon',semicircle:'watermelon',pentagon:'house',hexagon:'honeycomb'};
   function matchScene() {
     const shapes=Object.keys(pairings);
-    const shape=round.answer=deal('match',shapes), item=pairings[shape];
+    const basic = ['circle','square','triangle'];
+    const simple = level.value === 'start' || (level.value === 'auto' && introductoryShapes);
+    const shape=round.answer=simple ? deal('starter',basic) : deal('match',shapes);
+    if (simple && !decks.starter.length) introductoryShapes = false;
+    const item=pairings[shape];
     const term=['star','watermelon'].includes(item) ? colorVoice(cap(item)) : talk(item,cap(item));
     const artwork=()=>matchArt(shape) || toyArt(item);
     round.question=[talk('match-'+shape,'Find the '+shape+'!'),term];
@@ -700,7 +753,7 @@
     warmUp(noise('fit').src);
     stage.innerHTML='<div id="sockets"></div><button id="piece" lang="en" aria-label="'+item+'">'+artwork()+'</button>';
     const sockets=stage.firstElementChild, piece=stage.lastElementChild;
-    for (const key of options(shapes,shape,3)) {
+    for (const key of options(simple ? basic : shapes,shape,3)) {
       const slot=document.createElement('button');
       slot.dataset.slot=key;
       slot.lang='en'; slot.setAttribute('aria-label',cap(key));

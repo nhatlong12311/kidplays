@@ -138,6 +138,35 @@ function speak(card, word, audio) {
   player.play().catch(useDeviceVoice);
 }
 
+const level = document.querySelector('#level');
+const levelNotes = {
+  start:'4 thẻ lớn. Bé tìm hình trong 2 hoặc 3 lựa chọn.',
+  auto:'8 thẻ. Tăng từ 3 lên 4 rồi 6 hình khi bé tự tìm đúng liên tiếp.',
+  challenge:'8 thẻ. Mỗi vòng có 3, 4 rồi 6 hình. Vào Bé chơi để trộn các chủ đề.'
+};
+try {
+  const saved = localStorage.getItem('tinytalk.level');
+  if (Object.hasOwn(levelNotes,saved)) level.value = saved;
+} catch { /* Use the default. */ }
+const showLevel = () => document.querySelector('#level-note').textContent = levelNotes[level.value];
+showLevel();
+level.onchange = () => {
+  showLevel();
+  try { localStorage.setItem('tinytalk.level',level.value); } catch { /* Session only. */ }
+  chooseTopic(activeTopic());
+};
+
+// A separate list per hand lets a child explore another topic and come back.
+const recentCards = new Map();
+let heardOnPage = [];
+function lessonPlan() {
+  const topic = grid.dataset.topic;
+  const pool = Array.from(grid.children, card => ({topic, word:card.getAttribute('aria-label')}));
+  const recent = heardOnPage.map(word=>pool.find(item=>item.word===word));
+  const targets = [...new Set([...recent,...pool])].slice(0,3);
+  return {pool, targets:shuffleLesson(targets)};
+}
+
 const previousSet = document.querySelector('#previous-set');
 function chooseTopic(button, action = 'resume') {
   const id = button.dataset.topic;
@@ -146,7 +175,12 @@ function chooseTopic(button, action = 'resume') {
   for (const item of topicButtons) item.setAttribute('aria-pressed', String(item === button));
   grid.dataset.topic = id;
   grid.setAttribute('aria-label', button.textContent.trim());
-  const deck = nextLesson(id, action);
+  const deck = nextLesson(id, action, level.value === 'start' ? 4 : 8);
+  grid.classList.toggle('four',deck.last.length === 4);
+  const key = id + ':' + deck.last.join(',');
+  heardOnPage = recentCards.get(key) || [];
+  recentCards.set(key,heardOnPage);
+  if (recentCards.size > 32) recentCards.delete(recentCards.keys().next().value);
   previousSet.hidden = !deck.previous.length;
   const cards = deck.last.map((word, index) => {
     const card = cardTemplate.content.firstElementChild.cloneNode(true);
@@ -155,7 +189,13 @@ function chooseTopic(button, action = 'resume') {
     drawLessonCard(card, id, word, index);
     card.setAttribute('aria-label', word);
     const audio = lessonAudio(id, word);
+    card.classList.toggle('heard',heardOnPage.includes(word));
     card.addEventListener('click', () => {
+      const at = heardOnPage.indexOf(word);
+      if (at >= 0) heardOnPage.splice(at,1);
+      heardOnPage.unshift(word);
+      heardOnPage.length = Math.min(3,heardOnPage.length);
+      for (const tile of grid.children) tile.classList.toggle('heard',heardOnPage.includes(tile.getAttribute('aria-label')));
       if (topics.animals.includes(word)) card.classList.toggle('alternate');
       speak(card, word, audio);
     });

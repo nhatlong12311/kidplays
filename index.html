@@ -168,6 +168,11 @@
       </nav>
       <section class="cards" aria-label="Con vật"></section>
       <div class="lesson-tools">
+        <button type="button" class="art-btn primary" id="play-set">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="white"/>
+            <path d="M15 12Q15 9 18 11L30 19Q31 20 30 21L18 29Q15 31 15 28Z" fill="#0b9c7a"/></svg>
+          Chơi với bộ này
+        </button>
         <div class="turn-pages">
           <button type="button" id="previous-set" class="circle" hidden aria-label="Bộ hình trước">
             <svg aria-hidden="true"><use href="#go-back"/></svg>
@@ -295,6 +300,14 @@
           </button>
         </form>
       </div>
+      <label class="level-option">Mức học
+        <select id="level">
+          <option value="start">Mới làm quen</option>
+          <option value="auto" selected>Vừa sức bé</option>
+          <option value="challenge">Thử thách</option>
+        </select>
+      </label>
+      <p id="level-note"></p>
       <fieldset>
         <legend>Tốc độ đọc</legend>
         <div class="speed">
