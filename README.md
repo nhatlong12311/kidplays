@@ -27,7 +27,9 @@ python3 -m http.server 3000 --bind 127.0.0.1
 - **Bé vẽ** có bút nhiều màu, ba cỡ nét, tẩy và hoàn tác.
 - **Bé chơi** gồm Tìm đúng hình, Cho thú ăn, Trốn tìm, Bé tô màu, Chăm sóc bạn, Cùng vận động, Ghép hình và Thế giới tí hon.
 
-**Tìm đúng hình** dùng đủ 136 thẻ của **Bé học**. Mỗi lượt có 3 câu hỏi tiếng Anh thuộc 3 chủ đề khác nhau. Bé lần lượt chọn trong 3, 4 rồi 6 hình cùng chủ đề. Chạm nút loa để nghe lại. Khi chạm nhầm, bé được nghe tên hình vừa chọn và thử lại, các hình vẫn ở nguyên vị trí. Khi bé chơi tiếp, trò chơi lần lượt dùng hết 7 chủ đề theo thứ tự ngẫu nhiên rồi mới trộn lại. Trong mỗi chủ đề, bé sẽ gặp hết các từ trước khi từ đó được hỏi lại trong cùng phiên chơi.
+**Tìm đúng hình** dùng đủ 136 thẻ của **Bé học**. Trên cùng màn hình, mỗi hình thuộc một chủ đề khác nhau. Bé lần lượt chọn trong 3, 4 rồi 6 hình. Khi bé đạt 3 sao, trò chơi tự chuyển sang câu tiếp theo với 3 hình mới. Bé có thể chơi liên tục và chạm **Bé chơi** ở góc trên bên trái để dừng.
+
+Chạm nút loa để nghe lại câu hỏi. Nếu chạm nhầm, bé được nghe tên hình vừa chọn và thử lại với các hình ở nguyên vị trí. Trò chơi hỏi lần lượt cả 7 chủ đề theo thứ tự ngẫu nhiên rồi mới trộn lại. Trong mỗi chủ đề, trò chơi hỏi hết các từ trước khi lặp lại một từ trong cùng phiên chơi.
 
 **Trốn tìm** có 34 con vật để bé tìm theo âm thanh. **Cho thú ăn** có 12 món để bé chạm hoặc kéo đến miệng con vật. **Ghép hình** có 12 hình dạng gắn với đồ vật quen thuộc.
 

@@ -89,11 +89,18 @@ async function exercise(page) {
 
   await tap('#open-games');
   await tap('[data-game=find]');
-  const answer = await page.locator('#play-game').getAttribute('data-answer');
-  const topic = await page.locator('#play-game').getAttribute('data-topic');
-  await hear('voice/find-'+(topic==='colors'?'color-':'')+answer+'.mp3');
-  await tap('.find-pack button[data-word="'+answer+'"]');
-  await page.locator('#prizes .earned').waitFor();
+  // Cross the three-star boundary offline, without tapping a replay button.
+  for (const step of [0,1,2,0]) {
+    const board = page.locator('#play-game[data-step="'+step+'"] .find-pack');
+    await board.waitFor();
+    const topics = await board.locator('button').evaluateAll(items=>items.map(b=>b.dataset.topic));
+    assert.equal(new Set(topics).size,[3,4,6][step]);
+    const answer = await page.locator('#play-game').getAttribute('data-answer');
+    const topic = await page.locator('#play-game').getAttribute('data-topic');
+    await hear('voice/find-'+(topic==='colors'?'color-':'')+answer+'.mp3');
+    await tap('.find-pack button[data-word="'+answer+'"]');
+    assert.equal(await page.locator('#prizes .earned').count(),step+1);
+  }
   await tap('#game-back');
   for (const game of ['feed','hide','paint','care','move','match']) {
     await tap('[data-game='+game+']');

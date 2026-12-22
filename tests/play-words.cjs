@@ -22,7 +22,10 @@ async function decodePrompts(files) {
 }
 
 function observe() {
-  window.qa = {playing:[], ended:[], fast:false, heard:[]};
+  window.qa = {playing:[], ended:[], fast:false, heard:[], finished:false};
+  const finish = document.querySelector('#game-finish');
+  new MutationObserver(()=>{ if (!finish.hidden) qa.finished = true; })
+    .observe(finish,{attributeFilter:['hidden']});
   // A speech-synthesis fallback must not pass the playback checks.
   for (const event of ['playing','ended']) player.addEventListener(event,()=>{
     const src = player.currentSrc || player.src;
@@ -39,7 +42,7 @@ function question() {
   const choices = [...game.querySelectorAll('.find-pack button')].map(button=>{
     const toy = button.querySelector('.toy')?.getBoundingClientRect();
     if (!toy || toy.width < 32 || toy.height < 32) throw Error('Missing picture: '+button.dataset.word);
-    return [button.dataset.word,button.getAttribute('aria-label')];
+    return [button.dataset.word,button.getAttribute('aria-label'),button.dataset.topic];
   });
   return {topic,answer,step:+step,choices,stars:game.querySelectorAll('#prizes .earned').length};
 }
@@ -62,24 +65,28 @@ async function run(browser, view) {
   const option = id=>'.find-pack button[data-word="'+id+'"]';
   await tap('#open-games');
   await tap('.game-list [data-game=find]');
+  await page.locator('.find-pack').waitFor();
   const topics = [];
-  for (let i=0; i<9; i++) {
+  let lastBoard = [];
+  for (let i=0; i<10; i++) {
     const step = i%3;
-    if (i && !step) await tap('#play-again');
-    await page.locator('#play-game[data-mode=find][data-step="'+step+'"] .find-pack').waitFor();
     const q = await page.evaluate(question);
     const {topic,answer,choices} = q;
     assert(bank[topic], 'Unknown topic: '+topic);
+    assert(!topics.slice(-2).includes(topic), 'Target topic repeated too soon: '+topic);
     topics.push(topic);
-    assert.equal(new Set(topics.slice(i-step)).size,step+1,'Topic repeated within one game: '+topics);
-    if (i) assert.notEqual(topic,topics[i-1]);
+    assert.equal(q.step,step);
     assert.equal(q.stars,step);
     assert.equal(choices.length,[3,4,6][step]);
     const ids = choices.map(([id])=>id);
     assert.equal(new Set(ids).size,ids.length);
-    assert(ids.includes(answer), 'Missing correct option: '+answer);
-    for (const [id,label] of choices) {
-      assert(bank[topic].includes(label), 'Unexpected '+topic+' option: '+label);
+    const pictures = choices.map(([id,,category])=>category+'/'+id);
+    assert(!pictures.some(id=>lastBoard.includes(id)), 'Picture repeated on consecutive boards');
+    lastBoard = pictures;
+    assert.equal(new Set(choices.map(([,,category])=>category)).size,choices.length);
+    assert(choices.some(([id,,category])=>id===answer && category===topic), 'Missing correct option: '+answer);
+    for (const [id,label,category] of choices) {
+      assert(bank[category]?.includes(label), 'Unexpected '+category+' option: '+label);
       assert.equal(id,slug(label));
     }
     const file = promptFile(topic,answer);
@@ -101,10 +108,11 @@ async function run(browser, view) {
     }
     await tap(option(answer));
     assert.equal(await page.locator('#prizes .earned').count(),step+1);
-    if (step===2) await page.locator('#game-finish').waitFor();
+    await page.locator('#play-game[data-mode=find][data-step="'+((step+1)%3)+'"] .find-pack').waitFor();
   }
   assert.deepEqual([...new Set(topics.slice(0,7))].sort(),Object.keys(bank).sort());
-  await tap('#other-games');
+  assert.equal(await page.evaluate(()=>qa.finished),false,'Continuous play showed the finish screen');
+  await tap('#game-back');
   await page.locator('.game-list').waitFor();
   for (const [mode,attribute] of [['feed','food'],['hide','hide'],['match','slot']]) {
     await tap('.game-list [data-game='+mode+']');
@@ -128,7 +136,7 @@ async function run(browser, view) {
     await tap('#game-back');
   }
   assert.deepEqual(errors,[]);
-  console.log(engine,view,'PASS:',files.length,'questions, replay, retry, three games:',topics.join(', '));
+  console.log(engine,view,'PASS:',files.length,'questions, replay, retry, continuous mixed boards:',topics.join(', '));
   await page.close();
 }
 

@@ -215,8 +215,8 @@ body.meadow .sky svg { display:none; }
 .find-pack button:nth-child(4n) { background:radial-gradient(#f1fff9,#c5ffdc); }
 .find-pack button:nth-child(5) { background:radial-gradient(#fcf8ff,#e7d9fd); }
 /* Neutral frames keep the colors distinct from the backgrounds. */
-[data-topic=colors] .find-pack button { background:radial-gradient(#fff,#eff5fc); }
-[data-topic=colors] .find-pack button[data-word=white] { background:radial-gradient(#e4f5ff,#cce4f7); }
+.find-pack button[data-topic=colors] { background:radial-gradient(#fff,#eff5fc); }
+.find-pack button[data-topic=colors][data-word=white] { background:radial-gradient(#e4f5ff,#cce4f7); }
 .find-pack .play-picture { width:auto; height:90%; max-width:93%; }
 @supports (height:1cqh) {
   .find-pack .play-picture { width:min(92cqw,90cqh); height:min(92cqw,90cqh); }
