@@ -1,19 +1,18 @@
 // Articulated cut-paper animals. Each joint is specified in the local 300-unit
 // picture space, so the feet can stay on the ground when the head turns.
 // Parts are separated once at load time. Each frame draws rigid, hinged pieces.
-function livingWorld(field, motionOn) {
+const animalArt = (() => {
   const {PI, sin, abs, max, min} = Math;
   const rad = PI / 180, turn = 2 * PI;
   const limit = x => min(1,max(0,x));
   const arc = x => 4*limit(x)*(1-limit(x));
   const swell = x => sin(PI*limit(x))**2;
   const cycle = (t, period, width) => swell((t % period) / width);
-  const cast = new Map(), sheets = new Map();
-  let frame=0, last=0, closed=false;
-  const start=performance.now();
   const eye = (x,y,r,fur) => ({eye:true,x,y,r,fur});
   const joint = (key,x,y,cap,path,...children) => ({key,x,y,cap,path,children});
   const behind = limb => ({...limb,under:true});
+  // Leave the adjoining limb intact where the two edges touch.
+  const closeFit = limb => ({...limb,closeFit:true});
   const skeletons = {
     cow:[
       behind(joint('tail',34,117,6,'M37 123Q0 141 0 84V24H92V89L52 96L25 101L31 110Z')),
@@ -77,6 +76,16 @@ function livingWorld(field, motionOn) {
       joint('backFar',100,199,16,'M55 208L16 291L76 294L130 197L112 179Z'),
       joint('frontFar',224,167,11,'M224 143L225 181L276 228L299 204L260 136Z'),
       joint('frontNear',207,175,14,'M187 161L200 185L223 252L259 247L231 165L211 154Z')
+    ],
+    // The seated rabbit on the second sheet. Its forepaw turns about
+    // the shoulder, then the wrist swings independently during the wave.
+    rabbit:[
+      joint('neck',186,129,26,'M110 0H270V146L217 139Q182 147 150 125L96 92V0Z',
+        joint('ear',166,83,11,'M145 96L92 88V6H139L151 37Q171 49 177 82Z'),
+        closeFit(joint('farEar',178,69,9,'M151 38V3H206V69L173 75Z')),
+        eye(195,98,7,'#ca986a')),
+      closeFit(behind(joint('paw',193,205,11,'M186 206L180 222Q180 252 190 258Q198 263 200 274Q217 274 217 266L225 222L208 202Z',
+        joint('wrist',191,249,9,'M175 245L189 275H222V248L198 239Z'))))
     ],
     kitten:[
       joint('neck',143,105,23,'M74 62L106 117L140 127L185 110L211 39V0H71Z',
@@ -264,11 +273,13 @@ function livingWorld(field, motionOn) {
   // A cut near two touching legs can catch a sliver of the neighbouring
   // leg. Keep the connected paint and crop transparent borders before the
   // animation starts, so small ears and eyelids don't cost a full frame.
-  const queue=new Int32Array(402*402), visited=new Uint32Array(queue.length);
+  let queue, visited;
   function isolate(layer) {
     const width=layer.width, ctx=layer.getContext('2d');
     const img=ctx.getImageData(0,0,width,width), rgba=img.data;
     let group=0, keep=0, biggest=0, left=width, top=width, right=0, bottom=0;
+    queue ??= new Int32Array(402*402);
+    visited ??= new Uint32Array(queue.length);
     visited.fill(0);
     const offsets=[-1,1,-width,width];
     for(let seed=0;seed<width*width;seed++){
@@ -328,7 +339,8 @@ function livingWorld(field, motionOn) {
       ink.arc(part.x,part.y,part.cap*1.72+5,0,turn);
       ink.clip();
       ink.lineWidth=part.key==='neck'?32:Math.min(part.cap*1.6,21);
-      ink.lineJoin='round';ink.stroke(cut);
+      ink.lineJoin='round';
+      if (!part.closeFit) ink.stroke(cut);
       ink.restore();
       body.save();body.setTransform(1,0,0,1,0,0);body.globalCompositeOperation='destination-out';
       body.drawImage(mask,0,0);body.restore();
@@ -365,6 +377,83 @@ function livingWorld(field, motionOn) {
     node.layer.width=node.layer.height=0;
     for (const p of node.kids) if (p.node) release(p.node);
   }
+  // Respect the individual margins on the atlas cells (not all are square).
+  function tile(image,style) {
+    const [w,h]=style.backgroundSize.split(' ').map(v=>parseFloat(v)*3);
+    const x=(300-w)*parseFloat(style.backgroundPositionX)/100;
+    const y=(300-h)*parseFloat(style.backgroundPositionY)/100;
+    const layer=surface(402),ctx=layer.getContext('2d',{willReadFrequently:true});
+    ctx.scale(402/300,402/300);
+    const clip=style.clipPath, nums=clip.match(/[\d.]+/g)?.map(v=>3*Number(v))||[];
+    if(clip.startsWith('inset')){
+      const [t,r=t,b=t,l=r]=nums;
+      ctx.beginPath();ctx.rect(l,t,300-r-l,300-t-b);ctx.clip();
+    }else if(clip.startsWith('polygon')){
+      ctx.beginPath();for(let i=0;i<nums.length;i+=2) ctx.lineTo(nums[i],nums[i+1]);
+      ctx.closePath();ctx.clip();
+    }
+    ctx.drawImage(image,x,y,w,h);
+    if(style.filter!=='none'){
+      // Remove the paper backing before separating the cat's paw and ears.
+      const data=ctx.getImageData(0,0,402,402);
+      for(let i=3;i<data.data.length;i+=4)data.data[i]=5.5*data.data[i]-4.31*255;
+      ctx.putImageData(data,0,0);
+    }
+    return layer;
+  }
+  return {skeletons, pose, surface, tile, build, render, release};
+})();
+
+// Use the same joints in the lessons and Tiny World. Keep the still picture
+// visible while decoding, and only allocate layers for the current tap.
+function prepareCardAnimal(toy, name, canvas) {
+  const parts = animalArt.skeletons[name];
+  if (!parts) return;
+  const piece = toy.querySelector('.art-piece');
+  if (!piece && !toy.classList.contains('two-poses')) return;
+  const style = piece ? getComputedStyle(piece) : getComputedStyle(toy,'::after');
+  const src = style.backgroundImage.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
+  if (!src) return;
+
+  const image = new Image();
+  let root;
+  image.onload = () => {
+    if (!canvas.isConnected) return;
+    try {
+      root = animalArt.build(animalArt.tile(image,style), parts);
+    } catch (error) {
+      // Local files may block pixel access. Keep the moving whole picture.
+      console.warn('Animal illustration:', name, error);
+    }
+  };
+  image.src = src;
+  const actor = {name, phase:0, tapped:0};
+  return {
+    draw(ctx, t, joints) {
+      if (!root) return false;
+      const pose = joints || animalArt.pose(actor, t*1.65);
+      if (!joints) {
+        // Ease back into the unchanged painting at the ends of the gesture.
+        const weight = Math.min(1, t*10, (1-t)*8);
+        for (const key in pose) pose[key] *= weight;
+      }
+      ctx.scale(1/3,1/3);
+      animalArt.render(ctx,root,pose);
+      return true;
+    },
+    close() {
+      image.onload = null;
+      if (root) animalArt.release(root);
+    }
+  };
+}
+
+function livingWorld(field, motionOn) {
+  const {skeletons, pose, surface, tile, build, render, release} = animalArt;
+  const rad = Math.PI / 180;
+  const cast = new Map(), sheets = new Map();
+  let frame=0, last=0, closed=false;
+  const start=performance.now();
   function remove(button) {
     const a=cast.get(button);
     if(!a)return;
@@ -399,30 +488,6 @@ function livingWorld(field, motionOn) {
     }
   }
 
-  // Respect the individual margins on the atlas cells (not all are square).
-  function tile(image,style) {
-    const [w,h]=style.backgroundSize.split(' ').map(v=>parseFloat(v)*3);
-    const x=(300-w)*parseFloat(style.backgroundPositionX)/100;
-    const y=(300-h)*parseFloat(style.backgroundPositionY)/100;
-    const layer=surface(402),ctx=layer.getContext('2d',{willReadFrequently:true});
-    ctx.scale(402/300,402/300);
-    const clip=style.clipPath, nums=clip.match(/[\d.]+/g)?.map(v=>3*Number(v))||[];
-    if(clip.startsWith('inset')){
-      const [t,r=t,b=t,l=r]=nums;
-      ctx.beginPath();ctx.rect(l,t,300-r-l,300-t-b);ctx.clip();
-    }else if(clip.startsWith('polygon')){
-      ctx.beginPath();for(let i=0;i<nums.length;i+=2) ctx.lineTo(nums[i],nums[i+1]);
-      ctx.closePath();ctx.clip();
-    }
-    ctx.drawImage(image,x,y,w,h);
-    if(style.filter!=='none'){
-      // Remove the paper backing before separating the cat's paw and ears.
-      const data=ctx.getImageData(0,0,402,402);
-      for(let i=3;i<data.data.length;i+=4)data.data[i]=5.5*data.data[i]-4.31*255;
-      ctx.putImageData(data,0,0);
-    }
-    return layer;
-  }
   function sheet(src) {
     if (!sheets.has(src)){
       const image=new Image();

@@ -23,6 +23,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 ## Khám phá cùng bé
 
 - **Bé học** có 136 thẻ gồm 34 con vật, 17 thẻ trái cây, 20 phương tiện, 24 đồ dùng, 12 màu sắc, 12 hình dạng và 17 thẻ về cơ thể.
+- Hình chuyển động ngay khi bé chạm. Thỏ nhảy lên, vẫy chân chào, sách lật trang và hình tròn nháy mắt. Khi ẩn chữ tiếng Anh, thỏ gửi một trái tim thay cho lời chào “Hi!”. Bé có thể chạm lại hoặc chọn hình khác ngay, kể cả khi lời đọc chưa kết thúc.
 - Mỗi lượt có 8 hình khác nhau. Bé chạm vào hình để nghe lại, chạm **Đổi hình** hoặc chạm lại tên chủ đề để xem lượt tiếp theo. Mỗi chủ đề có thứ tự ngẫu nhiên riêng được lưu trên máy. Với màu sắc và hình dạng, mỗi lượt mới có 4 thẻ mới và 4 thẻ ôn lại.
 - **Bé vẽ** có bút nhiều màu, ba cỡ nét, tẩy và hoàn tác.
 - **Bé chơi** gồm Tìm đúng hình, Cho thú ăn, Trốn tìm, Bé tô màu, Chăm sóc bạn, Cùng vận động, Ghép hình và Thế giới tí hon.
@@ -79,6 +80,8 @@ Khi máy chủ cục bộ đang chạy ở cổng 3000, chạy các lệnh sau �
 ```sh
 ENGINE=chromium node tests/lessons.cjs
 ENGINE=webkit node tests/lessons.cjs
+ENGINE=chromium node tests/tap-motion.cjs
+ENGINE=webkit node tests/tap-motion.cjs
 ENGINE=chromium node tests/play-words.cjs
 ENGINE=webkit node tests/play-words.cjs
 ENGINE=chromium node tests/continuous.cjs
