@@ -2,6 +2,14 @@
 
 TinyTalk là ứng dụng web dành cho trẻ nhỏ trên iPad. Bé chạm vào hình để nghe từ tiếng Anh, vẽ trên trang trắng hoặc chọn một trong tám trò chơi. Ứng dụng dùng HTML, CSS và JavaScript thuần. Hình, phông chữ và âm thanh đều nằm trong kho.
 
+## Chơi ngoại tuyến trên iPad
+
+1. Mở [TinyTalk](https://nhatlong12311.github.io/kidplays/) bằng Safari. Chọn **Chia sẻ → Thêm vào Màn hình chính**. Nếu đã có biểu tượng, dùng lại biểu tượng đó.
+2. Khi còn Wi-Fi, **mở TinyTalk từ biểu tượng trên Màn hình chính**. Safari và ứng dụng đã cài có thể dùng hai vùng lưu trữ riêng. Giữ ứng dụng mở trong lần tải đầu.
+3. Đợi dấu tích xanh bên cạnh bánh răng. Trong **Cài đặt** sẽ có dòng **Sẵn sàng chơi ngoại tuyến**. Bé có thể dùng cả sáu chủ đề, trang vẽ và tám trò chơi mà không phải mở thử từng mục trước.
+
+Ứng dụng tự lưu khoảng 14 MB nội dung, kể cả tất cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu.
+
 ## Chạy trên máy
 
 Chạy lệnh sau trong thư mục chứa `index.html`, rồi mở [TinyTalk](http://localhost:3000) trong trình duyệt.
@@ -36,6 +44,22 @@ Dùng Node.js để tạo một tệp `TinyTalk.html` chứa cả hình, tiếng
 
 ```sh
 node tools/bundle.cjs
+```
+
+## Cập nhật bản ngoại tuyến
+
+Dùng HTTPS hoặc localhost để trình duyệt cho phép service worker. Sau khi thay đổi nội dung, chạy hai lệnh dưới đây rồi đưa cả `offline-assets.js` và `offline-audio.bin` vào cùng bản phát hành với mã nguồn. Nhánh GitHub Pages là `gh-pages`, thư mục gốc.
+
+```sh
+node tools/prepare-offline.cjs
+node tools/prepare-offline.cjs --check
+```
+
+`sw.js` kiểm tra nội dung tải về theo phiên bản, tách gói âm thanh thành từng tệp MP3 và xử lý yêu cầu đọc từng phần của Safari. `offline.js` theo dõi tiến độ lưu trên thiết bị. Để thử từ một trình duyệt mới, cài Playwright theo hướng dẫn bên dưới rồi chạy các lệnh sau. Bài kiểm tra tự khởi động máy chủ cục bộ ở đường dẫn `/kidplays/`, tắt máy chủ sau lần tải đầu và mở hai trang mới.
+
+```sh
+ENGINE=chromium node tests/offline.cjs
+ENGINE=webkit node tests/offline.cjs
 ```
 
 ## Kiểm tra Thế giới tí hon
