@@ -191,6 +191,23 @@
   position:absolute; top:80%; left:63%; font:900 clamp(13px,3.65cqw,36px)/1.2 Nunito,sans-serif; background:white;
   border-radius:8cqw; padding:.65cqw 2cqw; border:.42cqw solid #5398ee; color:#2462b5; pointer-events:none;
 }
+.shopping-list {
+  display:flex; align-items:center; justify-self:center; gap:clamp(8px,2vmin,18px);
+  padding:5px 12px; border-radius:999px; background:#fff;
+  box-shadow:0 4px #c4e1ee,0 7px 11px #206aa42b;
+  color:#364e73; font:900 clamp(16px,3.1vmin,28px)/1.2 Nunito,sans-serif;
+}
+.shopping-list [data-fruit] {
+  position:relative; width:var(--pill); padding:4px; border-radius:50%; background:#edf6ff;
+}
+.shopping-list [aria-current] { background:#fff5c5; box-shadow:0 0 0 3px #f7b51a; }
+.shopping-list .bought { background:#dcfaed; }
+.shopping-list .bought::after {
+  content:"✓"; position:absolute; right:-3px; bottom:0;
+  width:1.32em; line-height:1.32em; font-size:.81em; text-align:center;
+  color:white; background:#0b8467; border-radius:50%;
+}
+#shopping-done { color:white; background:#0b8467; box-shadow:none; }
 .parcel { position:absolute; z-index:4; pointer-events:none; }
 .groceries {
   position:absolute; width:31%; pointer-events:none; clip-path:inset(0 0 15%);
