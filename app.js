@@ -63,13 +63,33 @@ function stopAudio() {
   last.card.classList.remove('playing');
 }
 
-function speak(card, word, audio) {
+// Keep a separate place in each animal's cycle, even across shuffled boards.
+// A fresh visit starts with the original greeting. Games have their own cues.
+const animalTurns = new Map();
+function nextAnimalAction(card, word) {
+  if (grid.classList.contains('still')) {
+    if (topics.animals.includes(word)) card.classList.toggle('alternate');
+    return 0;
+  }
+  const turn = animalTurns.get(word) || 0;
+  animalTurns.set(word, (turn + 1) % 3);
+  if (topics.animals.includes(word)) {
+    // The rabbit uses its seated joints throughout. The panda only naps first.
+    const alternate = turn === 0 || word === 'Rabbit' || (turn === 2 && word !== 'Panda');
+    card.classList.toggle('alternate', alternate);
+  }
+  return turn;
+}
+
+function speak(card, word, audio, turn = 0) {
   const voiceOnly = !audio;
   stopAudio();
   message.hidden = true;
   const current = { card };
   playing = current;
   const animate = !voiceOnly && !grid.classList.contains('still');
+  const actionSound = turn && animalSounds[word]?.[turn - 1];
+  if (actionSound) warmUp(actionSound);
 
   // Short recordings must not cut off a gesture. A new tap still cancels both.
   function finishAudio() {
@@ -97,7 +117,7 @@ function speak(card, word, audio) {
 
     const index = word === 'Panda' ? Number(card.classList.contains('alternate')) : audio.next || 0;
     audio.next = (index + 1) % audio.effects.length;
-    player.src = clips.get(audio.effects[index]);
+    player.src = clips.get(actionSound || audio.effects[index]);
     player.defaultPlaybackRate = player.playbackRate = 1;
     player.onended = () => { if (player.ended) finishAudio(); };
     // Skip a missing or stalled effect without blocking the next word.
@@ -127,13 +147,13 @@ function speak(card, word, audio) {
   current.timer = setTimeout(unavailable, 6000);
   player.play().catch(useDeviceVoice);
   if (animate) {
-    const duration = (word === 'Rabbit' ? 2100 : 1650) / speed;
+    const duration = (word === 'Rabbit' ? 2100 : turn ? 2000 : 1650) / speed;
     current.endMotion = showAction(card, word, duration, () => {
       if (playing !== current) return;
       current.endMotion();
       current.endMotion = null;
       if (current.audioDone) stopAudio();
-    });
+    }, turn);
   }
 }
 
@@ -152,9 +172,8 @@ function chooseTopic(button) {
     card.setAttribute('aria-label', word);
     const audio = lessonAudio(id, word);
     card.addEventListener('click', () => {
-      if (word === 'Rabbit' && !grid.classList.contains('still')) card.classList.add('alternate');
-      else if (topics.animals.includes(word)) card.classList.toggle('alternate');
-      speak(card, word, audio);
+      const turn = id === 'animals' ? nextAnimalAction(card, word) : 0;
+      speak(card, word, audio, turn);
     });
     warmUp(audio.voice);
     audio.effects.forEach(warmUp);

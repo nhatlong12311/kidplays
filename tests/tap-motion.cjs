@@ -31,9 +31,11 @@ async function run(browser) {
   await page.waitForFunction(()=>heard.length);
   assert.equal(await page.evaluate(()=>heard[0]),'audio/rabbit.mp3');
 
-  // Repeated taps on one card and a quick change of target leave just one scene.
+  // A second tap feeds the rabbit and replaces the previous sound and animation.
   await rabbit.tap();
   assert.deepEqual(await page.evaluate(()=>atTap),['rabbit']);
+  await page.waitForFunction(()=>heard.includes('effects/game-crunch.mp3'));
+  assert.deepEqual(await page.evaluate(()=>heard.slice(-2)),['audio/rabbit.mp3','effects/game-crunch.mp3']);
   const other = page.locator('.card:not([data-word=rabbit])').first();
   await other.tap();
   assert.deepEqual(await page.evaluate(()=>atTap),[await other.getAttribute('data-word')]);
@@ -42,9 +44,10 @@ async function run(browser) {
   await tap('#effects');
   await tap('dialog .close');
 
-  // Turning off sound effects keeps both the greeting and the English word.
+  // After a different animal, the rabbit plays with bubbles even with FX muted.
   await page.evaluate(()=>heard.length=0);
   await rabbit.tap();
+  assert.equal(await page.evaluate(()=>animalTurns.get('Rabbit')),0);
   assert.deepEqual(await page.evaluate(()=>atTap),['rabbit']);
   // Wait for the painted rabbit, then check that it actually moves.
   await page.waitForFunction(()=>{
@@ -68,6 +71,7 @@ async function run(browser) {
   await tap('dialog .close');
   await rabbit.tap();
   assert.deepEqual(await page.evaluate(()=>atTap),[]);
+  assert.equal(await page.evaluate(()=>animalTurns.get('Rabbit')),0,'No turns consumed with motion disabled');
   await page.waitForFunction(()=>heard.length===2);
   await tap('.settings');
   await tap('#motion');

@@ -1,6 +1,6 @@
 // One scene per tap. The 100 × 100 drawing space is aligned with the picture,
 // including in portrait mode. The extra margin lets trails clear the silhouette.
-function showAction(card, word, duration, onFinish) {
+function showAction(card, word, duration, onFinish, turn = 0) {
   const picture = card.querySelector('.picture');
   const toy = picture.querySelector('.toy');
   const alternate = card.classList.contains('alternate');
@@ -243,6 +243,12 @@ function showAction(card, word, duration, onFinish) {
       move(x,y,angle,pivot);
     }
 
+    if (turn) {
+      const tools = {pen, at, path, oval, stroke, pose, arc, clamp, fade, sparkle, bubbles,
+        call, heart, chimes, butterfly, leaves, sleep, puffs, ball, white, blue, orange, tau};
+      if (petAction(word, turn, t, tools) || forestAction(word, turn, t, tools) ||
+          farmAction(word, turn, t, tools) || seaAction(word, turn, t, tools)) return;
+    }
     const lift = sin(t*PI);
     const sway = lift*sin(tau*t);
     switch (word) {
