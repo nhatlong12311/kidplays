@@ -117,6 +117,11 @@ const animalSounds = {
   Jellyfish: [null, 'sounds/bubbles.mp3']
 };
 
+const actionSounds = {
+  animals: animalSounds, fruits: fruitSounds, vehicles: vehicleSounds, things: thingSounds,
+  colors: colorSounds, shapes: shapeSounds, body: bodySounds
+};
+
 const lessonSounds = {
   fruits: {Mango:'apple', Peach:'pear', Cherries:'grapes', Lemon:'orange', Coconut:'watermelon',
     Avocado:'banana', Kiwi:'strawberry', Blueberries:'grapes', 'Dragon fruit':'pineapple'},

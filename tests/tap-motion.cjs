@@ -47,7 +47,7 @@ async function run(browser) {
   // After a different animal, the rabbit plays with bubbles even with FX muted.
   await page.evaluate(()=>heard.length=0);
   await rabbit.tap();
-  assert.equal(await page.evaluate(()=>animalTurns.get('Rabbit')),0);
+  assert.equal(await page.evaluate(()=>lessonTurns.get('animals/Rabbit')),0);
   assert.deepEqual(await page.evaluate(()=>atTap),['rabbit']);
   // Wait for the painted rabbit, then check that it actually moves.
   await page.waitForFunction(()=>{
@@ -71,7 +71,7 @@ async function run(browser) {
   await tap('dialog .close');
   await rabbit.tap();
   assert.deepEqual(await page.evaluate(()=>atTap),[]);
-  assert.equal(await page.evaluate(()=>animalTurns.get('Rabbit')),0,'No turns consumed with motion disabled');
+  assert.equal(await page.evaluate(()=>lessonTurns.get('animals/Rabbit')),0,'No turns consumed with motion disabled');
   await page.waitForFunction(()=>heard.length===2);
   await tap('.settings');
   await tap('#motion');
@@ -91,6 +91,16 @@ async function run(browser) {
   assert.equal(await canvases.count(),1);
   await tap('.topic[data-topic=shapes]');
   assert.equal(await object.evaluate(card=>card.querySelectorAll('.picture canvas').length),0);
+  // Two more taps trace the actual SVG, then the fourth restarts the cycle.
+  const shape = page.locator('.cards .card').first();
+  const title = await shape.getAttribute('aria-label');
+  for (const expected of [1,2,0,1]) {
+    await shape.tap();
+    assert.equal(await page.evaluate(word=>lessonTurns.get('shapes/'+word),title),expected);
+    assert.equal(await canvases.count(),1);
+  }
+  await tap('.topic[data-topic=colors]');
+  assert.equal(await canvases.count(),0);
   assert.deepEqual(errors,[]);
   console.log(engine,'PASS: immediate tap motion, replay, sound, cleanup and motion preferences');
 }
