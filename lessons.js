@@ -179,21 +179,37 @@ function shuffleLesson(words) {
   return words;
 }
 
-function nextLesson(id) {
+function nextLesson(id, action = 'resume', size = 8) {
   const words = lessonBank[id];
-  const size = Math.min(8, words.length);
-  const key = 'tinytalk.cards.' + id;
-  let deck = lessonDecks.get(id);
+
+  // Keep the four-card and eight-card decks independent, including old installations.
+  const key = 'tinytalk.cards.' + id + (size === 4 ? '.small' : '');
+  let deck = lessonDecks.get(key);
   if (!deck) {
     try { deck = JSON.parse(localStorage.getItem(key)); } catch { /* Storage is optional. */ }
     const valid = list => Array.isArray(list) && new Set(list).size === list.length && list.every(w => words.includes(w));
     if (deck?.count !== words.length || !valid(deck.remaining) || !valid(deck.last)) {
       deck = {count: words.length, remaining: [], last: []};
     }
-    lessonDecks.set(id, deck);
+    if (!valid(deck.previous) || deck.previous.length !== size) deck.previous = [];
+    lessonDecks.set(key, deck);
   }
 
+  const save = () => {
+    try { localStorage.setItem(key, JSON.stringify(deck)); } catch { /* Keep the in-memory deck. */ }
+  };
+  if (action === 'previous' && deck.previous.length) {
+    [deck.last, deck.previous] = [deck.previous, deck.last];
+    save();
+  }
+  if (action !== 'next' && deck.last.length === size) return deck;
   const selected = [];
+  // Open new decks with familiar pictures. Shuffle the rest without losing coverage.
+  if (!deck.last.length && !deck.remaining.length) {
+    const first = (topics[id] || words).slice(0,size);
+    if (id === 'shapes') first.splice(0,4,'Circle','Square','Triangle','Rectangle');
+    deck.remaining = [...first,...shuffleLesson(words.filter(w=>!first.includes(w)))];
+  }
   while (selected.length < size) {
     if (!deck.remaining.length) deck.remaining = shuffleLesson([...words]);
     // At the end of a bag, fill from a new one. Defer anything already on
@@ -202,9 +218,10 @@ function nextLesson(id) {
     deck.remaining.sort((a, b) => priority(a) - priority(b));
     selected.push(...deck.remaining.splice(0, size - selected.length));
   }
-  shuffleLesson(selected);
+  if (deck.last.length) shuffleLesson(selected);
   if (size > 1 && selected.every((word, i) => word === deck.last[i])) selected.push(selected.shift());
+  deck.previous = deck.last;
   deck.last = selected;
-  try { localStorage.setItem(key, JSON.stringify(deck)); } catch { /* Keep the in-memory deck. */ }
-  return selected;
+  save();
+  return deck;
 }

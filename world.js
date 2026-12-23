@@ -38,7 +38,20 @@ const littlePlaces = {
   ]}
 };
 
-function openTinyWorld({world, tell, hush, motionOn, exit}) {
+// Keep discoveries while moving between places, games and lessons in this session.
+const worldDiscoveries = new Map();
+const marketFruits = new Map(lessonBank.fruits.map(name=>[wordSlug(name),name]));
+
+function shoppingWords(words=[]) {
+  if(!Array.isArray(words)) return [];
+  const ids=words.filter(name=>typeof name==='string').map(wordSlug);
+  return [...new Set(ids.filter(id=>marketFruits.has(id)))].slice(0,3);
+}
+
+function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
+                        shoppingList, onShoppingDone=exit}) {
+  const groceries=shoppingWords(shoppingList);
+  const shopping=groceries.length===3;
   const names=Object.keys(littlePlaces);
   const select=s=>world.querySelector(s);
   const label=s=>s.charAt(0).toUpperCase()+s.slice(1).replaceAll('-',' ');
@@ -46,8 +59,8 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
   const word=id=>({src:'audio/'+id+'.mp3',text:label(id)});
   const sound=id=>({src:'sounds/'+id+'.mp3'});
   const effect=id=>({src:'effects/'+id+'.mp3'});
-  const common='car bus bicycle airplane helicopter train cat apple banana grapes orange watermelon pear strawberry'.split(' ');
-  const spoken=id=>common.includes(id)?word(id):talk(id);
+  const common='car bus bicycle airplane helicopter train cat'.split(' ');
+  const spoken=id=>common.includes(id)||marketFruits.has(id)?word(id):talk(id);
   const aliases={'traffic-light':'light'};
   const beds={farm:'outdoors-loop',ocean:'ocean-loop',dinosaurs:'seaside-loop'};
   const ambienceTrack=id=>sound(beds[id]||'bed-'+id).src;
@@ -110,7 +123,9 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
       b.className='postcard';
       b.style.cssText=art(i);
       b.innerHTML=toyArt(scene.cover[0])+toyArt(scene.cover[1])+'<span class="post-title">'+scene.title+'</span>';
-      b.onclick=()=>visit(i);
+      const count=worldDiscoveries.get(id)?.size;
+      if(count) b.insertAdjacentHTML('beforeend','<span class="post-progress">'+count+' / '+scene.things.length+'</span>');
+      b.onclick=()=>{visit(i); onVisit?.();};
       grid.append(b);
       warmUp(talk(id).src);
       if (effects.checked) warmUp(ambienceTrack(id));
@@ -132,32 +147,93 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
       }
     });
   }
+  // Use the lesson painting on the shelf, on the list and in the basket.
+  function sceneArt(name) {
+    if(!shopping || !marketFruits.has(name)) return toyArt(name);
+    const fruit=document.createElement('span');
+    fruit.className='play-picture';
+    fruit.dataset.topic='fruits';
+    fruit.setAttribute('aria-hidden','true');
+    fruit.innerHTML='<span class="picture"><span class="toy"></span></span>';
+    drawLessonCard(fruit,'fruits',marketFruits.get(name),0);
+    return fruit.outerHTML;
+  }
+  function shoppingShelf() {
+    const stock=shuffleLesson([...groceries,'carrot','bread','milk']);
+    return [...stock.map((n,i)=>[n,20+i%3*30,i<3?25:55,18,'product']),['basket',51,85,18]];
+  }
+  function shoppingPrompt(...feedback) {
+    const id=groceries[total];
+    phrase=[{src:'voice/basket-'+id+'.mp3',text:'Put the '+id.replaceAll('-',' ')+' in the basket.'}];
+    select('#world-word').textContent=label(id);
+    select('[data-fruit="'+id+'"]').setAttribute('aria-current','step');
+    tell(...feedback,...phrase);
+    hintTimer=later(hint,5500);
+  }
+  function buy(button,name) {
+    const basket=select('[data-thing=basket]');
+    if(name==='basket') return tell(...phrase);
+    if(total===groceries.length) return tell(spoken(name));
+    if(name!==groceries[total]){
+      tell(spoken(name),...phrase);
+      hint();
+      return;
+    }
+    const icon=select('[data-fruit="'+name+'"]');
+    icon.removeAttribute('aria-current');
+    icon.classList.add('bought');
+    icon.setAttribute('aria-label','Đã mua '+label(name));
+    send(button,basket,name);
+    addToBasket(basket,name);
+    const feedback=[spoken(name),sound('basket'),talk(countWords[total])];
+    if(total<groceries.length) return shoppingPrompt(...feedback);
+    shower(basket,'star',14);
+    select('#world-hint').hidden=true;
+    select('.shopping-title').hidden=true;
+    select('#shopping-done').hidden=false;
+    phrase=[talk('shopping-done','All done!')];
+    select('#world-word').textContent=phrase[0].text;
+    tell(...feedback,sound('checkout'),...phrase);
+  }
   function visit(i) {
     reset();
     index=(i+names.length)%names.length;
     total=0;
     sign=0;
     const id=names[index], scene=littlePlaces[id];
-    seen=new Set();
+    if(!shopping){
+      if(!worldDiscoveries.has(id)) worldDiscoveries.set(id,new Set());
+      seen=worldDiscoveries.get(id);
+    }
     world.classList.add('exploring');
-    world.innerHTML='<div class="world-top">'+backButton('Bản đồ')+
+    world.innerHTML='<div class="world-top">'+backButton(shopping?'Quay lại':'Bản đồ')+
       '<button id="world-repeat" aria-label="Nghe lại">'+icon('speaker')+'<span lang="en" id="world-word" aria-live="polite"></span></button>'+
       '<div class="world-controls"><button class="circle" id="world-audio" type="button"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><circle cx="7" cy="23" r="5"/><circle cx="23" cy="20" r="5"/><path d="M9 23V7L26 3V20H23V10L12 13V23Z"/><path class="slash" d="M4 3 29 29" stroke="#ea6563" stroke-width="4" stroke-linecap="round"/></svg></button>'+
       '<button class="circle" id="world-hint" aria-label="Gợi ý">'+icon('glow')+'</button></div></div>'+
-      '<div class="field-wrap"><div class="field" data-scene="'+id+'" style="'+art(index)+'"></div></div>'+
-      '<div class="place-stepper"><button type="button" class="circle prev-place" aria-label="Cảnh trước">'+icon('go-back')+'</button>'+
-      '<button class="place-name" type="button"><span>'+scene.title+'</span><span id="discoveries"></span></button>'+
-      '<button type="button" class="circle next-place" aria-label="Cảnh tiếp theo">'+icon('go-back')+'</button></div>';
+      '<div class="field-wrap"><div class="field" data-scene="'+id+'" style="'+art(index)+'"></div></div>';
     board=select('.field');
-    select('.world-back').onclick=map;
-    select('.prev-place').onclick=()=>visit(index-1);
-    select('.next-place').onclick=()=>visit(index+1);
-    select('.place-name').onclick=map;
+    if(shopping){
+      world.insertAdjacentHTML('beforeend','<div class="shopping-list"><span class="shopping-title">Đi chợ</span>'+
+        groceries.map(name=>'<span role="img" data-fruit="'+name+'" aria-label="'+label(name)+'">'+sceneArt(name)+'</span>').join('')+
+        '<button type="button" class="art-btn" id="shopping-done" hidden>✓ Xong</button></div>');
+      select('.world-back').onclick=exit;
+      select('#shopping-done').onclick=onShoppingDone;
+      for(const name of groceries) warmUp('voice/basket-'+name+'.mp3');
+    } else {
+      world.insertAdjacentHTML('beforeend','<div class="place-stepper"><button type="button" class="circle prev-place" aria-label="Cảnh trước">'+icon('go-back')+'</button>'+
+        '<button class="place-name" type="button"><span>'+scene.title+'</span><span class="found-count">Đã tìm <span id="discoveries"></span></span></button>'+
+        '<button type="button" class="circle next-place" aria-label="Cảnh tiếp theo">'+icon('go-back')+'</button></div>');
+      select('.world-back').onclick=backToMap || map;
+      select('.prev-place').onclick=()=>visit(index-1);
+      select('.next-place').onclick=()=>visit(index+1);
+      select('.place-name').onclick=backToMap || map;
+    }
     select('#world-hint').onclick=hint;
     select('#world-audio').onclick=()=>{ music=!music; bed(); };
     select('#world-audio').hidden=!effects.checked;
     select('#world-repeat').onclick=()=>tell(...phrase);
-    if (id==='supermarket') board.innerHTML='<div class="plank top-shelf"></div><div class="plank"></div><output class="items-count">0</output>';
+    if (id==='supermarket') board.innerHTML='<div class="plank top-shelf"></div><div class="plank"></div>'+
+      '<span class="basket-label">Giỏ <output class="items-count" aria-label="Số món trong giỏ">0</output></span>';
     if (id==='ocean') {
       for(let k=0;k<16;k++){
         const bubble=document.createElement('b');
@@ -167,7 +243,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
       }
     }
     if (id==='farm' || id==='dinosaurs') board.insertAdjacentHTML('beforeend','<div class="pollen"></div>');
-    for (const [name,x,y,w,type=''] of scene.things) {
+    for (const [name,x,y,w,type=''] of shopping?shoppingShelf():scene.things) {
       const button=document.createElement('button');
       button.type='button';
       button.className='thing '+type;
@@ -175,7 +251,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
       button.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;--phase:-'+(x%7)*.63+'s';
       button.lang='en';
       button.setAttribute('aria-label',label(voiceName(name)));
-      button.innerHTML=toyArt(name);
+      button.innerHTML=sceneArt(name);
       button.onclick=()=>activate(button,name,type);
       if(name==='traffic-light') button.dataset.signal='0';
       board.append(button);
@@ -188,11 +264,12 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
     life=livingWorld(board,motionOn);
     life.sync();
     if(id==='farm') for(const n of ['chick','chick-2']) warmUp(sound(n).src);
-    if (id==='supermarket') for (const n of countWords.slice(1)) warmUp(talk(n).src);
+    if (id==='supermarket') for (const n of countWords.slice(1,shopping?4:11)) warmUp(talk(n).src);
     if (id==='home') for(const n of ['moon','sun','open','close','light-on','light-off']) warmUp(talk(n).src);
-    refresh();
     board.onclick=e=>{if(e.target===board) hint();};
     bed();
+    if(shopping) return shoppingPrompt();
+    refresh();
     listen(talk(id));
     hintTimer=later(hint,4400);
   }
@@ -201,7 +278,8 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
   }
   function hint(){
     const options=Array.from(board.querySelectorAll('.thing'));
-    const remaining=options.filter(b=>!seen.has(b.dataset.thing));
+    const remaining=options.filter(b=>shopping?b.dataset.thing===groceries[total]:!seen.has(b.dataset.thing));
+    if(shopping && !remaining.length) return;
     const list=remaining.length?remaining:options;
     const b=list[Math.floor(Math.random()*list.length)];
     b.classList.add('look');
@@ -245,7 +323,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
     const a=from.getBoundingClientRect(), b=target.getBoundingClientRect(), f=board.getBoundingClientRect();
     const clone=document.createElement('div');
     clone.className='parcel';
-    clone.innerHTML=toyArt(art);
+    clone.innerHTML=sceneArt(art);
     clone.style.cssText='top:'+(a.top-f.top)+'px;left:'+(a.left-f.left)+'px;width:'+a.width+'px';
     board.append(clone);
     const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height*.48-a.top-a.height/2;
@@ -266,7 +344,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
     item.className='groceries';
     item.style.cssText='left:'+[34,16,53,3,66,25,45,8,62,35][total]+'%;top:'+
       [11,13,12,16,16,5,3,3,6,-4][total]+'%;rotate:'+(total%2?-12:14)+'deg';
-    item.innerHTML=toyArt(name);
+    item.innerHTML=sceneArt(name);
     basket.append(item);
     select('.items-count').textContent=++total;
     later(()=>animate(basket.firstElementChild,nod,500),600);
@@ -280,6 +358,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
     button.classList.add('acting');
     clearTimeout(button.rest);
     button.rest=later(()=>button.classList.remove('acting'),2250);
+    if(shopping) return buy(button,name);
     const first=!seen.has(name);
     seen.add(name);
     refresh();
@@ -434,12 +513,13 @@ function openTinyWorld({world, tell, hush, motionOn, exit}) {
     if(document.hidden) pause();
     else if (index>=0 && music && ambience.paused) bed();
   }
-  function back(){ if(index>=0)map();else exit(); }
+  function back(){ if(!shopping && index>=0)map();else exit(); }
   document.addEventListener('visibilitychange',visibility);
   reduced.addEventListener('change',syncMotion);
   window.addEventListener('pagehide',pause);
   window.addEventListener('pageshow',visibility);
-  map();
+  if(shopping) visit(names.indexOf('supermarket'));
+  else map();
   return {back,close(){
     reset();
     document.removeEventListener('visibilitychange',visibility);

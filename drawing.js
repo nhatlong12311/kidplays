@@ -204,6 +204,7 @@
     }
   }).observe(paper);
   open.addEventListener('click', () => {
+    screens.enter(leaveDrawing);
     stopAudio();
     message.hidden = true;
     lessons.hidden = true;
@@ -212,13 +213,14 @@
     repaint();
     close.focus({preventScroll:true});
   });
-  close.addEventListener('click', () => {
+  close.addEventListener('click', () => screens.back());
+  function leaveDrawing() {
     stopAudio();
     finish();
     studio.hidden = true;
     lessons.hidden = false;
     open.focus({preventScroll:true});
-  });
+  }
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !studio.hidden) close.click();
   });

@@ -8,7 +8,8 @@ const motion = document.querySelector('#motion');
 const message = document.querySelector('.message');
 const rates = dialog.querySelectorAll('[name="rate"]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const switches = {words: labels, effects, motion};
+const coach = document.querySelector('#coach');
+const switches = {words: labels, effects, motion, coach};
 
 let speed = 1;
 try {
@@ -22,6 +23,7 @@ for (const radio of rates) radio.checked = Number(radio.value) === speed;
 function applyPreferences() {
   grid.classList.toggle('pictures-only', !labels.checked);
   grid.classList.toggle('still', !motion.checked || reduced.matches);
+  document.body.classList.toggle('still-guides',!motion.checked || reduced.matches);
 }
 applyPreferences();
 reduced.addEventListener('change', () => {
@@ -83,7 +85,7 @@ function nextLessonAction(card, id, word) {
 }
 
 function speak(card, word, audio, turn = 0) {
-  const voiceOnly = !audio;
+  const voiceOnly = !audio?.effects;
   stopAudio();
   message.hidden = true;
   const current = { card };
@@ -114,6 +116,7 @@ function speak(card, word, audio, turn = 0) {
     if (playing !== current) return;
     clearTimeout(current.timer);
     current.speech = null;
+    if (card.classList.contains('card')) learningProgress.listen({topic:grid.dataset.topic,word});
     if (voiceOnly || !effects.checked) return finishAudio();
 
     const index = word === 'Panda' ? Number(card.classList.contains('alternate')) : audio.next || 0;
@@ -132,7 +135,7 @@ function speak(card, word, audio, turn = 0) {
     player.onended = null;
     const speech = new SpeechSynthesisUtterance(word);
     current.speech = speech;
-    speech.lang = 'en-US';
+    speech.lang = audio?.lang || 'en-US';
     speech.rate = speed * 0.86;
     speech.onend = afterWord;
     speech.onerror = unavailable;
@@ -142,7 +145,7 @@ function speak(card, word, audio, turn = 0) {
   // Play the word first, synchronously inside the user gesture.
   void card.offsetWidth;
   card.classList.add('playing');
-  player.src = clips.get(voiceOnly ? 'audio/' + wordSlug(word) + '.mp3' : audio.voice);
+  player.src = clips.get(audio?.voice || 'audio/' + wordSlug(word) + '.mp3');
   player.defaultPlaybackRate = player.playbackRate = speed;
   player.onended = () => { if (player.ended) afterWord(); };
   current.timer = setTimeout(unavailable, 6000);
@@ -158,21 +161,92 @@ function speak(card, word, audio, turn = 0) {
   }
 }
 
-function chooseTopic(button) {
+const level = document.querySelector('#level');
+const levelNotes = {
+  start:'4 thẻ lớn. Bé tìm hình trong 2 hoặc 3 lựa chọn.',
+  auto:'8 thẻ. Tăng từ 3 lên 4 rồi 6 hình khi bé tự tìm đúng liên tiếp.',
+  challenge:'8 thẻ. Mỗi vòng có 3, 4 rồi 6 hình. Vào Bé chơi để trộn các chủ đề.'
+};
+try {
+  const saved = localStorage.getItem('tinytalk.level');
+  if (Object.hasOwn(levelNotes,saved)) level.value = saved;
+} catch { /* Use the default. */ }
+const showLevel = () => document.querySelector('#level-note').textContent = levelNotes[level.value];
+showLevel();
+level.onchange = () => {
+  showLevel();
+  try { localStorage.setItem('tinytalk.level',level.value); } catch { /* Session only. */ }
+  chooseTopic(activeTopic());
+};
+
+// A separate list per hand lets a child explore another topic and come back.
+const recentCards = new Map();
+let heardOnPage = [];
+function lessonPlan() {
+  const topic = grid.dataset.topic;
+  const pool = Array.from(grid.children, card => ({topic, word:card.getAttribute('aria-label')}));
+  const recent = heardOnPage.map(word=>pool.find(item=>item.word===word));
+  const targets = [...new Set([...recent,...pool])].slice(0,3);
+  return {pool, targets:shuffleLesson(targets)};
+}
+
+const saoLines = {
+  hello:'Chào con! Chạm vào hình để nghe nhé!',
+  play:'Giỏi lắm! Mình cùng tìm hình nhé!',
+  again:'Con thử lại nhé!',
+  bravo:'Hoan hô! Con được ba ngôi sao rồi!',
+  review:'Chạm vào hình và nói cùng mình nhé!'
+};
+function saoLine(id) {
+  return {src:'voice/sao-'+id+'.mp3',text:saoLines[id],lang:'vi-VN'};
+}
+for (const id of Object.keys(saoLines)) warmUp(saoLine(id).src);
+const lessonGuide = document.querySelector('#lesson-guide');
+function guideLesson() {
+  const ready=heardOnPage.length===3;
+  lessonGuide.querySelector('span').textContent=ready?'Cùng tìm hình nhé!':'Chạm vào hình nhé!';
+  lessonGuide.classList.toggle('ready',ready);
+}
+lessonGuide.onclick=()=>{
+  const ready=heardOnPage.length===3;
+  const cue=saoLine(ready?'play':'hello');
+  if (coach.checked) speak(lessonGuide,cue.text,{voice:cue.src,lang:cue.lang});
+  const target=ready?document.querySelector('#play-set'):grid.querySelector('.card:not(.heard)');
+  if (!grid.classList.contains('still')) target?.animate?.(
+    [{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:520,iterations:2});
+};
+
+const previousSet = document.querySelector('#previous-set');
+function chooseTopic(button, action = 'resume') {
   const id = button.dataset.topic;
   stopAudio();
   message.hidden = true;
   for (const item of topicButtons) item.setAttribute('aria-pressed', String(item === button));
   grid.dataset.topic = id;
   grid.setAttribute('aria-label', button.textContent.trim());
-  const cards = nextLesson(id).map((word, index) => {
+  const deck = nextLesson(id, action, level.value === 'start' ? 4 : 8);
+  grid.classList.toggle('four',deck.last.length === 4);
+  const key = id + ':' + deck.last.join(',');
+  heardOnPage = recentCards.get(key) || [];
+  recentCards.set(key,heardOnPage);
+  if (recentCards.size > 32) recentCards.delete(recentCards.keys().next().value);
+  guideLesson();
+  previousSet.hidden = !deck.previous.length;
+  const cards = deck.last.map((word, index) => {
     const card = cardTemplate.content.firstElementChild.cloneNode(true);
     card.querySelector('.label').textContent = word;
     card.dataset.length = Math.min(word.length, 11);
     drawLessonCard(card, id, word, index);
     card.setAttribute('aria-label', word);
     const audio = lessonAudio(id, word);
+    card.classList.toggle('heard',heardOnPage.includes(word));
     card.addEventListener('click', () => {
+      const at = heardOnPage.indexOf(word);
+      if (at >= 0) heardOnPage.splice(at,1);
+      heardOnPage.unshift(word);
+      heardOnPage.length = Math.min(3,heardOnPage.length);
+      for (const tile of grid.children) tile.classList.toggle('heard',heardOnPage.includes(tile.getAttribute('aria-label')));
+      guideLesson();
       const turn = nextLessonAction(card, id, word);
       speak(card, word, audio, turn);
     });
@@ -183,10 +257,14 @@ function chooseTopic(button) {
   grid.replaceChildren(...cards);
 }
 
-for (const button of topicButtons) button.addEventListener('click', () => chooseTopic(button));
+for (const button of topicButtons) button.addEventListener('click', () => {
+  if (button.getAttribute('aria-pressed') !== 'true') chooseTopic(button);
+});
+const activeTopic = () => document.querySelector('.topic[aria-pressed=true]');
+previousSet.onclick = () => chooseTopic(activeTopic(), 'previous');
 const changeSet = document.querySelector('#change-set');
 changeSet.addEventListener('click', () => {
-  chooseTopic(document.querySelector('.topic[aria-pressed="true"]'));
+  chooseTopic(activeTopic(), 'next');
   if (!grid.classList.contains('still')) {
     changeSet.querySelector('svg').animate?.(
       [{transform:'rotate(-15deg)'}, {transform:'rotate(370deg)'}, {transform:'rotate(360deg)'}],
@@ -211,7 +289,9 @@ sources.parentElement.addEventListener('toggle', async () => {
 document.querySelector('.settings').addEventListener('click', () => {
   stopAudio();
   message.hidden = true;
+  learningProgress.display();
   dialog.showModal();
+  dialog.scrollTop = 0;
 });
 dialog.addEventListener('click', event => {
   if (event.target !== dialog) return;
@@ -233,3 +313,32 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopAudio();
 });
 window.addEventListener('pagehide', stopAudio);
+
+// Keep the browser Back gesture in sync with the on-screen arrows. A local
+// file or private window may decline pushState, so arrows also work in memory.
+const screens = (() => {
+  const stack = [];
+  let useHistory = true;
+  const state = () => ({tinyTalkDepth: stack.length});
+  try { history.replaceState(state(), ''); } catch { useHistory = false; }
+  function leaveTo(depth) {
+    while (stack.length > depth) stack.pop()();
+  }
+  window.addEventListener('popstate', e => {
+    if (!useHistory) return;
+    leaveTo(Math.max(0, e.state?.tinyTalkDepth || 0));
+  });
+  function enter(leave) {
+    stack.push(leave);
+    if (useHistory) {
+      try { history.pushState(state(), ''); } catch { useHistory = false; }
+    }
+  }
+  function back(count = 1) {
+    const steps = Math.min(count, stack.length);
+    if (!steps) return;
+    if (useHistory) history.go(-steps);
+    else leaveTo(stack.length - steps);
+  }
+  return {enter, back, home: () => back(stack.length)};
+})();

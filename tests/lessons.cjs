@@ -83,6 +83,7 @@ async function run(browser, view) {
   const bank = await page.evaluate(()=>lessonBank);
   assert.deepEqual(Object.keys(bank).sort(), ['animals','body','colors','fruits','shapes','things','vehicles']);
   // Use the initial animals screen as the first draw, regardless of bank order.
+  const hands = {};
   for (const id of Object.keys(bank).sort()) {
     const words = bank[id];
     const topic = page.locator('.topic[data-topic="'+id+'"]');
@@ -90,22 +91,28 @@ async function run(browser, view) {
     let batch = await readGrid(page,id);
     const seen = new Set(batch);
     await listen(page,id,batch);
+    let previous;
     for (let i=1; i<Math.ceil(words.length/8); i++) {
       await page.locator('#change-set').tap();
       const next = await readGrid(page,id);
       checkChange(batch,next,words.length);
       next.forEach(word=>seen.add(word));
+      previous = batch;
       batch = next;
     }
     assert.deepEqual([...seen].sort(), [...words].sort(), 'Incomplete deck: '+id);
     await topic.tap();
-    checkChange(batch,await readGrid(page,id),words.length);
+    assert.deepEqual(await readGrid(page,id),batch,'Reselecting the topic changed the cards');
+    await page.locator('#previous-set').tap();
+    assert.deepEqual(await readGrid(page,id),previous,'Incorrect previous hand for '+id);
+    hands[id] = previous;
   }
   const count = await page.evaluate(decodeClips);
   await page.locator('.topic[data-topic=animals]').tap();
   const before = await readGrid(page,'animals');
+  assert.deepEqual(before,hands.animals,'Changing topics lost the current hand');
   await page.reload();
-  checkChange(before,await readGrid(page,'animals'),bank.animals.length);
+  assert.deepEqual(await readGrid(page,'animals'),before,'Reload shuffled the cards');
   assert.deepEqual(errors,[]);
   console.log(engine,view,'PASS:',Object.values(bank).flat().length,'cards,',count,'audio clips');
   await page.close();

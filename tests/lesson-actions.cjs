@@ -70,7 +70,7 @@ async function sampleAll() {
     for (const [id,bank] of Object.entries(lessonBank)) {
       for (let i=0; i<bank.length; i+=8) {
         const words = bank.slice(i,i+8);
-        lessonDecks.set(id,{remaining:[...words],last:[],count:bank.length});
+        lessonDecks.set('tinytalk.cards.'+id,{remaining:[...words],last:[],previous:[],count:bank.length});
         chooseTopic(document.querySelector('.topic[data-topic='+id+']'));
         checkPrevious();
         if (grid.querySelector('canvas') || pending.size) throw Error('Action survived shuffle');

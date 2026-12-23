@@ -60,11 +60,16 @@ async function run(browser, view) {
   await page.evaluate(observe);
   const tap = selector=>page.locator(selector).tap();
   const option = id=>'.find-pack button[data-word="'+id+'"]';
+  // The challenge setting still mixes the whole vocabulary on 3/4/6-picture boards.
+  await tap('.settings');
+  await page.locator('#level').selectOption('challenge');
+  await tap('dialog .close');
   await tap('#open-games');
   await tap('.game-list [data-game=find]');
   await page.locator('.find-pack').waitFor();
   const topics = [];
   let lastBoard = [];
+  let since = 0;
   for (let i=0; i<10; i++) {
     const step = i%3;
     const q = await page.evaluate(question);
@@ -87,28 +92,37 @@ async function run(browser, view) {
       assert.equal(id,slug(label));
     }
     const file = promptFile(topic,answer);
-    const heard = (event,count)=>page.waitForFunction(([kind,n])=>qa[kind].length>=n,[event,count]);
-    await heard('playing',i ? i+3 : 1);
+    // A media element can emit 'playing' more than once if playback stalls.
+    // Verify each board's prompt since the last tap, not a global event count.
+    const heard = ()=>page.waitForFunction(([n,path])=>qa.playing.slice(n).includes(path),[since,file]);
+    await heard();
     assert.equal(await page.evaluate(()=>qa.playing.at(-1)),file);
     if (!i) {
-      await heard('ended',1);
+      await page.waitForFunction(()=>qa.ended.length>=1);
       await tap('#replay');
-      await heard('ended',2);
+      await page.waitForFunction(()=>qa.ended.length>=2);
       assert.deepEqual(await page.evaluate(()=>qa.ended),[file,file]);
       assert.deepEqual(await page.evaluate(question),q);
+      since = await page.evaluate(()=>qa.playing.length);
       await tap(option(ids.find(id=>id!==answer)));
       assert.deepEqual(await page.evaluate(question),q,'Wrong tap changed options or progress');
-      await heard('playing',3);
+      await heard();
       assert.equal(await page.evaluate(()=>qa.playing.at(-1)),file);
       assert.deepEqual(await page.evaluate(question),q);
       await page.evaluate(()=>{qa.fast=true;});
     }
+    since = await page.evaluate(()=>qa.playing.length);
     await tap(option(answer));
     assert.equal(await page.locator('#prizes .earned').count(),step+1);
+    if (step===2) {
+      await page.locator('#game-finish').waitFor();
+      assert.equal(await page.locator('#game-finish [data-review]').count(),3);
+      await tap('#play-again');
+    }
     await page.locator('#play-game[data-mode=find][data-step="'+((step+1)%3)+'"] .find-pack').waitFor();
   }
   assert.deepEqual([...new Set(topics.slice(0,7))].sort(),Object.keys(bank).sort());
-  assert.equal(await page.locator('#play-again').count(),0);
+  assert(await page.locator('#play-again').isHidden());
   await tap('#game-back');
   await page.locator('.game-list').waitFor();
   for (const [mode,attribute] of [['feed','food'],['hide','hide'],['match','slot']]) {
@@ -132,8 +146,30 @@ async function run(browser, view) {
     if (peek) await heard(peek);
     await tap('#game-back');
   }
+
+  // Automatic difficulty carries a run of independent answers across the review.
+  // Requiring help on the fifth word should give the child fewer choices next.
+  await tap('#games-home');
+  await tap('.settings');
+  await page.locator('#level').selectOption('auto');
+  await tap('dialog .close');
+  await tap('#open-games');
+  await tap('.game-list [data-game=find]');
+  for (const [turn,count] of [3,3,4,4,6,3].entries()) {
+    const step = turn%3;
+    await page.locator('#play-game[data-step="'+step+'"] .find-pack').waitFor();
+    const {answer,choices} = await page.evaluate(question);
+    assert.equal(choices.length,count,'Auto difficulty at turn '+turn);
+    if (turn===4) await tap(option(choices.find(([id])=>id!==answer)[0]));
+    await tap(option(answer));
+    if (step===2) {
+      await page.locator('#game-finish').waitFor();
+      await tap(turn===2 ? '#play-again' : '#game-back');
+    }
+  }
+  await page.locator('.game-list').waitFor();
   assert.deepEqual(errors,[]);
-  console.log(engine,view,'PASS:',files.length,'questions, replay, retry, continuous mixed boards:',topics.join(', '));
+  console.log(engine,view,'PASS:',files.length,'questions, replay, retry, mixed challenge boards:',topics.join(', '));
   await page.close();
 }
 
