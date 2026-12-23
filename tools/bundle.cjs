@@ -31,7 +31,7 @@ const html=index
   .replace(/ *<link rel="stylesheet" href="[\w-]+\.css">\n/g,'')
   .replace(/ *<script src="[\w-]+\.js" defer><\/script>\n/g,'')
   .replace('</body>',()=>'<script>\n'+script+'\n</script>\n</body>')
-  .replace('</head>',()=> '<!--\nTinyTalk. Speech generated with Kokoro-82M v1.0, af_heart and af_bella.\n'+source('effects/credits.txt')+'\n'+source('sounds/credits.txt')+'\n'+licensedFonts+'\n-->\n</head>');
+  .replace('</head>',()=> '<!--\nTinyTalk\n'+source('effects/credits.txt')+'\n'+source('sounds/credits.txt')+'\n'+licensedFonts+'\n-->\n</head>');
 if(html.includes('<script src=') || !html.includes('data:audio/mpeg;base64,')) throw Error('Incomplete bundle');
 write('TinyTalk.html',html);
 console.log('TinyTalk.html · '+audio.length+' audio clips · '+Buffer.byteLength(html)+' bytes');

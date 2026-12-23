@@ -13,16 +13,47 @@ const mime = {
 };
 
 // Use a project subpath and forbid HTTP caching so only the worker can serve a cold start.
+let release='previous';
 function serve(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const file = url.pathname.slice('/kidplays/'.length) || 'index.html';
   const type = mime[path.extname(file).slice(1)];
   if (!url.pathname.startsWith('/kidplays/') || !/^[\w-][\w./-]*$/.test(file) || !type)
     return res.writeHead(404).end();
+  if (release==='interrupted' && file==='books.js') return res.writeHead(503).end();
   fs.readFile(path.join(root,file), (error,bytes) => {
     if (error) return res.writeHead(404).end();
+    // Serve a distinct first worker and cache without keeping an old build in git.
+    if (release==='previous') {
+      if (file==='sw.js') bytes='// previous release\n'+bytes;
+      if (file==='offline-assets.js') bytes=bytes.toString().replace(/"version": "[^"]+"/,'"version": "previous"');
+    }
     res.writeHead(200, {'Content-Type':type, 'Cache-Control':'no-store'}).end(bytes);
   });
+}
+
+async function retryUpgrade(page) {
+  const previous='tinytalk:/kidplays/:previous';
+  const states = state => page.locator('#offline-state[data-state='+state+']').waitFor({state:'attached',timeout:120000});
+  const saved = () => page.evaluate(()=>caches.keys());
+  assert((await saved()).includes(previous));
+  release='interrupted';
+  await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update();});
+  await states('update-failed');
+  assert((await saved()).includes(previous));
+  assert(await page.evaluate(async()=>(await fetch('books.js')).ok),'Previous worker stopped serving stories');
+  release='current';
+  await page.evaluate(()=>{qa.previous=navigator.serviceWorker.controller;});
+  await page.tap('.settings');
+  await page.tap('#offline-retry');
+  await states('ready');
+  // The new worker sends "ready" just before cleaning up the previous cache.
+  await page.waitForFunction(()=>navigator.serviceWorker.controller!==qa.previous &&
+    navigator.serviceWorker.controller?.state==='activated');
+  const cachesAfter=await saved();
+  assert(!cachesAfter.includes(previous));
+  assert.equal(cachesAfter.length,1);
+  console.log(engine,'interrupted upgrade and retry PASS');
 }
 
 // Observe decoded media, including blob URLs. A speech-synthesis fallback cannot pass.
@@ -95,6 +126,24 @@ async function exercise(page) {
   await tap('.story-spot');
   await tap('.book-actions .primary');
   await page.locator('[data-page="1"]').waitFor();
+  await tap('#activity-back');
+  await page.locator('.library').waitFor();
+  await tap('#activity-back');
+
+  // The new guide language and alternate Vietnamese voice must also work
+  // from a cold installation, even though neither has ever been selected.
+  await tap('.settings');
+  await page.selectOption('#guide-language','en');
+  await page.selectOption('#vi-voice','north');
+  await tap('#guide-sample');
+  await hear('voice/park-hello-en.mp3');
+  await tap('dialog .close');
+  await tap('#park-books');
+  await hear('voice/park-books-en.mp3');
+  await tap('[data-shelf=fables]');
+  await tap('.book-cover[data-book=race]');
+  await hear('voice/park-race-0-vi-north.mp3');
+  await hear('voice/park-race-0-en.mp3');
   await tap('#activity-back');
   await page.locator('.library').waitFor();
   await tap('#activity-back');
@@ -193,6 +242,7 @@ async function main() {
     const first = await context.newPage();
     await first.goto(base.href);
     await first.locator('#offline-state[data-state=ready]').waitFor({state:'attached',timeout:120000});
+    if (server) await retryUpgrade(first);
     await first.close(); // No games or drawings have been opened yet.
     // WPE intercepts offline navigation before dispatching a service worker fetch.
     // Shut the HTTP server down for both engines and also disable Chromium networking.

@@ -56,6 +56,7 @@
   const sw=navigator.serviceWorker;
   function check(){
     if(sw.controller?.scriptURL===new URL('./sw.js',location.href).href){
+      if(registration?.installing)return true;
       sw.controller.postMessage({type:'tinytalk-check'});
       return true;
     }
@@ -64,31 +65,37 @@
   sw.addEventListener('message',event=>{
     if(event.data?.type!=='tinytalk-offline')return;
     const {state,progress}=event.data;
-    if(state==='ready' && (!sw.controller || event.source!==sw.controller))return;
+    if(state==='ready' && (!sw.controller || event.source!==sw.controller || registration?.installing))return;
     show(state,progress);
   });
   sw.addEventListener('controllerchange',check);
   async function setup(){
     if(starting)return;
+    const retryUpdate=panel.dataset.state==='update-failed' && !!sw.controller;
     starting=true;
     show('checking');
     retry.disabled=true;
     clearTimeout(waiting);
     waiting=setTimeout(()=>{if(!check())show('error');},60000);
-    const controlled=check();
+    const controlled=retryUpdate || check();
     try {
-      // Checking an existing controller first also works on a cold offline launch.
       registration=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+      // The previous release can still answer "ready" after an interrupted
+      // upgrade. Ask the browser to fetch the newer worker again on retry.
+      if(retryUpdate && !registration.installing && !registration.waiting)await registration.update();
       const worker=registration.installing;
       if(worker){
-        if(!controlled && panel.dataset.state==='checking')show('saving');
+        if(panel.dataset.state==='checking')show('saving');
+        // Stop watching after installation. A later upgrade will retire this
+        // worker normally, and that must not flash a failure on screen.
         worker.addEventListener('statechange',()=>{
-          if(worker.state==='redundant'&&!sw.controller)show('error');
-        });
-      }else if(!controlled)check();
-      sw.ready.then(()=>check());
+          if(worker.state==='redundant' && !registration.installing)show(sw.controller?'update-failed':'error');
+        },{once:true});
+      }else if(retryUpdate || !controlled)check();
+      if(!controlled)sw.ready.then(check);
     }catch{
-      if(!check())show('error');
+      if(retryUpdate)show('update-failed');
+      else if(!check())show('error');
     }finally{starting=false;}
   }
   function resume(){

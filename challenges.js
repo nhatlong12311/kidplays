@@ -1,18 +1,12 @@
 // Short, untimed rounds. The difficulty is shared with the lesson settings.
 const challenges={
-  memory:['Lật thẻ','Lật hai thẻ để tìm hai hình giống nhau nhé!'],
-  pattern:['Tìm quy luật','Hình nào tiếp theo nhỉ?'],
-  odd:['Khác nhóm','Hình nào khác nhóm với các hình còn lại?'],
-  missing:['Biến mất','Con nhớ các hình này nhé! Khi sẵn sàng, hãy chạm vào mắt.'],
-  shadow:['Tìm bóng','Bóng này là của bạn nào nhỉ?'],
-  sequence:['Nhớ thứ tự','Hãy nhìn và nghe, rồi chạm theo đúng thứ tự nhé!'],
-  count:['Bé đếm','Chạm vào từng hình để đếm, rồi chọn số đúng nhé!'],
-  collect:['Hái táo','Chạm vào táo để bỏ vào giỏ cho đủ số nhé!'],
-  compare:['So sánh'], sums:['Cộng trừ']
+  memory:'Lật thẻ', pattern:'Tìm quy luật', odd:'Khác nhóm', missing:'Biến mất',
+  shadow:'Tìm bóng', sequence:'Nhớ thứ tự', count:'Bé đếm', collect:'Hái táo',
+  compare:'So sánh', sums:'Cộng trừ'
 };
 
 function challengeMenu(ui,group) {
-  const {body,make,button,listen,tell,cue,open}=ui;
+  const {body,make,button,listen,tell,open}=ui;
   const thinking=group==='think';
   const menu=make('div','challenge-menu');
   const art={
@@ -23,7 +17,7 @@ function challengeMenu(ui,group) {
     compare:['fruits','Strawberry','Strawberry','Strawberry'],sums:['numbers','2','+','1']
   };
   for (const id of thinking?['memory','pattern','odd','missing','shadow','sequence']:['count','collect','compare','sums']) {
-    const [name]=challenges[id];
+    const name=challenges[id];
     const card=button('challenge-card',name,()=>open(id,name,next=>playChallenge(next,id)));
     card.dataset.mode=id;
     const preview=make('span','example');
@@ -38,12 +32,11 @@ function challengeMenu(ui,group) {
     menu.append(card);
   }
   body.append(menu);
-  const text=thinking?'Con muốn thử tài trí nhớ hay tìm quy luật nào?':'Mình cùng chơi với các con số nhé!';
-  listen(()=>tell(cue(group,text)));
+  listen(()=>tell(parkLine(group)));
 }
 
 function playChallenge(ui,id) {
-  const {body,make,button,listen,tell,cue,word,effect,number,later,restart}=ui;
+  const {body,make,button,listen,tell,word,effect,number,later,restart}=ui;
   const difficulty={start:0,auto:1,challenge:2}[level.value];
   const sample=list=>shuffleLesson([...list]);
   const random=n=>Math.floor(Math.random()*n);
@@ -66,10 +59,10 @@ function playChallenge(ui,id) {
     score.textContent=won+' / '+total;
     score.setAttribute('aria-label','Đã tìm đúng '+won+' trên '+total);
   }
-  function ask(key,text,short=text) {
+  function ask(key,short=guideLines['park-'+key].vi) {
     instruction=short;
     prompt.textContent=short;
-    listen(()=>tell(cue(key,text)));
+    listen(()=>tell(parkLine(key)));
   }
   function mark(...tiles) {
     for (const tile of tiles) tile.classList.add('clue');
@@ -96,7 +89,7 @@ function playChallenge(ui,id) {
     actions.append(leave,again);
     panel.append(stars,petAlbum.cheer(make('h3','','Bé làm được rồi!')),actions);
     body.replaceChildren(panel);
-    listen(()=>tell({src:'voice/great.mp3',text:'Great job!'},effect('win')));
+    listen(()=>tell(parkLine('great'),effect('win')));
     again.focus({preventScroll:true});
   }
   function success(tile,voice) {
@@ -187,7 +180,7 @@ function playChallenge(ui,id) {
       later(()=>[a,b].forEach(c=>c.classList.remove('clue')),1500);
     };
     stage.append(board);
-    ask(id,challenges[id][1],'Tìm hai hình giống nhau');
+    ask(id,'Tìm hai hình giống nhau');
   }
   function pattern() {
     const names=sample(['Circle','Square','Star','Heart','Triangle','Diamond']);
@@ -223,12 +216,12 @@ function playChallenge(ui,id) {
       const answer=group[index];
       choices(sample([answer,...pool.slice(group.length,group.length+1+difficulty)]),
         answer,n=>gamePicture(topic,n),n=>word(topic,n));
-      ask('lost','Hình nào vừa biến mất nhỉ?');
+      ask('lost');
     });
     ready.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 16Q16 -4 31 16Q16 36 1 16" fill="white"/><circle cx="16" cy="16" r="7" fill="#1d7691"/></svg>Đã nhớ rồi';
     stage.append(row,ready);
     showHint=()=>mark(ready);
-    ask(id,challenges[id][1],'Nhớ các hình này nhé!');
+    ask(id,'Nhớ các hình này nhé!');
   }
   function shadow() {
     const names=sample(topics.animals).slice(0,difficulty+2);
@@ -242,7 +235,7 @@ function playChallenge(ui,id) {
     const shapes=sample(['Star','Heart','Triangle','Circle','Diamond']).slice(0,difficulty+2);
     const order=[];
     for (let i=0;i<2+difficulty+Number(won===2);i++) {
-      order.push(sample(shapes.filter(n=>n!==order.at(-1)))[0]);
+      order.push(sample(shapes.filter(n=>n!==order[order.length-1]))[0]);
     }
     const slots=make('div','pattern-row');
     const row=make('div','answer-row');
@@ -273,18 +266,20 @@ function playChallenge(ui,id) {
       for (const tile of tiles.values()) tile.classList.remove('lit','clue');
       instruction='Nhìn và nhớ thứ tự nhé!';
       prompt.textContent=instruction;
-      if (coach.checked && !await tell(cue(id,challenges[id][1]))) return;
+      if (coach.checked && !await tell(parkLine(id))) return;
       for (const name of order) {
         if (token!==run || !row.isConnected) return;
         const tile=tiles.get(name);
         tile.classList.add('lit');
-        if (!await tell(word('shapes',name)) || token!==run) return;
+        // Even an unavailable voice must leave each shape visible long enough.
+        const [complete]=await Promise.all([tell(word('shapes',name)),new Promise(resolve=>later(resolve,600))]);
+        if (!complete || token!==run || !row.isConnected) return;
         tile.classList.remove('lit');
       }
       locked=false;
       instruction='Đến lượt con rồi!';
       prompt.textContent=instruction;
-      if (coach.checked) tell(cue('your-turn',instruction));
+      if (coach.checked) tell(parkLine('your-turn'));
     }
     const resume=()=>{if (!document.hidden && locked && row.isConnected) demonstrate();};
     document.addEventListener('visibilitychange',resume);
@@ -318,7 +313,7 @@ function playChallenge(ui,id) {
     countable(['Duck','Cat','Rabbit'][won],n,flock);
     stage.append(flock);
     numbers(n);
-    ask(id,challenges[id][1],'Có bao nhiêu bạn?');
+    ask(id,'Có bao nhiêu bạn?');
   }
   function collect() {
     const target=deck[won];
@@ -341,16 +336,16 @@ function playChallenge(ui,id) {
     let drag;
     function release() {
       if (!drag) return;
-      const {tile,pointer}=drag;
+      const {tile,drop}=drag;
       drag=null;
-      if (tile.hasPointerCapture(pointer)) tile.releasePointerCapture(pointer);
+      drop();
       tile.style.removeProperty('transform');
       tile.classList.remove('lifting');
     }
     ui.onClose(release);
     for (let i=0;i<max;i++) {
       const apple=button('pick-apple','Hái táo',e=>{
-        if (!e.detail) moveApple();
+        if (!e.detail && !e.pointerType) moveApple();
       });
       function moveApple() {
         if (locked) return;
@@ -363,8 +358,9 @@ function playChallenge(ui,id) {
       apple.onpointerdown=e=>{
         if (locked || drag || !e.isPrimary || e.button!==0) return;
         e.preventDefault();
-        drag={tile:apple,pointer:e.pointerId,x:e.clientX,y:e.clientY};
-        apple.setPointerCapture(e.pointerId);
+        const drop=holdPointer(e,release);
+        if (!drop) return;
+        drag={drop,tile:apple,pointer:e.pointerId,x:e.clientX,y:e.clientY};
         apple.classList.add('lifting');
       };
       apple.onpointermove=e=>{
@@ -391,7 +387,7 @@ function playChallenge(ui,id) {
       mark(count===target?check:(count>target?basket:orchard).firstElementChild);
     };
     instruction='Hái '+target+' quả táo vào giỏ';
-    listen(()=>tell(cue(id,challenges[id][1]),number(target),cue('check','Đủ rồi thì con chạm vào dấu tích nhé!')));
+    listen(()=>tell(parkLine('collect-'+target),parkLine('check')));
     refresh();
   }
   function cluster(topic,name,n) {
@@ -403,8 +399,7 @@ function playChallenge(ui,id) {
     const more=won!==1;
     const name=['Strawberry','Apple','Pear'][won];
     const a=deck[won], b=deck[(won+1)%3];
-    const question=more?'Bên nào có nhiều quả hơn?':'Bên nào có ít quả hơn?';
-    ask(more?'more':'less',question);
+    ask(more?'more':'less');
     choices([a,b],more?Math.max(a,b):Math.min(a,b),n=>cluster('fruits',name,n),number);
   }
   function sums() {
@@ -419,7 +414,7 @@ function playChallenge(ui,id) {
     const caption=make('span','equation',(plus?n-delta:n)+(plus?' + ':' − ')+delta+' = ?');
     row.append(group,caption);
     stage.append(row);
-    ask(plus?'plus':'minus',plus?'Có tất cả bao nhiêu bạn?':'Còn lại bao nhiêu bạn?');
+    ask(plus?'plus':'minus');
     numbers(plus?n:n-delta);
   }
   function next() {
@@ -427,7 +422,7 @@ function playChallenge(ui,id) {
     locked=false;
     mistakes=0;
     update();
-    if (['pattern','odd','shadow'].includes(id)) ask(id,challenges[id][1]);
+    if (['pattern','odd','shadow'].includes(id)) ask(id);
     ({memory,pattern,odd,missing,shadow,sequence,count,collect,compare,sums})[id]();
   }
   next();

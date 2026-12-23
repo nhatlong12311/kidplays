@@ -50,7 +50,7 @@
     player.onplaying = null;
     replay.classList.remove('speaking');
     player.onended = player.onerror = null;
-    player.pause();
+    pauseMedia(player);
     if (previous.speech) window.speechSynthesis.cancel();
     previous.cancel?.();
   }
@@ -61,13 +61,21 @@
       if (sequence !== turn || document.hidden) break;
       if (!cue.text && !effects.checked) continue;
       const pending = warmUp(cue.src);
-      if (pending) {
+      // A new Safari session needs play() in the tap itself, before an await.
+      if (pending && playerStarted) {
         await Promise.race([pending, wait(2100)]);
         if (sequence !== turn || document.hidden) break;
       }
       replay.classList.toggle('speaking', !!cue.text);
       await new Promise(resolve => {
-        let done = false, timeout;
+        let done = false, started = false, timeout;
+        function startClip() {
+          if (done || turn!==sequence || started) return;
+          started = true;
+          cue.onPlay?.(player);
+          clearTimeout(timeout);
+          timeout = setTimeout(end,turn.speech ? 12500 : playbackLimit());
+        }
         const end = () => {
           if (done) return;
           done = true;
@@ -75,7 +83,7 @@
           if (turn === sequence) {
             player.onplaying = null;
             player.onended = player.onerror = null;
-            player.pause();
+            pauseMedia(player);
             if (turn.speech) {
               turn.speech = null;
               window.speechSynthesis.cancel();
@@ -87,10 +95,11 @@
         const backup = () => {
           if (done || turn !== sequence || turn.speech) return;
           if (!cue.text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return end();
-          player.onended = player.onerror = null;
+          player.onplaying = player.onended = player.onerror = null;
           const speech = turn.speech = new SpeechSynthesisUtterance(cue.text);
           speech.lang = cue.lang || 'en-US';
           speech.rate = .86 * speed;
+          speech.onstart = startClip;
           speech.onend = finishClip;
           speech.onerror = end;
           window.speechSynthesis.speak(speech);
@@ -99,13 +108,13 @@
           if (!done && turn===sequence) cue.onComplete?.();
           end();
         }
-        player.src = clips.get(cue.src);
-        player.onplaying = cue.onPlay ? () => { if (turn===sequence) cue.onPlay(player); } : null;
-        player.playbackRate = player.defaultPlaybackRate = cue.text ? speed : 1;
-        player.onended = () => { if (player.ended) finishClip(); };
-        player.onerror = backup;
-        timeout = setTimeout(end, cue.text ? 5400 : 5900);
-        player.play().catch(backup);
+        startMedia(player, () => {
+          if (done || sequence !== turn) return;
+          player.onplaying = startClip;
+          player.onended = () => { if (player.ended) finishClip(); };
+          timeout = setTimeout(end, cue.text ? 8500 : 5900);
+          playRecording(cue.src, cue.text ? speed : 1, backup);
+        });
       });
     }
     if (sequence !== turn) return false;
@@ -213,7 +222,7 @@
     tell(...r.question).then(done=>{ if (done && r===round && !r.locked) r.afterQuestion?.(); });
   };
   el('#review-guide').onclick=()=>{
-    if (coach.checked) tell(saoLine('review'));
+    tell(saoLine('review'));
     if (motionOn()) pulse(el('#review-guide'));
   };
   replay.onclick = () => { if (round && !round.locked) ask(); };
@@ -225,7 +234,6 @@
     if (document.hidden) {
       stopReminder();
       hush();
-      if (dragging) releaseDrag();
     } else if (!play.hidden && play.classList.contains('warming-up')) {
       const remaining=game.plan.pending.filter(item=>unfinished.has(item.word));
       if (remaining.length) previewWords(remaining);
@@ -586,7 +594,7 @@
     const color = topic === 'colors';
     const question = color ? 'Find the color '+word.toLowerCase()+'!' :
       'Where '+(pluralWords.includes(word) ? 'are' : 'is')+' the '+word.toLowerCase()+'?';
-    const cue = voice('find-'+(color ? 'color-' : '')+wordSlug(word), question);
+    const cue = {src:findRecording(topic,word), text:question};
     warmUp(cue.src);
     return {topic, word, cue};
   }
@@ -726,7 +734,7 @@
       };
       dish.onpointerup=drop;
       // Synthesized clicks from touch or mouse are handled on pointerup.
-      dish.onclick=e=>{ if (!e.detail && !round.locked && !dragging) feed(dish); };
+      dish.onclick=e=>{ if (!e.detail && !e.pointerType && !round.locked && !dragging) feed(dish); };
       if (snack===answer) round.hint=()=>{
         wish.hidden=false;
         pulse(dish,'hint');
@@ -738,8 +746,9 @@
     if (round.locked || dragging || e.button!==0 || !e.isPrimary) return;
     e.preventDefault();
     const dish=e.currentTarget;
-    dish.setPointerCapture(e.pointerId);
-    dragging = {id:e.pointerId,dish,x:e.clientX,y:e.clientY,offsetX:0,offsetY:0};
+    const release=holdPointer(e,releaseDrag);
+    if (!release) return;
+    dragging = {release,id:e.pointerId,dish,x:e.clientX,y:e.clientY,offsetX:0,offsetY:0};
     dish.classList.add('lift');
     stopReminder();
   }
@@ -751,9 +760,9 @@
     d.dish.firstElementChild.style.transform='translate('+d.offsetX+'px,'+d.offsetY+'px) scale(1.12)';
   }
   function releaseDrag() {
-    const {dish,id}=dragging;
+    const {dish,release}=dragging;
     dragging=null;
-    if (dish.hasPointerCapture(id)) dish.releasePointerCapture(id);
+    release();
     dish.classList.remove('lift');
     dish.firstElementChild.style.removeProperty('transform');
   }
@@ -923,11 +932,20 @@
   // A tap works just like a successful drop for small hands.
   function draggable(piece, onRelease) {
     let drag;
+    function cancel() {
+      if (!drag) return;
+      const {release}=drag;
+      drag=null;
+      release();
+      piece.style.transform='';
+      piece.classList.remove('carrying');
+    }
     piece.onpointerdown=e=>{
       if (!e.isPrimary || e.button!==0 || round.locked || drag) return;
       e.preventDefault();
-      piece.setPointerCapture(e.pointerId);
-      drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+      const release=holdPointer(e,cancel);
+      if (!release) return;
+      drag={release,x:e.clientX,y:e.clientY,id:e.pointerId};
       piece.classList.add('carrying');
     };
     piece.onpointermove=e=>{
@@ -937,12 +955,10 @@
     piece.onpointerup=piece.onlostpointercapture=piece.onpointercancel=e=>{
       if (drag?.id!==e.pointerId) return;
       const isTap=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<25;
-      drag=null;
-      piece.style.transform='';
-      piece.classList.remove('carrying');
-      if (e.type==='pointerup' && !round.locked) onRelease(isTap ? null:e);
+      cancel();
+      if (e.type==='pointerup' && piece.isConnected && !round.locked) onRelease(isTap ? null:e);
     };
-    piece.onclick=e=>{ if (!e.detail && !round.locked) onRelease(null); };
+    piece.onclick=e=>{ if (!e.detail && !e.pointerType && !round.locked) onRelease(null); };
   }
 
   // Emotion, request, prop, response and motion are paired, so the same

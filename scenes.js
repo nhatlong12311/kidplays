@@ -88,6 +88,7 @@ function gameColorScene(index) {
       </g>
       <g class="book-harvest">
         <g ${target('leaf')}>
+          <rect x="338" y="4" width="167" height="124" rx="30" fill="transparent"/>
           <g class="book-object" stroke="${ink}" stroke-width="6">
             <path class="book-tint" d="M338 115C341 48 401 24 505 42C485 116 404 139 338 115Z"/>
             <path class="book-glaze" d="M349 115Q445 106 503 43Q476 140 349 115"/>
@@ -143,6 +144,7 @@ function gameColorScene(index) {
           </g>
         </g>
         <g ${target('flag')} transform="translate(0 -9)">
+          <rect x="298" y="14" width="170" height="130" rx="16" fill="transparent"/>
           <g class="book-object">
             <path class="book-tint" stroke="${ink}" stroke-width="6" d="M298 46C367 9 409 94 469 50L461 128C415 174 353 92 298 126Z"/>
             <path class="book-glaze" d="M299 121C354 72 409 149 460 112L458 127C403 168 356 90 299 121"/>

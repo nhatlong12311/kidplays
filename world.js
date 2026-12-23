@@ -14,14 +14,14 @@ const littlePlaces = {
     ['seashell',82,84,16,'shine']
   ]},
   home: {title:'Ngôi nhà',cover:['kitten','ball'],things:[
-    ['window',50,24,28], ['clock',88,15,18], ['refrigerator',12,48,31], ['door',88,49,29],
+    ['window',50,24,28], ['clock',88,15,18], ['refrigerator',12.5,48,31], ['door',88,49,29],
     ['lamp',29,52,16], ['piano',49,53,24], ['fan',70,54,20],
     ['train',16,81,21], ['kitten',37,81,18,'walk'], ['ball',56,84,13],
     ['teddy-bear',77,83,17]
   ]},
   city: {title:'Thành phố',cover:['bus','balloon'],things:[
     ['airplane',19,15,23,'fly'], ['balloon',50,19,19,'float'], ['helicopter',81,15,21,'fly'],
-    ['bird',27,37,11,'fly'], ['traffic-light',92,48,23],
+    ['bird',27,37,11,'fly'], ['traffic-light',91.5,48,23],
     ['bus',16,58,25,'drive'], ['car',43,61,18,'drive'], ['bicycle',69,57,16,'drive'],
     ['fire-truck',29,83,24,'drive'], ['police-car',66,84,23,'drive']
   ]},
@@ -117,7 +117,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     for (const t of tasks) clearTimeout(t);
     tasks.clear();
     hush();
-    ambience.pause();
+    pauseMedia(ambience);
     world.replaceChildren();
     world.classList.toggle('no-motion',!motionOn());
     world.classList.toggle('no-words',!labels.checked);
@@ -156,14 +156,18 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     const button=select('#world-audio');
     button.setAttribute('aria-pressed',String(music));
     button.setAttribute('aria-label',music?'Tắt âm thanh nền':'Bật âm thanh nền');
-    if(!music) return ambience.pause();
+    if(!music) return pauseMedia(ambience);
     const path=ambienceTrack(names[index]);
-    ambience.src=clips.get(path)||path;
-    ambience.play().catch(()=>{
-      if (!document.hidden && ambience.paused && button.isConnected && music) {
-        music=false;
-        bed();
-      }
+    startMedia(ambience, () => {
+      if (!music || !button.isConnected || document.hidden) return;
+      // Reuse the loaded track after switching apps or entering a mission.
+      if (ambience.getAttribute('src')!==(clips.get(path)||path)) ambience.src=clips.get(path)||path;
+      ambience.play().catch(()=>{
+        if (!document.hidden && ambience.paused && button.isConnected && music) {
+          music=false;
+          bed();
+        }
+      });
     });
   }
   // Use the lesson painting on the shelf, on the list and in the basket.
@@ -697,7 +701,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     ],{duration:3450,easing:'linear'});
     animate(vehicle,['translateY(0)','translateY(-2.5%)','translateY(0)'],235,{iterations:14});
   }
-  function pause(){ambience.pause();}
+  function pause(){pauseMedia(ambience);}
   function syncMotion(){
     if (!motionOn()) {
       stopReaction();
@@ -719,7 +723,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   window.addEventListener('pagehide',pause);
   window.addEventListener('pageshow',visibility);
   if(shopping) visit(names.indexOf('supermarket'));
-  else if(Object.hasOwn(worldMissions,missionPlace))visit(names.indexOf(missionPlace),true);
+  else if(Object.keys(worldMissions).includes(missionPlace))visit(names.indexOf(missionPlace),true);
   else map();
   return {back,close(){
     reset();

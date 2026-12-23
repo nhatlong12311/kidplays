@@ -19,6 +19,7 @@ async function sampleAll() {
   const pending = new Map();
   player.play = async () => {};
   Object.defineProperty(player,'ended',{value:true});
+  Object.defineProperty(player,'readyState',{value:HTMLMediaElement.HAVE_ENOUGH_DATA});
   performance.now = () => time;
   window.requestAnimationFrame = callback => { pending.set(++nextId,callback); return nextId; };
   window.cancelAnimationFrame = id => pending.delete(id);

@@ -98,11 +98,15 @@ function prepare(){
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
+    let created=false;
     try {
+      created=!(await caches.has(cacheName));
       await prepare();
       await self.skipWaiting();
     }catch(error){
-      // A failed upgrade must never replace the last usable release.
+      // WebKit can lose entries when reusing a cache from a failed install.
+      // Discard only the incomplete cache created here, never a working copy.
+      if(created)await caches.delete(cacheName).catch(()=>{});
       await notify(self.registration.active?'update-failed':'error');
       throw error;
     }

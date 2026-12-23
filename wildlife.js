@@ -519,6 +519,7 @@ function livingWorld(field, motionOn) {
       const root=build(tile(img,style),skeletons[name]);
       const resolution=Math.min(640,Math.max(320,Math.ceil(button.clientWidth*2.4)));
       const canvas=surface(resolution),ctx=canvas.getContext('2d');
+      if (!ctx) { release(root); return; }
       const phase=((name.length*29+name.charCodeAt(1)*11)%43)/7;
       const actor={name,root,canvas,ctx,phase,piece,tapped:-100,eat:false};
       cast.set(button,actor);
@@ -529,6 +530,7 @@ function livingWorld(field, motionOn) {
       render(ctx,root,pose(actor,0));
       if (!frame) frame=requestAnimationFrame(tick);
     }catch(error){
+      remove(button);
       // Leave the still illustration in place on browsers without canvas support.
       console.warn('Animal illustration:',name,error);
     }
