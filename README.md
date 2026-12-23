@@ -49,7 +49,9 @@ Khi tìm đủ ba loại trái cây, bé có thể chọn **Đi chợ** để ng
 
 **Trốn tìm** có 34 con vật để bé tìm theo âm thanh. **Cho thú ăn** có 12 món để bé chạm hoặc kéo đến miệng con vật. **Ghép hình** có 12 hình dạng gắn với đồ vật quen thuộc.
 
-Trong **Bé chơi → Thế giới tí hon**, bé có thể khám phá 64 chi tiết ở sáu địa điểm. Thử chạm vào đàn vật nuôi, cho bò ăn cỏ khô, làm trứng nở hoặc chạm vào cá heo. Nút loa phát lại đúng đoạn vừa nghe. Nốt nhạc bật hoặc tắt âm thanh nền. Ngôi sao gợi ý một vật để khám phá. Bé có thể rời một địa điểm rồi quay lại mà vẫn giữ số vật đã tìm được trong lần mở trang đó.
+Trong **Bé chơi → Thế giới tí hon**, mỗi chi tiết trong số 64 con vật và đồ vật ở sáu địa điểm có **3 lượt tương tác**. Thử chạm vào cá heo để xem cá bơi, tung bóng rồi lộn vòng. Chạm vào rương kho báu để thấy tiền vàng, viên kim cương rồi chiếc chìa khóa. Lần chạm thứ tư quay về hiệu ứng đầu tiên.
+
+Mỗi chi tiết nhớ lượt riêng khi bé chuyển cảnh hoặc về bản đồ. Đèn giao thông và trứng khủng long cũng giữ nguyên trạng thái khi bé quay lại. Đồ trong siêu thị vẫn vào giỏ và được đếm ở từng lượt. Nút loa phát lại âm thanh, nốt nhạc bật hoặc tắt âm thanh nền và ngôi sao gợi ý một vật để khám phá. Các nút này không làm đổi lượt. Khi bé thoát về **Bé chơi** rồi vào lại, hiệu ứng bắt đầu ở lượt đầu tiên. Số vật đã tìm được vẫn được giữ trong lần mở trang đó.
 
 ### Góc bố mẹ
 
@@ -119,6 +121,8 @@ Giữ máy chủ cục bộ đang chạy. Dùng Playwright để kiểm tra thao
 ```sh
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium webkit
+ENGINE=webkit node tests/world-actions.cjs
+ENGINE=chromium node tests/world-actions.cjs
 ENGINE=webkit ORIENTATION=portrait node tests/world.cjs
 ENGINE=chromium ORIENTATION=landscape node tests/world.cjs
 ```

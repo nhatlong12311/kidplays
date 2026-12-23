@@ -65,6 +65,15 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   const beds={farm:'outdoors-loop',ocean:'ocean-loop',dinosaurs:'seaside-loop'};
   const ambienceTrack=id=>sound(beds[id]||'bed-'+id).src;
   const voiceName=id=>id==='kitten'?'cat':id;
+  // The map can be revisited without losing a turn. Butterflies in the two
+  // different places, and their counterparts in lessons, all have separate cycles.
+  const turns=new Map();
+  let sign=0, eggStage=0;
+  let endReaction;
+  function stopReaction() {
+    endReaction?.();
+    endReaction=null;
+  }
   const variants={};
   const fxFor=(id,type,button)=>{
     const takes=animalRecordings[id];
@@ -85,7 +94,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   const countWords='zero one two three four five six seven eight nine ten'.split(' ');
   const ambience=new Audio();
   ambience.loop=true;
-  let music=effects.checked, index=-1, board, seen, phrase, hintTimer, total, sign, life;
+  let music=effects.checked, index=-1, board, seen, phrase, hintTimer, total, life;
   const tasks=new Set();
   const later=(fn,ms)=>{
     const t=setTimeout(()=>{tasks.delete(t);fn();},ms);
@@ -93,6 +102,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     return t;
   };
   function reset() {
+    stopReaction();
     life?.close();
     life=null;
     for (const t of tasks) clearTimeout(t);
@@ -195,11 +205,20 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     select('#world-word').textContent=phrase[0].text;
     tell(...feedback,sound('checkout'),...phrase);
   }
+  // These two sequences are also part of the scene itself. Restore the egg
+  // and signal when returning, even if the child explored without animation.
+  function showEgg(button) {
+    const name=eggStage===2 ? 'baby-dinosaur' : 'egg';
+    button.classList.toggle('cracked',eggStage>0);
+    button.classList.toggle('hatched',eggStage===2);
+    button.setAttribute('aria-label',label(name));
+    button.innerHTML=toyArt(name);
+    return name;
+  }
   function visit(i) {
     reset();
     index=(i+names.length)%names.length;
     total=0;
-    sign=0;
     const id=names[index], scene=littlePlaces[id];
     if(!shopping){
       if(!worldDiscoveries.has(id)) worldDiscoveries.set(id,new Set());
@@ -251,9 +270,10 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
       button.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;--phase:-'+(x%7)*.63+'s';
       button.lang='en';
       button.setAttribute('aria-label',label(voiceName(name)));
-      button.innerHTML=sceneArt(name);
+      if(name==='egg') showEgg(button);
+      else button.innerHTML=sceneArt(name);
       button.onclick=()=>activate(button,name,type);
-      if(name==='traffic-light') button.dataset.signal='0';
+      if(name==='traffic-light') button.dataset.signal=board.dataset.signal=sign;
       board.append(button);
       warmUp(spoken(voiceName(name)).src);
       if(effects.checked){
@@ -261,7 +281,9 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
         for (const take of animalRecordings[name]||[]) warmUp(sound(take).src);
       }
     }
-    life=livingWorld(board,motionOn);
+    // Sample the applied preference in the animation loop. Reading the media
+    // query there can consume a change before its event reaches syncMotion.
+    life=livingWorld(board,()=>!world.classList.contains('no-motion'));
     life.sync();
     if(id==='farm') for(const n of ['chick','chick-2']) warmUp(sound(n).src);
     if (id==='supermarket') for (const n of countWords.slice(1,shopping?4:11)) warmUp(talk(n).src);
@@ -351,6 +373,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   }
   function activate(button,name,type) {
     clearTimeout(hintTimer);
+    stopReaction();
     for(const t of board.querySelectorAll('.look,.selected')) t.classList.remove('look','selected');
     button.classList.add('selected');
     button.classList.remove('acting');
@@ -359,12 +382,21 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     clearTimeout(button.rest);
     button.rest=later(()=>button.classList.remove('acting'),2250);
     if(shopping) return buy(button,name);
+    const place=names[index], key=place+'/'+name;
+    const animateTap=motionOn();
+    const turn=animateTap ? turns.get(key)||0 : 0;
+    if(animateTap) turns.set(key,(turn+1)%3);
+    button.dataset.turn=turn;
+    const reaction=turn ? worldReaction(place,name,label(voiceName(name)),turn) : null;
+    // A burst from the previous tap must not cover the next face or prop.
+    for (const part of board.querySelectorAll('.speck')) part.remove();
     const first=!seen.has(name);
     seen.add(name);
     refresh();
     const thing=n=>board.querySelector('[data-thing="'+n+'"]');
     const nameVoice=spoken(voiceName(name));
-    const cues=[nameVoice,fxFor(name,type,button)];
+    const cue=reaction?.sound ? {src:reaction.sound} : fxFor(name,type,button);
+    const cues=[nameVoice,cue];
     let animation=type==='walk'?hop:type==='drive'?null:type==='swim'?swim:rocking;
     const child=button.firstElementChild;
     if (type==='product') {
@@ -378,13 +410,17 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
       }
       animation=nod;
     } else if(type==='drive') {
-      if(sign!==2){
+      if (reaction) {
+        // Keep a car in view during the new trick, even after a green light.
+        for(const a of button.getAnimations()) a.cancel();
+        if(sign===0) cues.push(talk('red-stop','Red, stop!'));
+      } else if(sign!==2){
         const distance=sign===0?10:4;
         const pose='translateX('+distance+'%)';
         animate(child,['none',pose,'translateX(-3%)','none'],650);
         if(sign===0) cues.push(talk('red-stop','Red, stop!'));
       } else drive(button);
-      if(['fire-truck','police-car'].includes(name)) shower(button,'star',6);
+      if(!reaction && ['fire-truck','police-car'].includes(name)) shower(button,'star',6);
     }
     switch(name) {
       case 'traffic-light': {
@@ -398,26 +434,15 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
         break;
       }
       case 'egg':
-        if (!button.classList.contains('hatched')){
-          if (button.classList.contains('cracked')){
-            button.classList.add('hatched');
-            button.innerHTML=toyArt('baby-dinosaur');
-            button.setAttribute('aria-label','Baby dinosaur');
-            cues.splice(0,cues.length,sound('crack'),talk('baby-dinosaur'));
-            life.mount(button,'baby-dinosaur');
-            shower(button,'hearts');
-          } else {
-            button.classList.add('cracked');
-            cues.push(talk('crack',"It's hatching!"));
-          }
-        } else {
-          button.classList.remove('cracked','hatched');
-          button.innerHTML=toyArt('egg');
-          life.mount(button,'egg');
-          button.setAttribute('aria-label','Egg');
+        eggStage=(eggStage+1)%3;
+        life.mount(button,showEgg(button));
+        if (eggStage===1) cues.push(talk('crack',"It's hatching!"));
+        if (eggStage===2) {
+          cues.splice(0,cues.length,sound('crack'),talk('baby-dinosaur'));
+          shower(button,'hearts');
         }
         break;
-      case 'volcano':shower(button,'lava',16);break;
+      case 'volcano':if(!reaction) shower(button,'lava',16);break;
       case 'fossil':
         button.classList.toggle('dug');
         shower(button,'soil',11);
@@ -459,17 +484,18 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
         break;
       case 'train': animation=['none','translateX(80%)','none'];break;
       case 'ball': animation=['none','translateY(-77%) rotate(72deg)','none','translateY(-33%) rotate(32deg)','none'];break;
-      case 'teddy-bear':shower(button,'hearts',6);break;
-      case 'piano':animation=null;shower(button,'music',6);break;
-      case 'dolphin':case 'fish':case 'turtle':case 'octopus':case 'jellyfish':shower(button,'foam',4);break;
-      case 'bubbles':shower(button,'foam',16);cues.push(talk('pop'));animation=['scale(1)','scale(.02)','scale(.05)','scale(1)'];break;
+      case 'teddy-bear':if(!reaction) shower(button,'hearts',6);break;
+      case 'piano':animation=null;if(!reaction) shower(button,'music',6);break;
+      case 'dolphin':case 'fish':case 'turtle':case 'octopus':case 'jellyfish':if(!reaction) shower(button,'foam',4);break;
+      case 'bubbles':shower(button,'foam',reaction?4:16);cues.push(talk('pop'));animation=['scale(1)','scale(.02)','scale(.05)','scale(1)'];break;
       case 'crab':animation=['none','translateX(-45%)','translateX(45%)','none'];break;
-      case 'starfish':shower(button,'foam',3);break;
-      case 'treasure':shower(button,'coin',18);break;
-      case 'seashell':case 'sun':shower(button);break;
+      case 'starfish':if(!reaction) shower(button,'foam',3);break;
+      case 'treasure':shower(button,'coin',reaction?4:18);break;
+      case 'seashell':case 'sun':if(!reaction) shower(button);break;
       case 'windmill':button.classList.toggle('fast');animation=null;break;
       case 'tractor':animation=['none','translateX(22%)','none'];break;
       case 'bird':case 'butterfly':
+        if(reaction) break;
         animation=null;
         animate(child,['none','translate(12%,-28%) rotate(-12deg)','translate(45%,-35%) rotate(4deg)',
           'translate(70%,-18%) scaleX(-1)','translate(32%,-4%) scaleX(-1)','translate(0,4%) scaleX(-1)','none'],2200);
@@ -481,10 +507,11 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
         if(total>0) cues.push(talk(countWords[total]));
         cues.push(sound('checkout'),talk('shopping-done','All done!'));
         emptyBasket(button);
-        shower(button,'coin');
+        if(!reaction) shower(button,'coin');
         break;
     }
-    if (!life.respond(button) && animation && child?.isConnected) animate(child,animation);
+    if (reaction) endReaction=playWorldReaction(button,reaction,life,stopReaction);
+    else if (!life.respond(button) && animation && child?.isConnected) animate(child,animation);
     if (first && seen.size===littlePlaces[names[index]].things.length) {
       shower(button,'star',16);
       cues.push(effect('game-win'));
@@ -506,6 +533,13 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   }
   function pause(){ambience.pause();}
   function syncMotion(){
+    if (!motionOn()) {
+      stopReaction();
+      for (const part of world.querySelectorAll('.speck,.parcel')) part.remove();
+      for (const animation of world.getAnimations({subtree:true})) {
+        if (!animation.animationName) animation.cancel();
+      }
+    }
     world.classList.toggle('no-motion',!motionOn());
     life?.sync();
   }

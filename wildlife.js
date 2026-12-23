@@ -477,6 +477,14 @@ function livingWorld(field, motionOn) {
     for(const [b,a] of cast){
       if(!field.contains(a.canvas)){remove(b);continue;}
       const p=pose(a,t), c=a.ctx;
+      if(a.gesture){
+        // Ease from the idle pose into the requested joints and back. Leave
+        // other joints free to blink, breathe or follow the animal's call.
+        const {joints,weight}=a.gesture;
+        for(const key in joints){
+          p[key]=(1-weight)*(p[key]||0)+weight*joints[key];
+        }
+      }
       c.setTransform(1,0,0,1,0,0);
       c.clearRect(0,0,a.canvas.width,a.canvas.height);
       const ratio=a.canvas.width/480;
@@ -532,6 +540,10 @@ function livingWorld(field, motionOn) {
     a.eat=eat;
     return true;
   }
+  function gesture(button,joints,weight) {
+    const actor=cast.get(button);
+    if(actor) actor.gesture=joints ? {joints:{x:0,y:0,roll:0,...joints},weight} : null;
+  }
   function voice(button,media,levels){
     const beak=button.querySelector('.beak');
     if(beak && motionOn()){
@@ -563,5 +575,5 @@ function livingWorld(field, motionOn) {
     for(const b of cast.keys())remove(b);
     sheets.clear();
   }
-  return {sync,mount,respond,voice,close};
+  return {sync,mount,respond,gesture,voice,close};
 }
