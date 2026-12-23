@@ -63,6 +63,15 @@
   grid-template-columns:repeat(2,minmax(0,1fr));
   grid-template-rows:repeat(2,minmax(0,1fr));
 }
+/* On tall portrait cards a height-based square can cut off the animal.
+   Keep both its sprite and the animation canvas inside the available width. */
+#lessons .cards.four .card { container-type:inline-size; flex-direction:column; }
+#lessons .cards.four .picture {
+  max-width:96%;
+  max-height:min(40vw,95%);
+  max-height:min(96cqw,95%);
+}
+#lessons .cards.four .caption { flex-direction:row; width:auto; }
 .find-pack.pack-2 { grid-template: minmax(0,1fr) / repeat(2,minmax(0,1fr)); height:min(100%,60vw); }
 .less-likely { opacity:.56; }
 .level-option { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:18px; }

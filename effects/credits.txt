@@ -86,3 +86,11 @@ frog.mp3 — “Croaking 2x” by snottyboy, via SoundBible.
   CC BY 3.0 • https://creativecommons.org/licenses/by/3.0/
 
 The motorcycle, ambulance, taxi, excavator, sailboat, rocket, dump-truck, scooter and bulldozer effects were synthesized for TinyTalk.
+
+TinyTalk Vietnamese voice prompts (voice/sao-*.mp3)
+Synthesized with Piper vi_VN-vais1000-medium, volume balanced and encoded as MP3.
+https://huggingface.co/rhasspy/piper-voices/blob/main/vi/vi_VN/vais1000/medium/MODEL_CARD
+Training data: VAIS-1000, Truong Do, IEEE DataPort, 2017.
+https://doi.org/10.21227/H2B887
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/

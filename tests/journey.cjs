@@ -127,6 +127,16 @@ async function run(browser) {
   await $('#level').selectOption('start');
   await tap('dialog .close');
   assert.equal((await cards()).length,4);
+  for (const [width,height] of [[768,1024],[390,844]]) {
+    await page.setViewportSize({width,height});
+    const fits=await $('.cards .card').evaluateAll(tiles=>tiles.every(tile=>{
+      const card=tile.getBoundingClientRect();
+      const toy=tile.querySelector('.toy').getBoundingClientRect();
+      return toy.width>0 && toy.left>=card.left && toy.right<=card.right &&
+        toy.top>=card.top && toy.bottom<=tile.querySelector('.caption').getBoundingClientRect().top+1;
+    }));
+    assert(fits,'Clipped beginner card at '+width+'px');
+  }
   await tap('#play-set');
   await board(0);
   assert.equal(await options.count(),2);
