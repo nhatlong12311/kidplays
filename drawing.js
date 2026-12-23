@@ -204,7 +204,8 @@
     }
   }).observe(paper);
   open.addEventListener('click', () => {
-    screens.enter(leaveDrawing);
+    const fromPark=startView.enter(leaveDrawing);
+    close.setAttribute('aria-label',fromPark?'Trang chủ':'Quay lại học');
     stopAudio();
     message.hidden = true;
     lessons.hidden = true;

@@ -80,6 +80,7 @@ async function run(browser, view) {
   page.on('response',r=>{if (r.status()>=400) errors.push(r.status()+' '+r.url());});
   page.setDefaultTimeout(12000);
   await page.goto(base);
+  await page.locator('#park-learn').tap();
   const bank = await page.evaluate(()=>lessonBank);
   assert.deepEqual(Object.keys(bank).sort(), ['animals','body','colors','fruits','shapes','things','vehicles']);
   // Use the initial animals screen as the first draw, regardless of bank order.
@@ -112,6 +113,7 @@ async function run(browser, view) {
   const before = await readGrid(page,'animals');
   assert.deepEqual(before,hands.animals,'Changing topics lost the current hand');
   await page.reload();
+  await page.locator('#park-learn').tap();
   assert.deepEqual(await readGrid(page,'animals'),before,'Reload shuffled the cards');
   assert.deepEqual(errors,[]);
   console.log(engine,view,'PASS:',Object.values(bank).flat().length,'cards,',count,'audio clips');

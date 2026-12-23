@@ -11,6 +11,7 @@ async function run(browser) {
   page.on('response',r=>{ if (r.status()>=400) errors.push(r.status()+' '+r.url()); });
   page.setDefaultTimeout(15000);
   await page.goto(base);
+  await page.locator('#park-learn').tap();
   const $=selector=>page.locator(selector);
   const tap=selector=>$(selector).tap();
   const words=selector=>$(selector).evaluateAll(nodes=>nodes.map(n=>n.dataset.word));

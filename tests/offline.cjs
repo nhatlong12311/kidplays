@@ -69,6 +69,36 @@ async function exercise(page) {
     await page.waitForFunction(([event,hash])=>qa[event].includes(hash), [kind,assets[file]])
       .catch(error=>{ throw Error(file+' never reached '+kind, {cause:error}); });
   }
+  // No visit to these activities before the server was stopped.
+  await tap('#park-think');
+  await tap('[data-mode=memory]');
+  await hear('voice/park-memory.mp3');
+  await tap('#activity-back');
+  await page.locator('.challenge-menu').waitFor();
+  await tap('#activity-back');
+  await tap('#park-math');
+  await tap('[data-mode=count]');
+  await page.locator('.count-item').first().tap();
+  await hear('talk/one.mp3');
+  await tap('#activity-back');
+  await page.locator('.challenge-menu').waitFor();
+  await tap('#activity-back');
+  await tap('#park-pet');
+  await tap('[data-friend=Panda]');
+  await tap('[data-care=brush]');
+  await hear('voice/park-brush.mp3');
+  await tap('#activity-back');
+  await tap('#park-books');
+  await tap('.book-cover[data-book=rabbit]');
+  await hear('voice/park-rabbit-0-vi.mp3');
+  await hear('voice/park-rabbit-0-en.mp3');
+  await tap('.story-spot');
+  await tap('.book-actions .primary');
+  await page.locator('[data-page="1"]').waitFor();
+  await tap('#activity-back');
+  await page.locator('.library').waitFor();
+  await tap('#activity-back');
+  await tap('#park-learn');
   await tap('.topic[data-topic=vehicles]');
   const car = '.card[aria-label="Car"]';
   for (let i=0; i<2 && !await page.locator(car).count(); i++) await tap('#change-set');
@@ -175,11 +205,11 @@ async function main() {
     for (const suffix of ['', 'index.html?offline=1']) {
       const page = await context.newPage();
       const response = await page.goto(new URL(suffix,base).href);
+      await page.locator('#park-learn').waitFor();
       assert(response?.ok(), 'Offline navigation failed for '+suffix);
       if (engine==='chromium') assert(response.fromServiceWorker(),'Navigation did not use service worker');
       assert(await page.evaluate(()=>!!navigator.serviceWorker.controller));
       if (engine==='chromium') assert(await page.evaluate(()=>!navigator.onLine));
-      await page.locator('.card').first().waitFor();
       if (!suffix) await exercise(page);
       else {
         // Safari can probe the first two bytes before requesting the full clip.
@@ -201,7 +231,7 @@ async function main() {
       await page.close();
     }
     assert.deepEqual(errors,[]);
-    console.log(engine,'offline PASS: two cold starts, lessons, drawing, eight games,',audioCount,'MP3s,',Object.keys(assets).length,'assets checked');
+    console.log(engine,'offline PASS: two cold starts, playground, math, logic, pets, bilingual audio, lessons, drawing, eight games,',audioCount,'MP3s,',Object.keys(assets).length,'assets checked');
   } finally {
     if (server?.listening) server.close();
     await browser?.close();

@@ -8,6 +8,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:3000/';
   const page=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844},serviceWorkers:'block'});
   page.setDefaultTimeout(12000);
   await page.goto(base);
+  await page.locator('#park-learn').tap();
   const $=sel=>page.locator(sel);
   const tap=sel=>$(sel).tap();
   const issues=[];

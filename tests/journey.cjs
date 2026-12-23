@@ -13,6 +13,7 @@ async function run(browser) {
   page.on('response',r=>{if (r.status()>=400) errors.push(r.status()+' '+r.url());});
   page.setDefaultTimeout(12000);
   await page.goto(base);
+  await page.locator('#park-learn').tap();
   const $ = selector=>page.locator(selector);
   const tap = selector=>$(selector).tap();
   const back = async target=>{
@@ -112,11 +113,13 @@ async function run(browser) {
   await tap('#review-guide');
   await hearSao('review');
   await tap('#finish-home');
+  await page.locator('#park-learn').tap();
   await $('#lessons').waitFor();
   assert.deepEqual(await cards(),hand);
 
   // Retain the missed word, not merely the final star count.
   await page.reload();
+  await page.locator('#park-learn').tap();
   await tap('.settings');
   assert.equal(await $('#level').inputValue(),'auto');
   const totals = () => $('#parent-progress .totals strong').allTextContents();
@@ -144,6 +147,7 @@ async function run(browser) {
   assert.equal(await $('.find-pack .hint').getAttribute('data-word'),await answer());
   await back('#lessons');
   await page.reload();
+  await page.locator('#park-learn').tap();
   assert.equal((await cards()).length,4);
   await tap('.settings');
   assert.equal(await $('#level').inputValue(),'start');

@@ -41,7 +41,8 @@ const learningProgress = (() => {
     return Array.from(new Set([...practice,...due]));
   }
   function updateBadge() {
-    document.querySelector('#open-today')?.classList.toggle('due',dueList().length>0);
+    const due=dueList().length>0;
+    for (const tile of document.querySelectorAll('#open-today,#park-today')) tile.classList.toggle('due',due);
   }
   function collect(slug) {
     const id=animalBySlug.get(slug);

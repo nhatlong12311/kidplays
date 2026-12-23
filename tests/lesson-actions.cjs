@@ -100,6 +100,7 @@ async function sampleAll() {
     const errors = [];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(base);
+    await page.locator('#park-learn').tap();
     const {count,failures} = await page.evaluate(sampleAll);
     assert.equal(count,136);
     assert.deepEqual(errors,[]);

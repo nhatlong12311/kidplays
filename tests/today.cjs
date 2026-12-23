@@ -19,6 +19,7 @@ async function run(browser) {
     };
   });
   await page.goto(base);
+  await page.locator('#park-learn').tap();
   const $=s=>page.locator(s);
   const tap=s=>$(s).tap();
   const words=()=>$('#today-cards button').evaluateAll(tiles=>tiles.map(el=>el.dataset.word));
@@ -32,6 +33,7 @@ async function run(browser) {
   await tap('#today-cards button[data-word=cat]');
   await page.waitForFunction(()=>document.querySelector('#album-count').textContent.startsWith('1 /'));
   await page.reload();
+  await page.locator('#park-learn').tap();
   await tap('#open-today');
   assert.deepEqual(await words(),first);
   await tap('#say-together');

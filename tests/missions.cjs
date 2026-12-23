@@ -19,6 +19,7 @@ async function run(browser){
   page.on('pageerror',e=>issues.push(e.message));
   page.on('response',r=>{ if(r.status()>=400)issues.push(r.url()); });
   await page.goto(url);
+  await page.locator('#park-learn').tap();
   const $=s=>page.locator(s);
   const tap=s=>$(s).tap();
   const item=id=>'[data-thing="'+id+'"]';

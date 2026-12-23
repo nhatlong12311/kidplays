@@ -10,6 +10,7 @@ async function run(browser) {
   page.on('pageerror',error=>errors.push(error.message));
   page.setDefaultTimeout(12000);
   await page.goto(base);
+  await page.locator('#park-learn').tap();
   const tap = selector=>page.locator(selector).tap();
   const rabbit = page.locator('.card[data-word=rabbit]');
   const hands = await page.evaluate(()=>Math.ceil(lessonBank.animals.length/grid.children.length));

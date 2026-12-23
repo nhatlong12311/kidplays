@@ -65,6 +65,7 @@ async function run(browser, view) {
   page.on('response',r=>{if (r.status()>=400) errors.push(r.status()+' '+r.url());});
   page.setDefaultTimeout(12000);
   await page.goto(base);
+  await page.locator('#park-learn').tap();
   const bank = await page.evaluate(()=>lessonBank);
   const files = Object.entries(bank).flatMap(([id,words])=>words.map(word=>promptFile(id,slug(word))));
   assert.equal(new Set(files).size, files.length);
