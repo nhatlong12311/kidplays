@@ -357,8 +357,14 @@ const screens = (() => {
   let useHistory = true;
   const state = () => ({tinyTalkDepth: stack.length});
   try { history.replaceState(state(), ''); } catch { useHistory = false; }
+  let onRoot;
   function leaveTo(depth) {
     while (stack.length > depth) stack.pop()();
+    if (!stack.length && onRoot) {
+      const done=onRoot;
+      onRoot=null;
+      done();
+    }
   }
   window.addEventListener('popstate', e => {
     if (!useHistory) return;
@@ -376,5 +382,10 @@ const screens = (() => {
     if (useHistory) history.go(-steps);
     else leaveTo(stack.length - steps);
   }
-  return {enter, back, home: () => back(stack.length)};
+  function home(done) {
+    if (!stack.length) return done?.();
+    onRoot=done;
+    back(stack.length);
+  }
+  return {enter, back, home};
 })();

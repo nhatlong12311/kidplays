@@ -11,6 +11,7 @@ const url=process.env.TEST_URL||'http://127.0.0.1:3000/';
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(url);
+    await page.locator('#park-learn').tap();
     const $=s=>page.locator(s);
     const tap=s=>$(s).tap();
     const board=async step=>{
@@ -50,8 +51,10 @@ const url=process.env.TEST_URL||'http://127.0.0.1:3000/';
     await select(third);
     await $('#game-finish').waitFor();
     await tap('#finish-home');
+    await page.locator('#park-learn').tap();
     await $('#lessons').waitFor();
     await page.reload();
+    await page.locator('#park-learn').tap();
     await tap('.settings');
     assert.equal(await $('#found-total').innerText(),'1');
     await tap('#recent-results summary');

@@ -164,9 +164,15 @@
   function playLesson(plan) {
     stopAudio();
     message.hidden = lessons.hidden = true;
-    screens.enter(home);
+    const fromPark=startView.enter(home);
     start('find',plan);
+    if (fromPark) {
+      const back=el('#game-back');
+      back.querySelector('span').textContent='Trang chủ';
+      back.setAttribute('aria-label','Trang chủ');
+    }
   }
+  attachPlayground({tell,hush});
   attachToday({tell,hush,playDaily(plan,returnToPlan) {
     screens.enter(()=>{
       clearStage();
@@ -186,7 +192,13 @@
     playLesson(plan);
   };
   el('#play-set').onclick = () => playLesson(lessonPlan());
-  el('#open-games').onclick = () => { screens.enter(home); menuPage(); };
+  el('#open-games').onclick = () => {
+    const fromPark=startView.enter(home);
+    const back=el('#games-home');
+    back.querySelector('span').textContent=fromPark?'Trang chủ':'Bé học';
+    back.setAttribute('aria-label',fromPark?'Trang chủ':'Quay lại học');
+    menuPage();
+  };
   el('#games-home').onclick = el('#game-back').onclick = () => screens.back();
   menu.querySelectorAll('[data-game]').forEach(button => button.onclick = () => {
     screens.enter(menuPage);
@@ -529,7 +541,7 @@
   }
   shop.onclick=()=>visitFromReview(shop,{shoppingList:game.reviews.map(r=>r.targetWord.word)});
   expedition.onclick=()=>visitFromReview(expedition,{missionPlace:expedition.dataset.mission});
-  el('#finish-home').onclick=()=>screens.home();
+  el('#finish-home').onclick=startView.goHome;
   el('#play-again').onclick=()=>{
     if (game.plan) {
       // Let the child revisit tricky words before changing the set.

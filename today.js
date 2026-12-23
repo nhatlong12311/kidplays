@@ -94,7 +94,7 @@ function attachToday({tell,hush,playDaily}) {
     stopAudio();
     daily=learningProgress.plan(true);
     lessons.hidden=true;
-    screens.enter(()=>{
+    startView.enter(()=>{
       cancel();
       today.hidden=true;
       lessons.hidden=false;
@@ -133,7 +133,7 @@ function attachToday({tell,hush,playDaily}) {
       if ([...grid.children].some(tile=>!known.has(tile.dataset.word))) break;
       chooseTopic(button,'next');
     }
-    screens.home();
+    screens.home(startView.learn);
   };
   document.addEventListener('keydown',e=>{
     if (e.key==='Escape' && !today.hidden) screens.back();

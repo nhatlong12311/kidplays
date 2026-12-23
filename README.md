@@ -1,14 +1,53 @@
 # TinyTalk · Bé học tiếng Anh
 
-TinyTalk là ứng dụng web dành cho trẻ nhỏ trên iPad. Bé chạm vào hình để nghe từ tiếng Anh, vẽ trên trang trắng hoặc chọn một trong tám trò chơi. Ứng dụng dùng HTML, CSS và JavaScript thuần. Hình, phông chữ và âm thanh đều nằm trong kho.
+TinyTalk là ứng dụng web dành cho trẻ nhỏ trên iPad. Bé có thể nghe tiếng Anh, vẽ, luyện trí nhớ, làm toán, chăm sóc bạn nhỏ và nghe truyện tương tác. Ứng dụng dùng HTML, CSS và JavaScript thuần. Hình, phông chữ và âm thanh đều nằm trong kho.
 
 ## Chơi ngoại tuyến trên iPad
 
 1. Mở [TinyTalk](https://nhatlong12311.github.io/kidplays/) bằng Safari. Chọn **Chia sẻ → Thêm vào Màn hình chính**. Nếu đã có biểu tượng, dùng lại biểu tượng đó.
 2. Khi còn Wi-Fi, **mở TinyTalk từ biểu tượng trên Màn hình chính**. Safari và ứng dụng đã cài có thể dùng hai vùng lưu trữ riêng. Giữ ứng dụng mở trong lần tải đầu.
-3. Đợi dấu tích xanh bên cạnh bánh răng. Trong **Cài đặt** sẽ có dòng **Sẵn sàng chơi ngoại tuyến**. Bé có thể dùng cả bảy chủ đề, trang vẽ và tám trò chơi mà không phải mở thử từng mục trước.
+3. Đợi dấu tích xanh bên cạnh bánh răng. Trong **Cài đặt** sẽ có dòng **Sẵn sàng chơi ngoại tuyến**. Bé có thể mở cả tám mục, kể cả những trang truyện chưa từng xem khi có mạng.
 
-Ứng dụng tự lưu khoảng 19 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
+Ứng dụng tự lưu khoảng 24 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
+
+## Trang chủ
+
+Chạm loa để nghe Sao giới thiệu lần lượt các hình. Chạm lại để dừng hoặc chọn ngay một hoạt động. Mũi tên quay về nơi bé vừa đến, nút hình ngôi nhà ở Bé học đưa bé về trang chủ. Bánh răng mở **Cài đặt** ở cả hai màn hình. Bố mẹ có thể chọn **Mở thẳng vào Bé học** cho lần mở tiếp theo hoặc **Chọn mục hiện trên trang chủ** để ẩn bớt lối tắt. Bé học luôn hiện. Ẩn lối tắt không khóa các hoạt động có đường vào khác.
+
+**Bé học**, **Bé chơi**, **Bé vẽ** và **Hôm nay** vẫn dùng chung bộ thẻ, bản vẽ trong phiên và tiến trình đã lưu. Các mục mới không thay đổi lịch ôn từ vựng hay số vòng ba sao của phần Bé chơi.
+
+### Tư duy và Bé học toán
+
+Chạm loa để nghe yêu cầu, chạm Sao để xem gợi ý. Không có đồng hồ đếm ngược. Mỗi lượt gồm ba câu, riêng Lật thẻ kết thúc khi tìm hết các cặp. Chọn **Mới làm quen**, **Vừa sức bé** hoặc **Thử thách** trong Cài đặt để thay đổi số lựa chọn, số cặp và phạm vi đếm.
+
+| Trò | Cách chơi |
+| --- | --- |
+| Lật thẻ | Ghép 2, 3 hoặc 6 cặp. Hai thẻ khác nhau sẽ úp lại ở nguyên vị trí. |
+| Tìm quy luật | Chọn hình tiếp theo trong dãy lặp. |
+| Khác nhóm | Tìm con vật, trái cây hoặc phương tiện khác với nhóm còn lại. |
+| Biến mất | Nhớ các hình, chạm **Đã nhớ rồi** và chọn hình vừa bị che. |
+| Tìm bóng | Ghép bóng với con vật tương ứng. |
+| Nhớ thứ tự | Xem và nghe lần lượt từng hình, sau đó chạm theo đúng thứ tự. Nút loa làm mẫu lại. |
+| Bé đếm | Chạm từng bạn để nghe số tiếng Anh rồi chọn kết quả. Chạm lại một bạn chỉ đọc lại số của bạn đó. |
+| Hái táo | Chạm hoặc kéo táo vào giỏ. Có thể trả lại táo, rồi chạm **Xong** để kiểm tra. |
+| So sánh | Nghe câu hỏi và chọn nhóm có nhiều hoặc ít quả hơn. |
+| Cộng trừ | Đếm các bạn, kể cả bạn mới đến có nền xanh. Các bạn đã đi có dấu gạch chéo. |
+
+Ba mức toán sử dụng các số từ 1 đến 3, 5 hoặc 10. Bé có thể chạm từng bạn còn lại trong phép tính để đếm.
+
+### Bạn nhỏ
+
+Chọn Cún Bông, Mèo Mít, Thỏ Mây, Gấu Trúc hoặc Khủng Long Đậu. Chạm vào bạn để vuốt ve, hoặc chọn thức ăn, xà phòng, bàn chải, bóng, mũ và mặt trăng. Chạm vào bạn đang ngủ để đánh thức. **Đổi cảnh** đưa bạn ra vườn, đi biển rồi trở về phòng. **Đổi bạn** cho phép chọn lại. Bạn được chọn xuất hiện trên ô **Bạn nhỏ** và cùng bé ăn mừng khi hoàn thành trò tư duy, toán hoặc đọc hết truyện. Mỗi bạn nhớ phụ kiện, địa điểm và trạng thái ngủ riêng, không bị đói hay mất điểm khi bé nghỉ chơi.
+
+### Kể chuyện
+
+Chọn **Tiếng Việt**, **Song ngữ** hoặc **English** trước hoặc trong khi đọc. Mỗi truyện có bốn trang với tranh, lời kể và câu hỏi. Chạm một dòng để nghe lại riêng dòng đó, chạm loa để nghe cả trang. Chạm vào chi tiết trong tranh để mở nút **Tiếp**. Nếu cần, chạm Sao để xem vị trí. Mũi tên cạnh số trang lùi một trang, mũi tên phía trên trở về kệ sách.
+
+- **Bữa trưa của Thỏ** kể về việc chia sẻ. Bé tìm giỏ, theo bướm, đếm cà rốt và gặp Sóc.
+- **Lời ru của biển** đưa bé theo Rùa con bơi về nhà nhờ Cua Đỏ và hai bạn sứa.
+- **Cánh diều của Mai** kể chuyện Cún và chim xanh giúp Mai tìm lại diều.
+
+Khi rời truyện, TinyTalk lưu số trang hiện tại. Chạm **Kết thúc** để đánh dấu đã đọc và sẵn sàng đọc lại từ đầu. Thông tin lưu trên trình duyệt đang dùng trong các khóa riêng `tinytalk.stories.v1`, `tinytalk.companions.v1`, `tinytalk.hiddenTiles` và `tinytalk.startLessons`. Nếu thiết bị chặn lưu trữ, bé vẫn chơi được trong phiên hiện tại. Không cần tài khoản, camera hay micro.
 
 ## Chạy trên máy
 
@@ -136,6 +175,17 @@ for engine in chromium webkit; do
   done
 done
 ```
+
+## Kiểm tra trang chủ và bốn mục mới
+
+Với máy chủ đang chạy, các lệnh dưới đây kiểm tra lối tắt, cả mười trò, thay đổi và lưu thú cưng, ba truyện, lời kể, nút quay lại và tùy chọn mở trang. Có thể đặt `CHROMIUM_PATH` hoặc `WEBKIT_PATH` để chọn trình duyệt khác.
+
+```sh
+ENGINE=chromium node tests/playground.cjs
+ENGINE=webkit node tests/playground.cjs
+```
+
+`playground.js` quản lý điều hướng, hẹn giờ và giọng đọc chung. `challenges.js`, `companion.js` và `stories.js` chứa nội dung từng phần. Các tệp `voice/park-*.mp3` dùng cùng giọng Piper tiếng Việt và Kokoro tiếng Anh nêu trên. Tranh mới trong `art/` được tạo cho TinyTalk và mã hóa WebP. Khi thêm truyện, kiểm tra khung ảnh, vùng chạm và lời kể ở cả hai chiều màn hình trước khi đóng gói lại.
 
 ## Kiểm tra Thế giới tí hon
 

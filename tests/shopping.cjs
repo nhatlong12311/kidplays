@@ -13,6 +13,7 @@ async function run(browser) {
   page.on('response',r=>{if(r.status()>=400) issues.push(r.status()+' '+r.url());});
   page.setDefaultTimeout(15000);
   await page.goto(base);
+  await page.locator('#park-learn').tap();
   const $=s=>page.locator(s);
   const tap=s=>$(s).tap();
   // Observe actual recorded audio, including clips played through local blob URLs.
@@ -72,6 +73,7 @@ async function run(browser) {
   assert.equal(await $('#game-finish [data-review]').count(),3);
   assert.equal(await $('#little-world .thing').count(),0);
   await tap('#finish-home');
+  await page.locator('#park-learn').tap();
   await $('#lessons').waitFor();
   assert.deepEqual(issues,[]);
   console.log(engine,'PASS: three reviewed fruits, shopping requests, retry, basket and return');

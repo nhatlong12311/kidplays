@@ -14,6 +14,7 @@ async function run(browser, view) {
   page.on('response',r=>{if (r.status()>=400) errors.push(r.status()+' '+r.url());});
   page.setDefaultTimeout(15000);
   await page.goto(base);
+  await page.locator('#park-learn').tap();
   await page.evaluate(()=>{
     window.prompts = [];
     window.recordings = [];

@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="world.css">
     <link rel="stylesheet" href="journey.css">
     <link rel="stylesheet" href="today.css">
+    <link rel="stylesheet" href="playground.css">
     <script src="wildlife.js" defer></script>
     <script src="pet-actions.js" defer></script>
     <script src="forest-actions.js" defer></script>
@@ -48,6 +49,10 @@
     <script src="world-actions.js" defer></script>
     <script src="world.js" defer></script>
     <script src="today.js" defer></script>
+    <script src="playground.js" defer></script>
+    <script src="challenges.js" defer></script>
+    <script src="companion.js" defer></script>
+    <script src="stories.js" defer></script>
     <script src="games.js" defer></script>
     <script src="offline.js" defer></script>
   </head>
@@ -121,10 +126,39 @@
       <svg><use href="#glow"/></svg><svg><use href="#glow"/></svg>
     </div>
 
-    <main id="lessons">
-      <div id="offline-flash" hidden></div>
+    <div id="offline-flash" hidden></div>
+    <section id="playground" aria-label="Trang chủ TinyTalk" hidden>
+      <div class="park-top">
+        <button id="park-guide" type="button" class="circle" aria-label="Nghe Sao giới thiệu"><svg aria-hidden="true"><use href="#speaker"/></svg></button>
+        <h1><img draggable="false" src="art/brand.svg" alt="TinyTalk"></h1>
+        <div id="park-tools"></div>
+      </div>
+      <div class="park-grid">
+        <button type="button" id="park-learn"><span>Bé học</span></button>
+        <button type="button" id="park-games"><span>Bé chơi</span></button>
+        <button type="button" id="park-draw"><span>Bé vẽ</span></button>
+        <button type="button" id="park-today"><span>Hôm nay</span></button>
+        <button type="button" id="park-think"><span>Tư duy</span></button>
+        <button type="button" id="park-math"><span>Bé học toán</span></button>
+        <button type="button" id="park-pet"><span>Bạn nhỏ</span></button>
+        <button type="button" id="park-books"><span>Kể chuyện</span></button>
+      </div>
+    </section>
+    <section id="activity" aria-labelledby="activity-title" hidden>
+      <div class="park-top">
+        <button type="button" class="circle" id="activity-back" aria-label="Quay lại"><svg aria-hidden="true"><use href="#go-back"/></svg></button>
+        <h2 id="activity-title" tabindex="-1"></h2>
+        <button type="button" class="circle" id="activity-sound" aria-label="Nghe lại"><svg aria-hidden="true"><use href="#speaker"/></svg></button>
+      </div>
+      <div id="activity-body"></div>
+    </section>
+
+    <main id="lessons" hidden>
       <header>
         <div class="lesson-actions">
+          <button type="button" id="lesson-home" class="circle" aria-label="Trang chủ">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15 16 3l14 12M6 13v15h7v-9h6v9h7V13" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          </button>
           <button type="button" id="open-games" class="art-btn" aria-label="Bé chơi">
             <svg aria-hidden="true"><use href="#gamepad"/></svg><span>Bé chơi</span>
           </button>
@@ -423,6 +457,11 @@
           <label><input type="radio" name="rate" value="1" checked><span>Bình thường</span></label>
         </div>
       </fieldset>
+      <details id="park-options" class="credits">
+        <summary>Chọn mục hiện trên trang chủ</summary>
+        <div id="park-choices"></div>
+      </details>
+      <label class="option">Mở thẳng vào Bé học<input type="checkbox" id="start-lessons" role="switch"></label>
       <label class="option">Hiệu ứng âm thanh<input type="checkbox" id="effects" role="switch" checked></label>
       <label class="option">Chuyển động<input type="checkbox" id="motion" role="switch" checked></label>
       <label class="option">Lời nhắc của Sao<input type="checkbox" id="coach" role="switch" checked></label>

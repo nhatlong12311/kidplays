@@ -186,6 +186,7 @@ async function run(browser,tag,orientation){
   }
   try{
     await page.goto(base,{waitUntil:'networkidle',timeout:30000});
+    await page.locator('#park-learn').tap();
     await page.evaluate(()=>document.fonts.ready);
     await $('#open-games').tap();
     await $('[data-game=world]').tap();

@@ -123,6 +123,7 @@ async function samplePlaces() {
       };
     });
     await page.goto(base);
+    await page.locator('#park-learn').tap();
     const press = selector => page.locator(selector).press('Enter');
     const sun = page.locator('.thing[data-thing=sun]');
     const action = page.locator('canvas.world-action');
