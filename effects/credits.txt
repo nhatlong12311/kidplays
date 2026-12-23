@@ -87,10 +87,14 @@ frog.mp3 — “Croaking 2x” by snottyboy, via SoundBible.
 
 The motorcycle, ambulance, taxi, excavator, sailboat, rocket, dump-truck, scooter and bulldozer effects were synthesized for TinyTalk.
 
-TinyTalk Vietnamese voice prompts (voice/sao-*.mp3)
-Synthesized with Piper vi_VN-vais1000-medium, volume balanced and encoded as MP3.
-https://huggingface.co/rhasspy/piper-voices/blob/main/vi/vi_VN/vais1000/medium/MODEL_CARD
-Training data: VAIS-1000, Truong Do, IEEE DataPort, 2017.
-https://doi.org/10.21227/H2B887
-Creative Commons Attribution 4.0 International (CC BY 4.0)
-https://creativecommons.org/licenses/by/4.0/
+TinyTalk Vietnamese narration and stories (voice/sao-*, voice/park-*)
+Synthesized with VieNeu-TTS v3 Turbo, using the built-in voices Mỹ Duyên
+(southern Vietnamese) and Ngọc Linh (northern Vietnamese). Volume balanced
+and encoded as MP3.
+https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo
+Model license Apache 2.0 • https://www.apache.org/licenses/LICENSE-2.0
+
+TinyTalk English narration and stories
+Synthesized with Kokoro-82M v1.0, voices af_heart and af_bella.
+https://huggingface.co/hexgrad/Kokoro-82M
+Model license Apache 2.0 • https://www.apache.org/licenses/LICENSE-2.0

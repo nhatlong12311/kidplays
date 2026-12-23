@@ -8,7 +8,17 @@ TinyTalk là ứng dụng web dành cho trẻ nhỏ trên iPad. Bé có thể ng
 2. Khi còn Wi-Fi, **mở TinyTalk từ biểu tượng trên Màn hình chính**. Safari và ứng dụng đã cài có thể dùng hai vùng lưu trữ riêng. Giữ ứng dụng mở trong lần tải đầu.
 3. Đợi dấu tích xanh bên cạnh bánh răng. Trong **Cài đặt** sẽ có dòng **Sẵn sàng chơi ngoại tuyến**. Bé có thể mở cả tám mục, kể cả những trang truyện chưa từng xem khi có mạng.
 
-Ứng dụng tự lưu khoảng 24 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
+Ứng dụng tự lưu khoảng 36 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
+
+## Chọn giọng và ngôn ngữ
+
+Mở bánh răng **Cài đặt → Lời dẫn của Sao** trên trang chủ hoặc trong **Bé học**.
+
+1. Chọn **Tiếng Việt** hoặc **English** ở dòng **Ngôn ngữ**. Sao dùng ngôn ngữ này khi giới thiệu trang chủ, hướng dẫn chơi và gợi ý ôn tập.
+2. **Giọng Việt** có hai lựa chọn tổng hợp, Mỹ Duyên (miền Nam, mặc định) và Ngọc Linh (miền Bắc). Lựa chọn này cũng áp dụng cho phần tiếng Việt trong truyện.
+3. Chạm **Nghe thử lời dẫn** để thử ngôn ngữ vừa chọn. Chạm lại để dừng. Tắt **Tự phát lời dẫn** nếu muốn bé tự chạm vào loa hoặc Sao để nghe. Trong **Tốc độ đọc**, chọn **Chậm** nếu bé muốn nghe chậm hơn.
+
+Từ vựng và câu hỏi luyện tiếng Anh vẫn được đọc bằng tiếng Anh. Ở **Kể chuyện**, gia đình có thể chọn giọng kể tiếng Việt, tiếng Anh hoặc cả hai độc lập với lời dẫn. Các lựa chọn được nhớ trên thiết bị và dùng được khi chơi ngoại tuyến.
 
 ## Trang chủ
 
@@ -43,11 +53,18 @@ Chọn Cún Bông, Mèo Mít, Thỏ Mây, Gấu Trúc hoặc Khủng Long Đậu
 
 Chọn **Tiếng Việt**, **Song ngữ** hoặc **English** trước hoặc trong khi đọc. Mỗi truyện có bốn trang với tranh, lời kể và câu hỏi. Chạm một dòng để nghe lại riêng dòng đó, chạm loa để nghe cả trang. Chạm vào chi tiết trong tranh để mở nút **Tiếp**. Nếu cần, chạm Sao để xem vị trí. Mũi tên cạnh số trang lùi một trang, mũi tên phía trên trở về kệ sách.
 
-- **Bữa trưa của Thỏ** kể về việc chia sẻ. Bé tìm giỏ, theo bướm, đếm cà rốt và gặp Sóc.
-- **Lời ru của biển** đưa bé theo Rùa con bơi về nhà nhờ Cua Đỏ và hai bạn sứa.
-- **Cánh diều của Mai** kể chuyện Cún và chim xanh giúp Mai tìm lại diều.
+Kệ sách có 12 truyện với 48 trang tranh. Các truyện dân gian và cổ tích được kể lại ngắn gọn, nhẹ nhàng cho bé.
 
-Khi rời truyện, TinyTalk lưu số trang hiện tại. Chạm **Kết thúc** để đánh dấu đã đọc và sẵn sàng đọc lại từ đầu. Thông tin lưu trên trình duyệt đang dùng trong các khóa riêng `tinytalk.stories.v1`, `tinytalk.companions.v1`, `tinytalk.hiddenTiles` và `tinytalk.startLessons`. Nếu thiết bị chặn lưu trữ, bé vẫn chơi được trong phiên hiện tại. Không cần tài khoản, camera hay micro.
+| Kệ | Truyện |
+| --- | --- |
+| Của bé | Bữa trưa của Thỏ · Lời ru của biển · Cánh diều của Mai |
+| Ngụ ngôn | Rùa và Thỏ · Sư Tử và Chuột Nhắt · Quạ và bình nước |
+| Cổ tích | Ba chú heo con · Cô bé quàng khăn đỏ · Cô bé Lọ Lem |
+| Truyện Việt | Cây khế · Nàng tiên Ốc · Sự tích dưa hấu |
+
+Khi đếm sỏi, cà rốt hoặc các bạn nhỏ, bé có thể chạm theo thứ tự tùy thích. Mỗi chi tiết chỉ được tính một lần. TinyTalk nhớ kệ sách, trang và cả các chi tiết bé đã tìm được. Chạm **Kết thúc** để đánh dấu đã đọc và nghe câu hỏi gợi chuyện cùng bố mẹ. Chọn **Kể lại** để bắt đầu lại từ đầu.
+
+Thông tin lưu trên trình duyệt đang dùng trong các khóa riêng `tinytalk.stories.v1`, `tinytalk.companions.v1`, `tinytalk.hiddenTiles` và `tinytalk.startLessons`. Nếu thiết bị chặn lưu trữ, bé vẫn chơi được trong phiên hiện tại. Không cần tài khoản, camera hay micro.
 
 ## Chạy trên máy
 
@@ -78,7 +95,7 @@ Trong **Cài đặt → Mức học**, bố mẹ có thể chọn một trong ba
 - **Vừa sức bé** là mức mặc định với 8 thẻ. Trò tìm hình bắt đầu với 3 lựa chọn, tăng lên 4 rồi 6 sau hai và bốn lần tự tìm đúng liên tiếp. Nếu bé cần gợi ý, câu sau sẽ có 3 lựa chọn.
 - **Thử thách** có 8 thẻ. Ba câu trong một vòng lần lượt có 3, 4 và 6 lựa chọn.
 
-Chạm vào bạn Sao để nghe hướng dẫn bằng tiếng Việt hoặc xem gợi ý trong trò chơi. Nút loa phát lại câu hỏi. Khi bé tìm nhầm hình, các thẻ ở nguyên vị trí để bé thử lại. Sau lần nhầm thứ hai, Sao gợi ý hình cần tìm. Nếu bé cần thêm thời gian, sau khi đọc xong câu hỏi, Sao đợi 6 giây ở mức Mới làm quen hoặc 7,5 giây ở hai mức còn lại rồi mời bé nghe lại. Chờ hoặc nghe lại vẫn được tính là tự tìm khi bé chọn đúng.
+Chạm vào bạn Sao để nghe hướng dẫn theo ngôn ngữ đã chọn hoặc xem gợi ý trong trò chơi. Nút loa phát lại câu hỏi. Khi bé tìm nhầm hình, các thẻ ở nguyên vị trí để bé thử lại. Sau lần nhầm thứ hai, Sao gợi ý hình cần tìm. Nếu bé cần thêm thời gian, sau khi đọc xong câu hỏi, Sao đợi 6 giây ở mức Mới làm quen hoặc 7,5 giây ở hai mức còn lại rồi mời bé nghe lại. Chờ hoặc nghe lại vẫn được tính là tự tìm khi bé chọn đúng.
 
 Trong vòng chơi nhiều chủ đề, bé chọn màu trong nhóm màu và hình dạng trong nhóm hình dạng. Ở trò **Cho thú ăn**, hình món ăn có sẵn cho bé mới làm quen. Với hai mức sau, hình hiện khi bé chọn nhầm hoặc nhờ Sao gợi ý. Trong **Trốn tìm**, nếu bố mẹ tắt hiệu ứng, bé sẽ nghe câu hỏi có tên con vật.
 
@@ -114,7 +131,7 @@ Một từ mới nghe trọn hoặc tìm đúng sẽ đến hạn vào hôm sau.
 
 Trong **Cài đặt → Góc bố mẹ**, bố mẹ có thể xem số từ đã chọn, số từ nghe trọn, lịch ôn, số từ bé từng tự tìm đúng trong trò tìm hình và số vòng đã đạt ba sao. Mở **Kết quả gần nhất của từng từ** để xem bé đã tự tìm đúng, đúng sau gợi ý hay chọn nhầm. Các từ được đếm riêng theo chủ đề. Từ bé chọn nhầm hoặc cần gợi ý sẽ xuất hiện trong **Ôn cùng bé** cho đến khi bé tự tìm đúng. Tiến độ lưu trong trình duyệt đang dùng, không cần tài khoản. Xóa dữ liệu trang web sẽ xóa tiến độ.
 
-Phần **Cài đặt** ở màn hình học cho phép đọc chậm, ẩn chữ, tắt chuyển động, tắt hiệu ứng âm thanh hoặc tắt lời nhắc của Sao. Những lựa chọn này được lưu trong trình duyệt. Trò vận động để bé tự xác nhận đã làm theo, không cần camera hoặc micro.
+Phần **Cài đặt** ở màn hình học cho phép đọc chậm, ẩn chữ, tắt chuyển động, tắt hiệu ứng âm thanh hoặc tắt lời nhắc của Sao. Trình duyệt lưu ngôn ngữ, giọng Việt và tùy chọn tự phát lần lượt trong `tinytalk.guide-language`, `tinytalk.vi-voice` và `tinytalk.coach`. Trò vận động để bé tự xác nhận đã làm theo, không cần camera hoặc micro.
 
 ## Âm thanh và hình ảnh
 
@@ -123,8 +140,18 @@ Phần **Cài đặt** ở màn hình học cho phép đọc chậm, ẩn chữ,
 - Trong **Bé học**, hổ, hươu cao cổ, ngựa vằn, gấu, cáo, koala, chim cánh cụt, sóc và ếch đều có tiếng thu thật. Xem tác giả và giấy phép trong **Cài đặt → Nguồn âm thanh Bé học**.
 - Khi chạm vào sứa, bạch tuộc và những loài biển khác ngoài cá heo, bé nghe âm thanh của nước. Các cử động của khủng long đi kèm tiếng bước chân, lá hoặc cành cây. Tiếng lá khô gợi tiếng trứng nứt và tiếng bướm vỗ cánh.
 - [Nguồn hiệu ứng của phần học và các trò khác](effects/credits.txt). Giọng đọc tiếng Anh được tạo với Kokoro-82M v1.0, giọng af_heart và af_bella.
-- Lời hướng dẫn tiếng Việt của Sao được tổng hợp bằng [Piper vi_VN-vais1000-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/vi/vi_VN/vais1000/medium/MODEL_CARD), sau đó cân bằng âm lượng và mã hóa MP3. Mô hình sử dụng [VAIS-1000](https://doi.org/10.21227/H2B887) do Truong Do đăng trên IEEE DataPort năm 2017 theo giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Lời dẫn và truyện tiếng Việt dùng hai giọng có sẵn Mỹ Duyên và Ngọc Linh của [VieNeu-TTS v3 Turbo](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo). Lời nói được tạo sẵn, cân bằng âm lượng và lưu thành MP3. Trình duyệt có thể đọc bằng giọng của thiết bị khi bản thu không phát được.
 - Tranh minh họa kết hợp hình tạo bằng AI và đồ họa SVG. [Fredoka](fonts/Fredoka-LICENSE.txt) và [Nunito](fonts/Nunito-LICENSE.txt) dùng giấy phép SIL Open Font License.
+
+## Thêm ngôn ngữ lời dẫn
+
+Trong `narration.js`, thêm mã ngôn ngữ vào `guideLanguages` với tên hiển thị, mã địa phương BCP 47 và hậu tố tệp riêng. Chẳng hạn, mục `fr: {label:'Français', locale:'fr-FR', suffix:'-fr'}` sẽ tự tạo lựa chọn trong Cài đặt. Chỉ đưa ngôn ngữ mới vào bản phát hành khi đã hoàn tất các bước sau.
+
+1. Bổ sung bản dịch cùng mã vào mỗi dòng trong `guideLines`, bao gồm cả mười câu Hái táo. Các câu này được đọc trọn vẹn để giữ đúng số đếm và ngữ pháp.
+2. Đặt từng bản thu trong `voice/` theo mẫu `<khóa><hậu tố>.mp3`. Với tiếng Pháp, lời chào trên trang chủ sẽ là `voice/park-hello-fr.mp3`. Giọng Việt mặc định giữ tên cũ, giọng miền Bắc dùng hậu tố `-north`.
+3. Chạy `node tests/narration.cjs` với máy chủ cục bộ để kiểm tra bản dịch, tệp âm thanh, nghe thử và trạng thái đã lưu. Cập nhật gói ngoại tuyến trước khi xuất bản.
+
+Ngôn ngữ truyện nằm riêng trong `books.js` và `stories.js`. Thêm lời dẫn mới không yêu cầu dịch nội dung truyện hoặc thay đổi bài học tiếng Anh.
 
 ## Đóng gói
 
@@ -143,7 +170,7 @@ node tools/prepare-offline.cjs
 node tools/prepare-offline.cjs --check
 ```
 
-`sw.js` kiểm tra nội dung tải về theo phiên bản, tách gói âm thanh thành từng tệp MP3 và xử lý yêu cầu đọc từng phần của Safari. `offline.js` theo dõi tiến độ lưu trên thiết bị. Để thử từ một trình duyệt mới, cài Playwright theo hướng dẫn bên dưới rồi chạy các lệnh sau. Bài kiểm tra tự khởi động máy chủ cục bộ ở đường dẫn `/kidplays/`, tắt máy chủ sau lần tải đầu và mở hai trang mới.
+`sw.js` kiểm tra nội dung tải về theo phiên bản, tách gói âm thanh thành từng tệp MP3 và xử lý yêu cầu đọc từng phần của Safari. `offline.js` theo dõi tiến độ lưu trên thiết bị. Để thử từ một trình duyệt mới, cài Playwright theo hướng dẫn bên dưới rồi chạy các lệnh sau. Bài kiểm tra tự khởi động máy chủ cục bộ ở đường dẫn `/kidplays/`, mô phỏng một lần cập nhật bị ngắt và kiểm tra nút **Thử lại**. Sau đó bài kiểm tra tắt máy chủ, mở hai trang mới và đối chiếu từng tệp đã lưu.
 
 ```sh
 ENGINE=chromium node tests/offline.cjs
@@ -176,16 +203,19 @@ for engine in chromium webkit; do
 done
 ```
 
-## Kiểm tra trang chủ và bốn mục mới
+## Kiểm tra trang chủ, truyện và lời dẫn
 
-Với máy chủ đang chạy, các lệnh dưới đây kiểm tra lối tắt, cả mười trò, thay đổi và lưu thú cưng, ba truyện, lời kể, nút quay lại và tùy chọn mở trang. Có thể đặt `CHROMIUM_PATH` hoặc `WEBKIT_PATH` để chọn trình duyệt khác.
+Các lệnh dưới đây dùng máy chủ cục bộ và Playwright. Có thể đặt `CHROMIUM_PATH` hoặc `WEBKIT_PATH` để chọn trình duyệt. Bài thử bao gồm mười trò toán và tư duy, chăm sóc bạn nhỏ, 12 truyện, đổi ngôn ngữ, chạm và kéo, xoay màn hình, chia đôi cửa sổ, vẽ và quay lại. Mô phỏng trình duyệt không bao quát hết khác biệt của iPad thật và Apple Pencil.
 
 ```sh
-ENGINE=chromium node tests/playground.cjs
-ENGINE=webkit node tests/playground.cjs
+for engine in chromium webkit; do
+  for suite in playground narration stories ipad; do
+    ENGINE=$engine node tests/$suite.cjs
+  done
+done
 ```
 
-`playground.js` quản lý điều hướng, hẹn giờ và giọng đọc chung. `challenges.js`, `companion.js` và `stories.js` chứa nội dung từng phần. Các tệp `voice/park-*.mp3` dùng cùng giọng Piper tiếng Việt và Kokoro tiếng Anh nêu trên. Tranh mới trong `art/` được tạo cho TinyTalk và mã hóa WebP. Khi thêm truyện, kiểm tra khung ảnh, vùng chạm và lời kể ở cả hai chiều màn hình trước khi đóng gói lại.
+`playground.js` quản lý điều hướng và hẹn giờ. `challenges.js` và `companion.js` chứa các trò chơi. Mỗi vùng chạm trong `books.js` được định vị theo phần trăm của một trang tranh. Khi thêm truyện, kiểm tra khung ảnh, vùng chạm và lời kể ở cả hai chiều màn hình trước khi đóng gói lại.
 
 ## Kiểm tra Thế giới tí hon
 

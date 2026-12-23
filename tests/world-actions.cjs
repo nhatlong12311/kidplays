@@ -117,7 +117,10 @@ async function samplePlaces() {
     // Keep decoding and media events off the synthetic clock. The companion
     // world.cjs runs with real sound, including the looping ambience.
     await page.addInitScript(()=>{
-      window.Audio = class {
+      window.Audio = class extends EventTarget {
+        readyState=HTMLMediaElement.HAVE_ENOUGH_DATA;
+        getAttribute(key) { return this[key] ?? null; }
+        hasAttribute(key) { return this[key] != null; }
         async play() { this.paused=false; }
         pause() { this.paused=true; }
       };

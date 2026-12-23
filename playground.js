@@ -82,15 +82,12 @@ function attachPlayground({tell,hush}) {
     el.onclick=fn;
     return el;
   }
-  const cue=(id,text,lang='vi-VN')=>({src:'voice/park-'+id+'.mp3',text,lang});
   const effect=id=>({src:'effects/game-'+id+'.mp3'});
   const word=(topic,name)=>({src:lessonAudio(topic,name).voice,text:name});
   const numbers=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
   const number=n=>({src:'talk/'+numbers[n]+'.mp3',text:numbers[n]});
   let dispose, replay;
   const guide=get('park-guide');
-  const introduction=cue('hello','Chào con! Chọn một hình để cùng chơi với Sao nhé!');
-  warmUp(introduction.src);
   let touring=false;
   function stopTour() {
     touring=false;
@@ -105,11 +102,11 @@ function attachPlayground({tell,hush}) {
     const names=['learn','games','draw','today','mind','numbers','friend','tales'];
     const tiles=[...park.querySelectorAll('.park-grid button')];
     const tour=tiles.filter(tile=>!tile.hidden).map(tile=>({
-      ...cue(names[tiles.indexOf(tile)],tile.textContent),
+      ...parkLine(names[tiles.indexOf(tile)]),
       onPlay:()=>tile.classList.add('introduced'),
       onComplete:()=>tile.classList.remove('introduced')
     }));
-    if (await tell(introduction,...tour)) stopTour();
+    if (await tell(parkLine('hello'),...tour)) stopTour();
   };
   document.addEventListener('visibilitychange',()=>{if (document.hidden && touring) stopTour();});
   get('park-tools').addEventListener('click',stopTour);
@@ -138,6 +135,7 @@ function attachPlayground({tell,hush}) {
     };
     speaker.hidden=true;
     function listen(fn,automatic=coach.checked) {
+      hush();
       replay=fn;
       speaker.hidden=!fn;
       if (fn && automatic) fn();
@@ -146,7 +144,7 @@ function attachPlayground({tell,hush}) {
       screens.enter(()=>render(name,heading,build));
       render(child,childTitle,buildChild);
     }
-    build({body,make,button,listen,tell,hush,cue,effect,word,number,later,open,
+    build({body,make,button,listen,tell,hush,effect,word,number,later,open,
       onClose:fn=>cleanups.push(fn),restart:()=>render(name,heading,build)});
   }
   const areas={

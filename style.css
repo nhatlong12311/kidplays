@@ -479,7 +479,7 @@ fieldset { min-width: 0; margin: 24px 0 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  button { transform: none !important; }
+  button:not(.lifting,.carrying) { transform: none !important; }
 }
 
 /* Picture topics and a separate drawing page. */

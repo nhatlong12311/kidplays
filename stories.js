@@ -1,46 +1,22 @@
-// Hotspots use percentages of a single 3:2 page, independent of screen size.
-// Each page has narration, an invitation, and one or more places to touch.
-const pictureBooks={
-  rabbit:{name:'Bữa trưa của Thỏ',pages:[
-    ['Thỏ con muốn hái cà rốt cho bữa trưa.','Bunny wants carrots for lunch.',
-      'Giỏ của Thỏ đâu nhỉ?','Where is the basket?','Giỏ','Basket','basket',[[72,59,40,53]]],
-    ['Một bạn bướm vàng dẫn Thỏ đến vườn rau.','A yellow butterfly shows Bunny the way.',
-      'Con tìm bạn bướm nhé!','Find the butterfly!','Bướm','Butterfly','flutter',[[60,23,32,38]]],
-    ['Ồ, những củ cà rốt to quá!','Look at those big carrots!',
-      'Chạm vào từng củ để đếm nhé!','Tap each carrot to count!','Cà rốt','Carrot','soil',[[20,72,25,54],[50,72,25,54],[79,72,25,54]]],
-    ['Thỏ chia cà rốt cho Sóc. Ăn cùng nhau vui quá!','Bunny shares the carrots with Squirrel.',
-      'Chạm vào Sóc để mời bạn ăn nhé!','Tap Squirrel to share!','Sóc','Squirrel','hug',[[76,54,38,61]]]
-  ]},
-  turtle:{name:'Lời ru của biển',pages:[
-    ['Trong vỏ ốc, Rùa con nghe thấy lời ru của mẹ.','Little Turtle hears a lullaby in a shell.',
-      'Con tìm vỏ ốc màu hồng nhé!','Find the pink shell!','Vỏ ốc','Seashell','shore',[[72,59,42,57]]],
-    ['Rùa muốn về nhà. Cua Đỏ vẫy càng chỉ đường.','Red Crab shows Turtle the way home.',
-      'Chạm vào Cua Đỏ nhé!','Tap Red Crab!','Cua','Crab','bubbles',[[71,55,46,47]]],
-    ['Trời tối rồi. Hai bạn sứa thắp đèn cho Rùa.','Two jellyfish light up the dark sea.',
-      'Chạm vào cả hai bạn sứa nhé!','Tap both jellyfish!','Sứa','Jellyfish','bubbles2',[[44,29,30,49],[84,40,30,51]]],
-    ['Rùa về đến nhà rồi. Ngủ ngon trong vòng tay mẹ!','Turtle is home. Sweet dreams, little one!',
-      'Chạm vào mẹ Rùa để ôm mẹ nhé!','Give Mommy Turtle a hug!','Mẹ Rùa','Turtle','sleep',[[63,33,44,51]]]
-  ]},
-  kite:{name:'Cánh diều của Mai',pages:[
-    ['Mai vẽ một ngôi sao vàng lên cánh diều đỏ.','Mai paints a yellow star on her red kite.',
-      'Ngôi sao ở đâu nhỉ?','Where is the star?','Ngôi sao','Star','pick',[[60,80,29,24]]],
-    ['Gió cuốn diều đi mất! Cún đánh hơi tìm giúp Mai.','The wind takes the kite! Puppy sniffs around.',
-      'Con tìm Cún giúp Mai nhé!','Find Puppy!','Cún','Dog','nose',[[70,63,43,48]]],
-    ['Diều mắc trên cành. Chim xanh đến gỡ dây.','The kite is stuck! Bluebird frees the string.',
-      'Chạm vào chim xanh nhé!','Tap the blue bird!','Chim xanh','Bird','bird',[[82,15,22,23]]],
-    ['Mai nắm chắc dây. Diều lại bay cao!','Mai holds on tight. The kite flies high!',
-      'Diều bay đâu rồi nhỉ?','Can you find the kite?','Diều','Kite','flutter',[[83,12,21,22]]]
-  ]}
-};
-
+// Keep progress for each book even when the reader leaves halfway through a count.
 const storyMemory=(()=>{
   const key='tinytalk.stories.v1';
   let saved;
   try { saved=JSON.parse(localStorage.getItem(key)); } catch {}
-  const state={language:['vi','en','both'].includes(saved?.language)?saved.language:'both'};
+  const language=saved?.language;
+  const state={
+    language:['both','vi','en'].includes(language)?language:'both',
+    shelf:Object.keys(storyShelves).includes(saved?.shelf)?saved.shelf:'originals'
+  };
   for (const [id,book] of Object.entries(pictureBooks)) {
-    const page=saved?.[id]?.page;
-    state[id]={page:Number.isInteger(page)&&page>=0&&page<book.pages.length?page:0,done:saved?.[id]?.done===true};
+    const before=saved?.[id];
+    const found=book.pages.map(({spots},i)=>{
+      const order=before?.found?.[i];
+      if (!Array.isArray(order)) return [];
+      return [...new Set(order.filter(n=>Number.isInteger(n)&&n>=0&&n<spots.length))];
+    });
+    const page=before?.page;
+    state[id]={page:Number.isInteger(page)&&page>=0&&page<book.pages.length?page:0,done:before?.done===true,found};
   }
   return {state,save(){try {localStorage.setItem(key,JSON.stringify(state));} catch {}}};
 })();
@@ -50,8 +26,8 @@ function languagePicker(ui,onChange) {
   const {state,save}=storyMemory;
   const row=make('div','story-language');
   row.setAttribute('role','group');
-  row.setAttribute('aria-label','Giọng kể');
-  for (const [id,name] of [['vi','Tiếng Việt'],['both','Song ngữ'],['en','English']]) {
+  row.setAttribute('aria-label','Ngôn ngữ kể chuyện');
+  for (const [id,name] of [['vi',guideLanguages.vi.label],['both','Song ngữ'],['en',guideLanguages.en.label]]) {
     const item=button('',name,()=>{
       state.language=id;
       save();
@@ -65,35 +41,73 @@ function languagePicker(ui,onChange) {
   }
   return row;
 }
+
 function storyShelf(ui) {
-  const {body,make,button,listen,tell,cue,open}=ui;
-  const shelf=make('div','book-shelf');
-  for (const [id,book] of Object.entries(pictureBooks)) {
-    const progress=storyMemory.state[id];
-    const tile=button('book-cover',book.name,()=>open(id,book.name,next=>readBook(next,id)));
-    tile.dataset.book=id;
-    tile.append(make('span','book-paint'),make('span','book-name',book.name));
-    if (progress.page || progress.done) {
-      tile.append(make('span','book-mark',progress.page?'Trang '+(progress.page+1):'Đã đọc ✓'));
-    }
-    shelf.append(tile);
-  }
-  const library=make('div','library');
-  library.append(languagePicker(ui,ui.hush),shelf);
-  body.append(library);
-  listen(()=>tell(cue('books','Con chọn một câu chuyện nhé!')));
-}
-function readBook(ui,id) {
-  const {body,make,button,listen,tell,hush,cue,number,effect,later}=ui;
+  const {body,make,button,listen,tell,open}=ui;
   const {state,save}=storyMemory;
-  const book=pictureBooks[id];
-  const memory=state[id];
+  const library=make('div','library');
+  const categories=make('div','book-groups');
+  categories.setAttribute('role','group');
+  categories.setAttribute('aria-label','Thể loại truyện');
+  const shelf=make('div','book-shelf');
+  for (const [key,{name,books}] of Object.entries(storyShelves)) {
+    const tab=button('book-group',name,()=>{
+      state.shelf=key;
+      save();
+      fill();
+      listen(()=>tell(parkLine(key)));
+    });
+    tab.dataset.shelf=key;
+    const icon=make('i','book-paint');
+    icon.dataset.preview=books[0];
+    icon.setAttribute('aria-hidden','true');
+    tab.append(icon,make('span','',name));
+    categories.append(tab);
+  }
+  // Fetch just the opening line of the three visible books, so even the
+  // first touch in a session can play it without waiting for the network.
+  function prepareShelf() {
+    const lang=state.language==='both'?'vi':state.language;
+    for (const id of storyShelves[state.shelf].books) {
+      const page=state[id].page;
+      warmUp(narrator.clip('park-'+id+'-'+page+'-'+lang,pictureBooks[id].pages[page][lang][0],lang).src);
+    }
+  }
+  function fill() {
+    prepareShelf();
+    shelf.replaceChildren();
+    for (const tab of categories.children) tab.setAttribute('aria-pressed',String(tab.dataset.shelf===state.shelf));
+    for (const id of storyShelves[state.shelf].books) {
+      const book=pictureBooks[id], progress=state[id];
+      const tile=button('book-cover',book.name,()=>open(id,book.name,next=>readBook(next,id)));
+      tile.dataset.book=id;
+      tile.append(make('span','book-paint'),make('span','book-name',book.name));
+      if (progress.page || progress.done || progress.found[0].length) {
+        const resume=progress.page || progress.found[0].length;
+        const note=resume?'Trang '+(progress.page+1):'Đã đọc ✓';
+        tile.append(make('span','book-mark',note));
+        tile.setAttribute('aria-label',book.name+', '+note);
+      }
+      shelf.append(tile);
+    }
+  }
+  fill();
+  library.append(categories,shelf,languagePicker(ui,()=>{ui.hush();prepareShelf();}));
+  body.append(library);
+  listen(()=>tell(parkLine('books')));
+}
+
+function readBook(ui,id) {
+  const {body,make,button,listen,tell,hush,number,effect,later}=ui;
+  const {state,save}=storyMemory;
+  const book=pictureBooks[id], memory=state[id];
   let index=memory.page;
-  const solved=new Set();
   const reader=make('div','reader');
   const controls=make('div','book-actions');
   const story=make('div','story-page');
+  const picture=make('div','story-picture');
   const art=make('div','book-paint');
+  picture.append(art);
   art.dataset.book=id;
   const caption=make('div','book-caption');
   const lines=make('div','book-text');
@@ -101,9 +115,9 @@ function readBook(ui,id) {
     for (const spot of art.querySelectorAll('.story-spot:not(.found)')) spot.classList.add('guided');
     narrate(true);
   });
-  const previous=button('circle','Trang trước',()=>{index--;show();});
+  const previous=button('circle','Trang trước',()=>{if (index>0) {index--;show();}});
   const forward=button('art-btn primary','Trang tiếp',()=>{
-    if (!solved.has(index)) return;
+    if (memory.found[index].length!==book.pages[index].spots.length) return;
     if (index===book.pages.length-1) return end();
     index++;
     show();
@@ -114,41 +128,50 @@ function readBook(ui,id) {
   previous.innerHTML=arrow;
   controls.append(previous,num,tip,progress,forward);
   caption.append(lines,controls);
-  story.append(art,caption);
+  story.append(picture,caption);
   reader.append(languagePicker(ui,()=>{print();narrate();}),story);
-  function languages() {
-    return state.language==='both'?['vi','en']:[state.language];
-  }
+
+  const languages=()=>state.language==='both'?['vi','en']:[state.language];
+  const clip=(key,text,lang)=>narrator.clip('park-'+key,text,lang);
   function track(lang,task) {
-    const en=lang==='en';
-    return cue(id+'-'+index+(task?'-ask-':'-')+lang,book.pages[index][(task?2:0)+Number(en)],en?'en-US':'vi-VN');
+    return clip(id+'-'+index+(task?'-ask-':'-')+lang,book.pages[index][lang][Number(task)],lang);
   }
+  function clearHighlight() {
+    body.querySelector('.book-text .speaking')?.classList.remove('speaking');
+  }
+  function pause() { if (document.hidden) clearHighlight(); }
+  document.addEventListener('visibilitychange',pause);
+  ui.onClose(()=>document.removeEventListener('visibilitychange',pause));
   function narrate(taskOnly=false) {
     const queue=[];
     for (const task of taskOnly?[true]:[false,true]) {
       for (const lang of languages()) {
         const line=lines.querySelector('[lang='+lang+'][data-task="'+task+'"]');
         queue.push({...track(lang,task),onPlay:()=>{
-          lines.querySelector('.speaking')?.classList.remove('speaking');
-          line?.classList.add('speaking');
-        },onComplete:()=>line?.classList.remove('speaking')});
+          clearHighlight();
+          line.classList.add('speaking');
+        },onComplete:()=>line.classList.remove('speaking')});
       }
     }
     tell(...queue);
   }
+  function spokenButton(cls,voice,lang) {
+    const line=button(cls,voice.text,()=>{
+      clearHighlight();
+      tell({...voice,onPlay:()=>line.classList.add('speaking'),
+        onComplete:()=>line.classList.remove('speaking')});
+    });
+    line.lang=lang;
+    if (lang==='en' && !labels.checked) {
+      line.innerHTML='<svg aria-hidden="true"><use href="#speaker"/></svg>';
+    } else line.textContent=voice.text;
+    return line;
+  }
   function print() {
     lines.replaceChildren();
     for (const task of [false,true]) for (const lang of languages()) {
-      const clip=track(lang,task);
-      const line=button(task?'task-line':'story-line',clip.text,()=>{
-        lines.querySelector('.speaking')?.classList.remove('speaking');
-        tell(clip);
-      });
-      line.lang=lang;
+      const line=spokenButton(task?'task-line':'story-line',track(lang,task),lang);
       line.dataset.task=task;
-      if (lang==='en' && !labels.checked) {
-        line.innerHTML='<svg aria-hidden="true"><use href="#speaker"/></svg>';
-      } else line.textContent=clip.text;
       lines.append(line);
     }
   }
@@ -156,8 +179,9 @@ function readBook(ui,id) {
     hush();
     memory.page=index;
     save();
-    body.replaceChildren(reader);
-    const [,,,,name,english,sound,spots]=book.pages[index];
+    if (!reader.isConnected) body.replaceChildren(reader);
+    const page=book.pages[index], order=memory.found[index];
+    const {word,sound,spots}=page;
     num.textContent=(index+1)+' / '+book.pages.length;
     previous.disabled=index===0;
     const last=index===book.pages.length-1;
@@ -166,37 +190,44 @@ function readBook(ui,id) {
     print();
     art.replaceChildren();
     art.dataset.page=index;
-    let count=solved.has(index)?spots.length:0;
     function update() {
-      if (count===spots.length) solved.add(index);
-      forward.disabled=count<spots.length;
+      forward.disabled=order.length<spots.length;
       tip.hidden=!forward.disabled;
-      progress.textContent=count+' / '+spots.length;
+      progress.textContent=order.length+' / '+spots.length;
       progress.hidden=spots.length===1;
     }
     for (const [i,[x,y,w,h]] of spots.entries()) {
-      const tile=button('story-spot',name+(spots.length>1?' '+(i+1):''),()=>{
-        if (tile.classList.contains('found')) return;
-        lines.querySelector('.speaking')?.classList.remove('speaking');
-        count++;
-        tile.classList.add('found');
-        tile.setAttribute('aria-pressed','true');
-        tile.textContent=spots.length>1?count:'✓';
-        const voice=spots.length>1 ? number(count) : ['Basket','Seashell','Kite'].includes(english)
-          ? {src:'talk/'+english.toLowerCase()+'.mp3',text:english}
-          : ui.word(english==='Star'?'shapes':'animals',english);
-        const soundCue=sound==='pick'?effect('pick'):{src:'sounds/'+sound+'.mp3'};
-        const vi=spots.length>1?cue(voice.text,['','Một','Hai','Ba'][count]):cue(english.toLowerCase(),name);
-        tell(...languages().map(lang=>lang==='vi'?vi:voice),soundCue);
-        update();
+      const tile=button('story-spot',page.vi[2]+(spots.length>1?' '+(i+1):''),()=>{
+        if (!tile.isConnected) return;
+        clearHighlight();
+        if (!order.includes(i)) {
+          order.push(i);
+          save();
+          mark();
+          update();
+        }
+        function name(lang) {
+          if (spots.length>1) {
+            const n=order.indexOf(i)+1;
+            return lang==='en'?number(n):clip(number(n).text,['','Một','Hai','Ba'][n],lang);
+          }
+          return clip(lang==='vi'?word:'word-'+word+'-'+lang,page[lang][2],lang);
+        }
+        tell(...languages().map(name),sound==='pick'?effect('pick'):{src:'sounds/'+sound+'.mp3'});
       });
+      function mark() {
+        const count=order.indexOf(i)+1;
+        tile.setAttribute('aria-pressed',String(count>0));
+        if (count) {
+          tile.classList.add('found');
+          tile.textContent=spots.length>1?count:'✓';
+        }
+      }
       tile.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
-      tile.setAttribute('aria-pressed',String(solved.has(index)));
-      if (solved.has(index)) { tile.classList.add('found');tile.textContent='✓'; }
+      mark();
       art.append(tile);
     }
     update();
-    // Gentle visual help is optional; narration is always available without reading.
     if (coach.checked) {
       const targets=[...art.children];
       later(()=>targets.forEach(tile=>tile.classList.add('guided')),8500);
@@ -206,13 +237,10 @@ function readBook(ui,id) {
   function end() {
     memory.page=0;
     memory.done=true;
+    memory.found=book.pages.map(()=>[]);
     save();
     const panel=make('div','round-done book-end');
-    const again=button('art-btn primary','Kể lại',()=>{
-      index=0;
-      solved.clear();
-      show();
-    });
+    const again=button('art-btn primary','Kể lại',()=>{index=0;show();});
     again.textContent='Kể lại';
     const library=button('art-btn','Chọn truyện',()=>screens.back());
     library.textContent='Chọn truyện';
@@ -221,9 +249,19 @@ function readBook(ui,id) {
     const finalScene=make('div','book-paint');
     finalScene.dataset.book=id;
     finalScene.dataset.page=book.pages.length-1;
-    panel.append(finalScene,petAlbum.cheer(make('h3','','Hết truyện rồi!')),actions);
+    const question=make('div','book-text talk-about');
+    const questions=languages().map(lang=>{
+      const voice=clip(id+'-question-'+lang,book.question[lang],lang);
+      question.append(spokenButton('task-line',voice,lang));
+      return voice;
+    });
+    const ending=make('div','book-ending');
+    ending.append(petAlbum.cheer(make('h3','','Hết truyện rồi!')),question,actions);
+    panel.append(finalScene,ending);
     body.replaceChildren(panel);
-    listen(()=>tell(effect('win'),...coach.checked && state.language!=='en'?[cue('story-end','Hết truyện rồi. Mình kể lại nhé!')]:[]),true);
+    listen(()=>{clearHighlight();tell(...questions);},false);
+    const endingLine=narrator.line('park-story-end',state.language==='both'?undefined:state.language);
+    tell(effect('win'),...(coach.checked?[endingLine,...questions]:[]));
     again.focus({preventScroll:true});
   }
   show();

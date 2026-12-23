@@ -61,6 +61,7 @@ function playWorldReaction(button, reaction, life, done) {
   canvas.setAttribute('aria-hidden','true');
   canvas.width=420; canvas.height=360;
   const pen=canvas.getContext('2d');
+  if (!pen) return;
   pen.setTransform(3,0,0,3,60,30);
   pen.lineCap=pen.lineJoin='round';
   const tools=motionTools(pen,toy,'#ed6d88');
@@ -79,6 +80,7 @@ function playWorldReaction(button, reaction, life, done) {
   const start=performance.now();
   function stop() {
     cancelAnimationFrame(frame);
+    canvas.width=canvas.height=0;
     canvas.remove();
     button.classList.remove('performing');
     life.gesture(button,null);

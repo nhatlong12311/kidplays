@@ -40,6 +40,7 @@
     <script src="recordings.js" defer></script>
     <script src="lessons.js" defer></script>
     <script src="progress.js" defer></script>
+    <script src="narration.js" defer></script>
     <script src="app.js" defer></script>
     <script src="drawing.js" defer></script>
     <script src="scenes.js" defer></script>
@@ -52,6 +53,7 @@
     <script src="playground.js" defer></script>
     <script src="challenges.js" defer></script>
     <script src="companion.js" defer></script>
+    <script src="books.js" defer></script>
     <script src="stories.js" defer></script>
     <script src="games.js" defer></script>
     <script src="offline.js" defer></script>
@@ -422,6 +424,23 @@
           </button>
         </form>
       </div>
+      <section class="guide-settings" aria-labelledby="guide-heading">
+        <h3 id="guide-heading">Lời dẫn của Sao</h3>
+        <label class="guide-option">Ngôn ngữ
+          <select id="guide-language"></select>
+        </label>
+        <label class="guide-option">Giọng Việt
+          <select id="vi-voice">
+            <option value="south">Mỹ Duyên · Nam</option>
+            <option value="north">Ngọc Linh · Bắc</option>
+          </select>
+        </label>
+        <label class="option">Tự phát lời dẫn<input type="checkbox" id="coach" role="switch" checked></label>
+        <button id="guide-sample" type="button" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#speaker"/></svg><span>Nghe thử lời dẫn</span>
+        </button>
+        <p>Bé vẫn nghe từ vựng và câu hỏi luyện tiếng Anh. Chọn ngôn ngữ kể truyện ngay trên kệ sách.</p>
+      </section>
       <section id="parent-progress" aria-labelledby="parent-title">
         <h3 id="parent-title">Góc bố mẹ</h3>
         <div class="totals">
@@ -464,7 +483,6 @@
       <label class="option">Mở thẳng vào Bé học<input type="checkbox" id="start-lessons" role="switch"></label>
       <label class="option">Hiệu ứng âm thanh<input type="checkbox" id="effects" role="switch" checked></label>
       <label class="option">Chuyển động<input type="checkbox" id="motion" role="switch" checked></label>
-      <label class="option">Lời nhắc của Sao<input type="checkbox" id="coach" role="switch" checked></label>
       <label class="option">Hiện chữ tiếng Anh<input type="checkbox" id="show-words" role="switch" checked></label>
       <section id="offline-state" hidden>
         <strong id="offline-label" role="status"></strong>

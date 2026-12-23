@@ -33,6 +33,42 @@ reduced.addEventListener('change', () => {
 
 // Reuse the element that received the tap so iPadOS can play the next clip.
 const player = new Audio();
+let playerStarted = false;
+player.addEventListener('playing', () => { playerStarted = true; });
+// Keep a stalled file from blocking a turn, without clipping longer stories
+// when a family uses slow playback.
+function playbackLimit() {
+  const seconds = player.duration / player.playbackRate;
+  return Number.isFinite(seconds) ? Math.max(5400, seconds * 1000 + 1800) : 12000;
+}
+// WebKit can hang on a second src assignment while the previous decoder is
+// still starting. Pause immediately and keep just the newest tap until the
+// old resource has data. The first play stays inside the iOS user gesture.
+const queuedMedia = new WeakMap();
+function pauseMedia(media) {
+  queuedMedia.get(media)?.();
+  media.pause();
+}
+function startMedia(media, start) {
+  queuedMedia.get(media)?.();
+  if (!media.hasAttribute('src') || media.readyState >= 2 || media.error) return start();
+  function cancel() {
+    clearTimeout(timer);
+    media.removeEventListener('loadeddata', resume);
+    media.removeEventListener('error', resume);
+    queuedMedia.delete(media);
+  }
+  function resume() {
+    cancel();
+    start();
+  }
+  // A cancelled remote request may never fire loadeddata.
+  const timer = setTimeout(resume, 1500);
+  queuedMedia.set(media, cancel);
+  media.addEventListener('loadeddata', resume);
+  media.addEventListener('error', resume);
+}
+
 const clips = new Map();
 const preparing = new Map();
 let playing = null;
@@ -53,16 +89,46 @@ function warmUp(path) {
   return loading;
 }
 
+// Some Safari media requests need byte ranges. If the first tap used the
+// original URL before warmUp finished, retry the local copy once. Replacing
+// onerror cancels a pending retry when the child switches cards or screens.
+function playRecording(path, rate, fallback, started) {
+  function attempt(src) {
+    let failed = false;
+    async function unavailable() {
+      if (failed || player.onerror !== unavailable) return;
+      failed = true;
+      if (src === path) {
+        await preparing.get(path);
+        if (player.onerror !== unavailable) return;
+        const local = clips.get(path);
+        if (local && local !== path) return attempt(local);
+      }
+      player.onerror = null;
+      fallback();
+    }
+    player.src = src;
+    player.defaultPlaybackRate = player.playbackRate = rate;
+    player.onerror = unavailable;
+    player.play().then(started, unavailable);
+  }
+  attempt(clips.get(path) || path);
+}
+
 function stopAudio() {
   if (!playing) return;
   const last = playing;
   playing = null;
   clearTimeout(last.timer);
-  player.onended = null;
-  player.pause();
+  player.onended = player.onerror = null;
+  pauseMedia(player);
   if (last.speech) window.speechSynthesis.cancel();
   last.endMotion?.();
   last.card.classList.remove('playing');
+  if (last.card===sampleGuide) {
+    sampleGuide.setAttribute('aria-pressed','false');
+    sampleGuide.querySelector('span').textContent='Nghe thử lời dẫn';
+  }
 }
 
 // Keep cycles across shuffles. The fruit and color named Orange are separate.
@@ -98,8 +164,8 @@ function speak(card, word, audio, turn = 0) {
   function finishAudio() {
     if (playing !== current) return;
     clearTimeout(current.timer);
-    player.onended = null;
-    player.pause();
+    player.onended = player.onerror = null;
+    pauseMedia(player);
     current.audioDone = true;
     if (!current.endMotion) stopAudio();
   }
@@ -121,18 +187,19 @@ function speak(card, word, audio, turn = 0) {
 
     const index = word === 'Panda' ? Number(card.classList.contains('alternate')) : audio.next || 0;
     audio.next = (index + 1) % audio.effects.length;
-    player.src = clips.get(actionSound || audio.effects[index]);
-    player.defaultPlaybackRate = player.playbackRate = 1;
-    player.onended = () => { if (player.ended) finishAudio(); };
-    // Skip a missing or stalled effect without blocking the next word.
-    current.timer = setTimeout(finishAudio, 3500);
-    player.play().catch(finishAudio);
+    startMedia(player, () => {
+      if (playing !== current) return;
+      player.onended = () => { if (player.ended) finishAudio(); };
+      // Skip a missing or stalled effect without blocking the next word.
+      current.timer = setTimeout(finishAudio, 3500);
+      playRecording(actionSound || audio.effects[index], 1, finishAudio);
+    });
   }
 
   function useDeviceVoice() {
     if (playing !== current || current.speech) return;
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return unavailable();
-    player.onended = null;
+    player.onended = player.onerror = null;
     const speech = new SpeechSynthesisUtterance(word);
     current.speech = speech;
     speech.lang = audio?.lang || 'en-US';
@@ -145,11 +212,17 @@ function speak(card, word, audio, turn = 0) {
   // Play the word first, synchronously inside the user gesture.
   void card.offsetWidth;
   card.classList.add('playing');
-  player.src = clips.get(audio?.voice || 'audio/' + wordSlug(word) + '.mp3');
-  player.defaultPlaybackRate = player.playbackRate = speed;
-  player.onended = () => { if (player.ended) afterWord(); };
-  current.timer = setTimeout(unavailable, 6000);
-  player.play().catch(useDeviceVoice);
+  const path = audio?.voice || 'audio/' + wordSlug(word) + '.mp3';
+  startMedia(player, () => {
+    if (playing !== current) return;
+    player.onended = () => { if (player.ended) afterWord(); };
+    current.timer = setTimeout(unavailable, 8500);
+    playRecording(path, speed, useDeviceVoice, () => {
+      if (playing !== current || current.audioDone) return;
+      clearTimeout(current.timer);
+      current.timer = setTimeout(unavailable, playbackLimit());
+    });
+  });
   if (animate) {
     const duration = (word === 'Rabbit' ? 2100 : turn ? 2000 : 1650) / speed;
     current.endMotion = showAction(card, word, duration, () => {
@@ -169,7 +242,7 @@ const levelNotes = {
 };
 try {
   const saved = localStorage.getItem('tinytalk.level');
-  if (Object.hasOwn(levelNotes,saved)) level.value = saved;
+  if (Object.keys(levelNotes).includes(saved)) level.value = saved;
 } catch { /* Use the default. */ }
 const showLevel = () => document.querySelector('#level-note').textContent = levelNotes[level.value];
 showLevel();
@@ -219,21 +292,25 @@ function lessonPlan() {
   return {pool, targets:shuffleLesson(targets), pending};
 }
 
-const saoLines = {
-  today:'Hôm nay mình cùng ôn lại nhé!',
-  together:'Con nói cùng mình nhé!',
-  replay:'Con chạm vào loa để nghe lại nhé!',
-  listen:'Mình nghe lại nhé!',
-  hello:'Chào con! Chạm vào hình để nghe nhé!',
-  play:'Giỏi lắm! Mình cùng tìm hình nhé!',
-  again:'Con thử lại nhé!',
-  bravo:'Hoan hô! Con được ba ngôi sao rồi!',
-  review:'Chạm vào hình và nói cùng mình nhé!'
-};
-function saoLine(id) {
-  return {src:'voice/sao-'+id+'.mp3',text:saoLines[id],lang:'vi-VN'};
+// The saved voice also applies to the Vietnamese tracks in story mode.
+const sampleGuide = document.querySelector('#guide-sample');
+function prepareGuides() {
+  for (const key of Object.keys(guideLines)) {
+    if (key.startsWith('sao-') || ['park-hello','park-think','park-math','park-pet','park-books'].includes(key))
+      warmUp(narrator.line(key).src);
+  }
 }
-for (const id of Object.keys(saoLines)) warmUp(saoLine(id).src);
+prepareGuides();
+sampleGuide.onclick=()=>{
+  if (playing?.card===sampleGuide) return stopAudio();
+  const example=parkLine('hello');
+  sampleGuide.setAttribute('aria-pressed','true');
+  sampleGuide.querySelector('span').textContent='Dừng nghe thử';
+  speak(sampleGuide,example.text,{voice:example.src,lang:example.lang});
+};
+dialog.addEventListener('close',()=>{
+  if (playing?.card===sampleGuide) stopAudio();
+});
 const lessonGuide = document.querySelector('#lesson-guide');
 function guideLesson() {
   showSelection();
@@ -244,7 +321,7 @@ function guideLesson() {
 lessonGuide.onclick=()=>{
   const ready=selectedWords.length===3;
   const cue=saoLine(ready?'play':'hello');
-  if (coach.checked) speak(lessonGuide,cue.text,{voice:cue.src,lang:cue.lang});
+  speak(lessonGuide,cue.text,{voice:cue.src,lang:cue.lang});
   const target=ready?document.querySelector('#play-set'):grid.querySelector('.card:not(.heard)');
   if (!grid.classList.contains('still')) target?.animate?.(
     [{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:520,iterations:2});
@@ -287,6 +364,8 @@ function chooseTopic(button, action = 'resume') {
       speak(card, word, audio, turn);
     });
     warmUp(audio.voice);
+    // The first tap may be "Chơi với bộ này", before any word is played.
+    warmUp(findRecording(id,word));
     audio.effects.forEach(warmUp);
     return card;
   });
@@ -335,7 +414,9 @@ dialog.addEventListener('click', event => {
   if (event.clientX < bounds.left || event.clientX > bounds.right ||
       event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
 });
-dialog.addEventListener('change', () => {
+dialog.addEventListener('change', event => {
+  if (playing?.card===sampleGuide) stopAudio();
+  if (event.target.matches('#guide-language,#vi-voice')) prepareGuides();
   speed = Number(dialog.querySelector('[name="rate"]:checked').value);
   applyPreferences();
   try {
@@ -350,41 +431,70 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', stopAudio);
 
+// A finger or Pencil can disappear mid-stroke on rotation, Split View or
+// app switching. Release the original pointer before accepting another tap.
+function holdPointer(event, cancel) {
+  const {currentTarget:target, pointerId:id} = event;
+  try { target.setPointerCapture(id); } catch { return null; }
+  const interrupts = ['blur','resize','pagehide'];
+  for (const type of interrupts) window.addEventListener(type,cancel);
+  document.addEventListener('visibilitychange',cancel);
+  return () => {
+    for (const type of interrupts) window.removeEventListener(type,cancel);
+    document.removeEventListener('visibilitychange',cancel);
+    if (target.hasPointerCapture(id)) target.releasePointerCapture(id);
+  };
+}
+
 // Keep the browser Back gesture in sync with the on-screen arrows. A local
 // file or private window may decline pushState, so arrows also work in memory.
 const screens = (() => {
   const stack = [];
-  let useHistory = true;
-  const state = () => ({tinyTalkDepth: stack.length});
+  const session = Date.now();
+  let useHistory = true, position = 0, pending, onRoot;
+  const state = () => ({tinyTalkDepth: stack.length, session, position});
   try { history.replaceState(state(), ''); } catch { useHistory = false; }
-  let onRoot;
   function leaveTo(depth) {
-    while (stack.length > depth) stack.pop()();
+    clearTimeout(pending);
+    pending = null;
+    while (stack.length > depth) stack.pop().leave();
     if (!stack.length && onRoot) {
-      const done=onRoot;
-      onRoot=null;
+      const done = onRoot;
+      onRoot = null;
       done();
     }
   }
   window.addEventListener('popstate', e => {
     if (!useHistory) return;
-    leaveTo(Math.max(0, e.state?.tinyTalkDepth || 0));
+    const here = e.state?.session === session ? e.state : null;
+    position = here?.position || 0;
+    leaveTo(here?.tinyTalkDepth || 0);
   });
   function enter(leave) {
-    stack.push(leave);
+    stack.push({leave, position});
     if (useHistory) {
+      position++;
       try { history.pushState(state(), ''); } catch { useHistory = false; }
     }
   }
   function back(count = 1) {
-    const steps = Math.min(count, stack.length);
-    if (!steps) return;
-    if (useHistory) history.go(-steps);
-    else leaveTo(stack.length - steps);
+    // Two taps on the arrow before popstate must not skip the menu entirely.
+    if (pending || !stack.length) return;
+    const depth = Math.max(0, stack.length - count);
+    const delta = stack[depth].position - position;
+    if (!useHistory || delta >= 0) return leaveTo(depth);
+    function fallback() {
+      useHistory = false;
+      leaveTo(depth);
+    }
+    // Safari can silently ignore rapid history changes. Keep the arrows usable.
+    pending = setTimeout(fallback, 850);
+    try { history.go(delta); } catch { fallback(); }
   }
   function home(done) {
     if (!stack.length) return done?.();
-    onRoot=done;
+    if (pending) return;
+    onRoot = done;
     back(stack.length);
   }
   return {enter, back, home};

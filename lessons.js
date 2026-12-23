@@ -135,6 +135,7 @@ const lessonSounds = {
     Mirror:'game-star'}
 };
 const wordSlug = word => word.toLowerCase().replaceAll(' ', '-');
+const findRecording = (topic, word) => 'voice/find-' + (topic === 'colors' ? 'color-' : '') + wordSlug(word) + '.mp3';
 function lessonAudio(id, word) {
   const slug = wordSlug(word);
   const shared = worldWords[id]?.includes(word);

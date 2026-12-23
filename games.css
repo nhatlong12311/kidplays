@@ -153,6 +153,7 @@ body.meadow .sky svg { display:none; }
 }
 #game-cue { display:flex; justify-content:center; }
 #replay {
+  min-height:44px;
   background:white; color:#34496a;
   display:inline-flex; align-items:center; gap:.44em;
   font:600 clamp(23px,3.2 * var(--u),40px)/1.25 Fredoka,sans-serif;
@@ -364,7 +365,7 @@ body.meadow .sky svg { display:none; }
   #play-game h2 { display:none; }
   #prizes { grid-column:3; }
   .paints { padding:.55vmin 1.5vmin; }
-  .paints button { width:clamp(42px,11vh,58px); }
+  .paints button { width:clamp(44px,11vh,58px); }
   .game-list { gap:3.5vh; }
   .game-list button span { font-size:3.9vh; }
 }

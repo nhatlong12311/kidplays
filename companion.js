@@ -10,7 +10,7 @@ const petAlbum=(()=>{
   const key='tinytalk.companions.v1';
   let state={};
   try { state=JSON.parse(localStorage.getItem(key)) || {}; } catch {}
-  let current=Object.hasOwn(species,state.selected)?state.selected:null;
+  let current=Object.keys(species).includes(state.selected)?state.selected:null;
   const friends={};
   for (const id of Object.keys(species)) {
     const data=state[id];
@@ -100,7 +100,7 @@ const petAlbum=(()=>{
 })();
 
 function companionRoom(ui) {
-  const {body,make,button,listen,tell,cue,word,effect,later}=ui;
+  const {body,make,button,listen,tell,word,effect,later}=ui;
   const {species,friends,art,save,selected}=petAlbum;
   const actions={
     eat:['Cho ăn','fruits','Apple','An apple! Yum, yum!',effect('crunch')],
@@ -128,7 +128,7 @@ function companionRoom(ui) {
       chooser.append(tile);
     }
     body.replaceChildren(chooser);
-    listen(()=>tell(cue('pet','Con chọn một người bạn nhé!')));
+    listen(()=>tell(parkLine('pet')));
   }
   function visit(id,greet) {
     const pet=friends[id],name=species[id][0];
@@ -149,7 +149,7 @@ function companionRoom(ui) {
       info.hidden=false;
       info.lang='vi';
       const placeName=['room','garden','beach'][pet.place];
-      listen(()=>tell(cue(placeName+'-place',names[pet.place]),
+      listen(()=>tell(parkLine(placeName+'-place'),
         {src:'sounds/'+['door','bird','shore'][pet.place]+'.mp3'}),true);
     });
     place.innerHTML='<svg viewBox="0 0 48 44" aria-hidden="true"><rect x="1" y="1" width="46" height="42" fill="#9adfff" rx="10"/><circle cx="32" cy="12" r="7" fill="#ffca26"/><path d="M2 31 16 10 38 42H10Q2 40 2 31Z" fill="#14b894"/><path d="M18 42 35 20 46 32Q46 42 37 42Z" fill="#63b443"/></svg><span>Đổi cảnh</span>';
@@ -184,7 +184,7 @@ function companionRoom(ui) {
         }
       },2400);
       const items=['eat','wash','brush','play','wear',pet.asleep?'wake':'rest'];
-      if (tray.lastChild?.dataset.care===items.at(-1)) return;
+      if (tray.lastChild?.dataset.care===items[items.length-1]) return;
       tray.replaceChildren(...items.map(key=>{
         const [label,group,thing]=actions[key];
         const tile=button('pet-item',label,()=>act(key));
@@ -206,10 +206,10 @@ function companionRoom(ui) {
       info.textContent=text;
       info.lang='en';
       info.hidden=!labels.checked;
-      listen(()=>tell(cue(key,text,'en-US'),sound),true);
+      listen(()=>tell(narrator.clip('park-'+key,text,'en'),sound),true);
     }
     draw();
-    listen(()=>tell(word('animals',id),...coach.checked?[cue('room','Chạm vào đồ vật để chăm sóc bạn nhé!')]:[]),greet||coach.checked);
+    listen(()=>tell(word('animals',id),...coach.checked?[parkLine('room')]:[]),greet||coach.checked);
   }
   if (selected()) visit(selected(),false);
   else choose();

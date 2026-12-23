@@ -220,6 +220,10 @@ function showAction(card, word, duration, onFinish, turn = 0) {
   canvas.height = 480;
   picture.append(canvas);
   const pen = canvas.getContext('2d');
+  if (!pen) {
+    canvas.remove();
+    return;
+  }
   pen.setTransform(4, 0, 0, 4, 80, 40);
   pen.lineCap = pen.lineJoin = 'round';
 
@@ -816,6 +820,7 @@ function showAction(card, word, duration, onFinish, turn = 0) {
   frameId = requestAnimationFrame(tick);
   return () => {
     cancelAnimationFrame(frameId);
+    canvas.width = canvas.height = 0;
     canvas.remove();
     if (puppet) puppet.close();
     toy.classList.remove('on','acting');

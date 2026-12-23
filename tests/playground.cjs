@@ -204,7 +204,8 @@ async function exercise(browser) {
       await tap('.book-actions .primary');
     }
     await visible('.book-end .pet-cheer');
-    await tap('.book-end button:not(.primary)');
+    assert.equal(await $('.book-end .talk-about button').count(),language==='both'?2:1);
+    await tap('.book-end [aria-label="Chọn truyện"]');
     await visible('.library');
   }
   assert.equal(await $('.book-mark').count(),3);

@@ -4,7 +4,7 @@
   const open = document.querySelector('#open-drawing');
   const close = document.querySelector('#close-drawing');
   const paper = document.querySelector('#paper');
-  const ctx = paper.getContext('2d');
+  let ctx;
   const pens = document.querySelector('#pens');
   const sizes = studio.querySelectorAll('[data-size]');
   const eraser = document.querySelector('#eraser');
@@ -105,6 +105,9 @@
     paper.width = Math.round(bounds.width * dpr);
     paper.height = Math.round(bounds.height * dpr);
 
+    ctx = paper.getContext('2d');
+    if (!ctx) return;
+
     let start = strokes.length;
     while (start && !strokes[start-1].clear) start--;
     const visible = strokes.slice(start);
@@ -138,10 +141,10 @@
 
   function finish() {
     if (!active) return;
-    const {id, points} = active;
+    const {release, points} = active;
     if (points.length > 1) segment(points,points.length,true);
     active = null;
-    if (paper.hasPointerCapture(id)) paper.releasePointerCapture(id);
+    release();
     controls();
   }
 
@@ -150,11 +153,14 @@
     if (active && event.pointerType !== 'pen') return;
     finish();
     event.preventDefault();
-    paper.setPointerCapture(event.pointerId);
+    if (!ctx) repaint();
+    if (!ctx) return;
+    const release = holdPointer(event,finish);
+    if (!release) return;
     bounds = paper.getBoundingClientRect();
     const erase = selected === eraser;
     active = {
-      id: event.pointerId, color: selected.dataset.color || '#fff', erase,
+      release, id: event.pointerId, color: selected.dataset.color || '#fff', erase,
       width: (erase ? width + 32 : width)/scale, points: [point(event)]
     };
     strokes.push(active);
@@ -184,7 +190,6 @@
       finish();
     });
   }
-  window.addEventListener('blur', finish);
   paper.addEventListener('contextmenu', event => event.preventDefault());
   undo.addEventListener('click', () => {
     finish();
@@ -199,6 +204,8 @@
 
   new ResizeObserver(() => {
     if (!studio.hidden) {
+      const next = paper.getBoundingClientRect();
+      if (bounds && bounds.width===next.width && bounds.height===next.height) return;
       finish();
       repaint();
     }
@@ -219,6 +226,9 @@
     stopAudio();
     finish();
     studio.hidden = true;
+    // Keep the stroke data but free the large Retina backing store.
+    paper.width = paper.height = 0;
+    ctx = null;
     lessons.hidden = false;
     open.focus({preventScroll:true});
   }
