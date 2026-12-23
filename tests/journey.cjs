@@ -28,9 +28,13 @@ async function run(browser) {
   const choose = id=>tap('.find-pack button[data-word="'+id+'"]');
   await page.evaluate(()=>{
     window.coachClips = [];
+    window.wordsHeard = [];
     player.addEventListener('playing',()=>{
       coachClips.push([...clips].find(([,url])=>url===player.currentSrc)?.[0]);
     });
+    player.addEventListener('ended',()=>{
+      wordsHeard.push([...clips].find(([,url])=>url===player.currentSrc)?.[0]);
+    },{capture:true});
   });
   const hearSao = id=>page.waitForFunction(name=>coachClips.includes('voice/sao-'+name+'.mp3'),id);
   await tap('#lesson-guide');
@@ -73,8 +77,9 @@ async function run(browser) {
   assert.equal(hand.length,8);
   const selected = [hand[6],hand[4],hand[7]];
   for (const id of [selected[0],selected[1],selected[1],selected[2]]) {
+    const since = await page.evaluate(()=>wordsHeard.length);
     await tap('.card[data-word="'+id+'"]');
-    await page.waitForFunction(()=>!document.querySelector('.card.playing:not(.acting)'));
+    await page.waitForFunction(([i,key])=>wordsHeard.slice(i).includes('audio/'+key+'.mp3'),[since,id]);
   }
   await tap('.topic[data-topic=vehicles]');
   await tap('.topic[data-topic=fruits]');
