@@ -183,9 +183,10 @@
   guide.onclick=()=>{
     if (!round || round.locked) return;
     stopReminder();
-    round.helped=true;
-    round.hint?.();
-    tell(...round.question);
+    const r=round;
+    r.helped=true;
+    r.hint?.();
+    tell(...r.question).then(done=>{ if (done && r===round && !r.locked) r.afterQuestion?.(); });
   };
   el('#review-guide').onclick=()=>{
     if (coach.checked) tell(saoLine('review'));
@@ -319,7 +320,9 @@
     const finished = await tell(...r.question);
     // Allow time to process even a slow question. An invitation to listen
     // again is never counted as help and never highlights an answer.
-    if (!finished || r !== round || r.locked || !r.hint || dragging || document.hidden) return;
+    if (!finished || r !== round || r.locked || document.hidden) return;
+    r.afterQuestion?.();
+    if (!r.hint || dragging) return;
     teachingTimer = setTimeout(() => {
       if (r !== round || r.locked || document.hidden || dragging || sequence) return;
       replay.classList.add('inviting');
@@ -539,28 +542,45 @@
     return {topic, word, cue};
   }
 
-  // Draw one card per topic without consuming future questions. Keep "orange"
-  // the fruit and "orange" the color apart, and avoid similar-looking pairs.
+  // Keep the activity about the spoken word. A single paint swatch among
+  // objects would let a child guess by category without knowing its color.
   const similarPictures = [['Bear','Teddy bear'], ['Star','Starfish']];
+  function comparable(choices,name) {
+    return !choices.some(card=>card.word===name ||
+      similarPictures.some(pair=>pair.includes(name) && pair.includes(card.word)));
+  }
+  const concept = topic=>topic==='colors' || topic==='shapes';
   let lastBoard = [];
   function mixedPictures(topic, word, count, nextWord) {
     const choices = [{topic, word}];
-    const otherTopics = shuffled(Object.keys(lessonBank).filter(id => id!==topic));
-    for (const id of otherTopics.slice(0,count-1)) {
-      const candidate = shuffled(lessonBank[id]).find(name =>
-        name!==nextWord && !lastBoard.includes(name) &&
-        !choices.some(card => card.word===name ||
-          similarPictures.some(pair => pair.includes(name) && pair.includes(card.word))));
-      choices.push({topic:id, word:candidate});
+    const add=id=>{
+      const name=shuffled(lessonBank[id]).find(name=>
+        name!==nextWord && !lastBoard.includes(name) && comparable(choices,name));
+      if (name) choices.push({topic:id,word:name});
+    };
+    // With two choices both must be plausible. Keep larger rounds varied.
+    const related=concept(topic) ? count : Math.min(count, count>=4 ? 3 : 2);
+    for(let n=1;n<related;n++) add(topic);
+    const others=shuffled(Object.keys(lessonBank).filter(id=>id!==topic));
+    for(const id of others) {
+      if (choices.length===count) break;
+      add(id);
     }
-    lastBoard = choices.map(card => card.word);
+    lastBoard=choices.map(item=>item.word);
     return shuffled(choices);
   }
   function practicePictures(plan,answer,count) {
-    const choices = [answer];
-    for (const item of [...shuffled(plan.targets),...shuffled(plan.pool)]) {
-      if (choices.length === count) break;
-      if (!choices.some(old=>old.word===item.word)) choices.push(item);
+    const choices=[answer];
+    const familiar=[...shuffled(plan.targets),...shuffled(plan.pool)];
+    const same=familiar.filter(item=>item.topic===answer.topic);
+    const extras=shuffled(lessonBank[answer.topic]).map(word=>({topic:answer.topic,word}));
+    // A review may span several topics. Prefer already heard alternatives,
+    // but never let a lone shape, color, or animal give the answer away.
+    const pool=concept(answer.topic) || same.length<2
+      ? [...same,...extras] : [...same,...familiar,...extras];
+    for(const item of pool) {
+      if (choices.length===count) break;
+      if (comparable(choices,item.word)) choices.push(item);
     }
     return shuffled(choices);
   }
@@ -640,7 +660,9 @@
       '</div></div><div class="dishes"></div>';
     const hungry = stage.querySelector('#hungry');
     hungry.prepend(gamePicture('animals',name,0,['Cat','Rabbit'].includes(name)));
-    hungry.querySelector('.wish').append(foodPicture(answer));
+    const wish=hungry.querySelector('.wish');
+    wish.append(foodPicture(answer));
+    wish.hidden=level.value!=='start';
     const tray = stage.querySelector('.dishes');
     for (const snack of options(food,answer,3)) {
       const dish = document.createElement('button');
@@ -656,7 +678,10 @@
       dish.onpointerup=drop;
       // Synthesized clicks from touch or mouse are handled on pointerup.
       dish.onclick=e=>{ if (!e.detail && !round.locked && !dragging) feed(dish); };
-      if (snack===answer) round.hint=()=>pulse(dish,'hint');
+      if (snack===answer) round.hint=()=>{
+        wish.hidden=false;
+        pulse(dish,'hint');
+      };
       tray.append(dish);
     }
   }
@@ -774,7 +799,9 @@
       };
       grove.append(spot);
     });
-    round.question=[voice('hiding','Who’s hiding?'),fx('rustle'),call];
+    round.question=effects.checked
+      ? [voice('hiding','Who’s hiding?'),fx('rustle'),call]
+      : [findPrompt(round.targetWord).cue];
   }
 
   function paintScene() {
@@ -923,7 +950,10 @@
       '<button type="button" class="art-btn" id="did-it"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m5 15 6 6 12-14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Bé làm được rồi!</button>';
     const pal=stage.querySelector('.little-pal');
     const button=stage.lastElementChild;
+    // Let the child hear the action before accepting self-confirmation.
+    button.disabled=true;
     round.onReplay=()=>{pal.innerHTML=tinyFriend(name);};
+    round.afterQuestion=()=>{button.disabled=false;};
     round.hint=()=>pulse(button,'hint');
     button.onclick=()=>{
       if (round.locked) return;

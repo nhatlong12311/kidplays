@@ -44,6 +44,19 @@ function question() {
   return {topic,answer,step:+step,choices,stars:game.querySelectorAll('#prizes .earned').length};
 }
 
+function checkChoices({topic,answer,choices}) {
+  const ids = choices.map(([id])=>id);
+  assert.equal(new Set(ids).size,ids.length,'Duplicate word on a board');
+  assert(choices.some(([id,,category])=>id===answer && category===topic), 'Missing correct option: '+answer);
+  const related = choices.filter(([,,category])=>category===topic).length;
+  if (topic==='colors' || topic==='shapes') {
+    assert.equal(related,choices.length,'An unrelated option gives away the '+topic+' prompt');
+  } else {
+    assert(related>=2,'Missing a comparable alternative for '+answer);
+  }
+  return ids;
+}
+
 async function run(browser, view) {
   const device = devices['iPad (gen 7)'+(view==='landscape'?' landscape':'')];
   const page = await browser.newPage({...device,deviceScaleFactor:1,serviceWorkers:'block'});
@@ -60,7 +73,7 @@ async function run(browser, view) {
   await page.evaluate(observe);
   const tap = selector=>page.locator(selector).tap();
   const option = id=>'.find-pack button[data-word="'+id+'"]';
-  // The challenge setting still mixes the whole vocabulary on 3/4/6-picture boards.
+  // Challenge cycles through topics, with comparable alternatives on each board.
   await tap('.settings');
   await page.locator('#level').selectOption('challenge');
   await tap('dialog .close');
@@ -80,13 +93,10 @@ async function run(browser, view) {
     assert.equal(q.step,step);
     assert.equal(q.stars,step);
     assert.equal(choices.length,[3,4,6][step]);
-    const ids = choices.map(([id])=>id);
-    assert.equal(new Set(ids).size,ids.length);
+    const ids = checkChoices(q);
     const pictures = choices.map(([id,,category])=>category+'/'+id);
     assert(!pictures.some(id=>lastBoard.includes(id)), 'Picture repeated on consecutive boards');
     lastBoard = pictures;
-    assert.equal(new Set(choices.map(([,,category])=>category)).size,choices.length);
-    assert(choices.some(([id,,category])=>id===answer && category===topic), 'Missing correct option: '+answer);
     for (const [id,label,category] of choices) {
       assert(bank[category]?.includes(label), 'Unexpected '+category+' option: '+label);
       assert.equal(id,slug(label));
@@ -158,7 +168,9 @@ async function run(browser, view) {
   for (const [turn,count] of [3,3,4,4,6,3].entries()) {
     const step = turn%3;
     await page.locator('#play-game[data-step="'+step+'"] .find-pack').waitFor();
-    const {answer,choices} = await page.evaluate(question);
+    const q = await page.evaluate(question);
+    checkChoices(q);
+    const {answer,choices} = q;
     assert.equal(choices.length,count,'Auto difficulty at turn '+turn);
     if (turn===4) await tap(option(choices.find(([id])=>id!==answer)[0]));
     await tap(option(answer));
@@ -169,7 +181,7 @@ async function run(browser, view) {
   }
   await page.locator('.game-list').waitFor();
   assert.deepEqual(errors,[]);
-  console.log(engine,view,'PASS:',files.length,'questions, replay, retry, mixed challenge boards:',topics.join(', '));
+  console.log(engine,view,'PASS:',files.length,'questions, replay, retry, comparable choices, challenge topics:',topics.join(', '));
   await page.close();
 }
 
