@@ -42,6 +42,11 @@ const littlePlaces = {
 const worldDiscoveries = new Map();
 const marketFruits = new Map(lessonBank.fruits.map(name=>[wordSlug(name),name]));
 
+const worldMissions={
+  farm:'Cho bò ăn', ocean:'Tìm kho báu', home:'Dọn đồ chơi', city:'Đèn xanh', dinosaurs:'Đón khủng long con'
+};
+const collectibleAnimals=new Set(lessonBank.animals.map(wordSlug));
+
 function shoppingWords(words=[]) {
   if(!Array.isArray(words)) return [];
   const ids=words.filter(name=>typeof name==='string').map(wordSlug);
@@ -49,7 +54,7 @@ function shoppingWords(words=[]) {
 }
 
 function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
-                        shoppingList, onShoppingDone=exit}) {
+                        shoppingList, onShoppingDone=exit, missionPlace}) {
   const groceries=shoppingWords(shoppingList);
   const shopping=groceries.length===3;
   const names=Object.keys(littlePlaces);
@@ -101,7 +106,11 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     tasks.add(t);
     return t;
   };
+  let missionTap;
   function reset() {
+    missionTap=null;
+    delete world.dataset.mission;
+    world.classList.remove('mission-complete');
     stopReaction();
     life?.close();
     life=null;
@@ -172,23 +181,38 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     const stock=shuffleLesson([...groceries,'carrot','bread','milk']);
     return [...stock.map((n,i)=>[n,20+i%3*30,i<3?25:55,18,'product']),['basket',51,85,18]];
   }
+  // Let the child hear the entire request before counting quiet time.
+  // A pause invites replay. Only two wrong choices or the hint button
+  // reveal the answer, and leaving the scene cancels all pending cues.
+  async function askTask(feedback, reveal) {
+    clearTimeout(hintTimer);
+    const repeat=select('#world-repeat');
+    repeat.classList.remove('invite');
+    const played=await tell(...feedback,...phrase);
+    if(!played || !repeat.isConnected || world.classList.contains('mission-complete')) return;
+    if(reveal) reveal();
+    hintTimer=later(()=>{
+      repeat.classList.add('invite');
+      hintTimer=later(()=>repeat.classList.remove('invite'),2800);
+    },6000);
+  }
+  let shoppingMisses=0;
   function shoppingPrompt(...feedback) {
     const id=groceries[total];
     phrase=[{src:'voice/basket-'+id+'.mp3',text:'Put the '+id.replaceAll('-',' ')+' in the basket.'}];
     select('#world-word').textContent=label(id);
     select('[data-fruit="'+id+'"]').setAttribute('aria-current','step');
-    tell(...feedback,...phrase);
-    hintTimer=later(hint,5500);
+    askTask(feedback,shoppingMisses>=2?hint:null);
   }
   function buy(button,name) {
     const basket=select('[data-thing=basket]');
-    if(name==='basket') return tell(...phrase);
+    if(name==='basket') return select('#world-repeat').click();
     if(total===groceries.length) return tell(spoken(name));
     if(name!==groceries[total]){
-      tell(spoken(name),...phrase);
-      hint();
-      return;
+      shoppingMisses++;
+      return shoppingPrompt(spoken(name));
     }
+    shoppingMisses=0;
     const icon=select('[data-fruit="'+name+'"]');
     icon.removeAttribute('aria-current');
     icon.classList.add('bought');
@@ -197,6 +221,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     addToBasket(basket,name);
     const feedback=[spoken(name),sound('basket'),talk(countWords[total])];
     if(total<groceries.length) return shoppingPrompt(...feedback);
+    select('#world-repeat').classList.remove('invite');
     shower(basket,'star',14);
     select('#world-hint').hidden=true;
     select('.shopping-title').hidden=true;
@@ -205,17 +230,138 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     select('#world-word').textContent=phrase[0].text;
     tell(...feedback,sound('checkout'),...phrase);
   }
+  // A mission borrows the painted scene. Its three tasks have their own
+  // progress, so a replay or detour never consumes a free-play animation.
+  function startMission(place) {
+    const find=id=>({id,cue:{src:'voice/find-'+id+'.mp3',text:'Where is the '+id.replaceAll('-',' ')+'?'}});
+    const task=(id,text,clip=id)=>({id,cue:{src:'voice/mission-'+clip+'.mp3',text}});
+    const steps={
+      farm:[find('horse'),find('cow'),task('hay','Give the cow some hay!')],
+      ocean:[find('dolphin'),find('turtle'),task('treasure','Open the treasure chest!')],
+      home:[task('train','Put the train away!'),task('ball','Put the ball away!'),task('teddy-bear','Put the teddy bear away!')],
+      city:[find('fire-truck'),task('traffic-light','Tap the traffic light!','signal'),task('traffic-light','Tap again for green!','green')],
+      dinosaurs:[task('dinosaur','Find the green dinosaur!'),task('egg','Help the egg hatch!'),task('leaves','Give the baby some leaves!')]
+    }[place];
+    const repeat=select('#world-repeat');
+    const thing=name=>board.querySelector('[data-thing="'+name+'"]');
+    world.dataset.mission=place;
+    const shelf=select('.place-stepper');
+    shelf.className='mission-controls';
+    shelf.innerHTML='<div class="mission-pockets" role="group"></div>'+
+      '<button class="art-btn" type="button" id="mission-free">'+icon('gamepad')+'Chơi tự do</button>';
+    const pockets=select('.mission-pockets');
+    for(const {cue} of steps){
+      warmUp(cue.src);
+      pockets.insertAdjacentHTML('beforeend','<button type="button" disabled aria-label="Chưa tìm được">'+icon('glow')+'</button>');
+    }
+    const finished={src:'voice/all-done.mp3',text:'You did it!'};
+    warmUp(finished.src);
+    let step=0, attempts=0;
+    function marker() {
+      if(!steps[step]) return;
+      const target=thing(steps[step].id);
+      target.classList.add('look');
+      later(()=>target.classList.remove('look'),2500);
+    }
+    function update() {
+      const current=steps[step];
+      pockets.setAttribute('aria-label','Đã xong '+step+' trên '+steps.length+' nhiệm vụ');
+      [...pockets.children].forEach((b,i)=>{
+        if(i===step) b.setAttribute('aria-current','step');
+        else b.removeAttribute('aria-current');
+      });
+      if(!current){
+        world.classList.add('mission-complete');
+        select('#world-hint').hidden=true;
+        select('#mission-free').classList.add('primary');
+      }
+      phrase=[current?.cue||finished];
+      select('#world-word').textContent=phrase[0].text;
+    }
+    function ask(...feedback) {
+      return askTask(feedback,attempts>=2?marker:null);
+    }
+    function respond(button,id) {
+      const answer=spoken(button.classList.contains('hatched')?'baby-dinosaur':voiceName(id));
+      if(!steps[step]) return tell(answer);
+      for(const b of board.querySelectorAll('.look')) b.classList.remove('look');
+      if(steps[step].id!==id){
+        attempts++;
+        animate(button.firstElementChild,nod,500);
+        return ask(answer,{src:'voice/again.mp3',text:'Try again!'});
+      }
+      seen.add(id);
+      const prize=pockets.children[step];
+      let badge=id, review=answer;
+      const feedback=[answer];
+      if(place==='home'){
+        // The three pockets under this scene are the toy chest.
+        prize.innerHTML=toyArt(id);
+        if(motionOn()){
+          const a=button.getBoundingClientRect(), b=prize.getBoundingClientRect();
+          prize.firstElementChild.animate([
+            {transform:'translate('+(a.left+a.width/2-b.left-b.width/2)+'px,'+(a.top+a.height/2-b.top-b.height/2)+'px) scale(1.4)'},
+            {transform:'translateY(-9px) scale(1.1)'},{transform:'none'}
+          ],{duration:620,easing:'ease-out'});
+        }
+        button.hidden=true;
+      } else if(id==='traffic-light'||id==='fire-truck'){
+        const signal=[talk('red-stop','Red, stop!'),talk('yellow-wait','Yellow, wait!'),talk('green-go','Green, go!')][step];
+        thing('traffic-light').dataset.signal=board.dataset.signal=prize.dataset.signal=step;
+        if(step===0) animate(button.firstElementChild,nod,460);
+        else review=signal;
+        if(step===2) {
+          feedback.length=0;
+          drive(thing('fire-truck'));
+        }
+        feedback.push(signal);
+      } else if(id==='egg'){
+        badge='baby-dinosaur';
+        showEgg(button,2);
+        life.mount(button,badge);
+        shower(button,'hearts',8);
+        feedback.push(sound('crack'),spoken(badge));
+        review=spoken(badge);
+      } else if(id==='hay'||id==='leaves'){
+        const pet=thing(id==='hay'?'cow':'egg');
+        send(button,pet,id);
+        later(()=>{life.respond(pet,true);shower(pet,'hearts',6);},460);
+        feedback.push(sound('graze'));
+      } else {
+        if(!life.respond(button)) animate(button.firstElementChild,rocking);
+        if(id==='treasure') shower(button,'coin',14);
+        else shower(button,'star',6);
+      }
+      if(place!=='home') prize.innerHTML=toyArt(badge);
+      prize.setAttribute('aria-label','Nghe lại '+review.text);
+      prize.disabled=false;
+      prize.onclick=()=>steps[step]?ask(review):listen(review);
+      step++;
+      attempts=0;
+      update();
+      if(!steps[step]) feedback.push(effect('game-win'));
+      ask(...feedback);
+    }
+    select('#mission-free').onclick=()=>visit(index);
+    select('#world-hint').onclick=()=>{marker();ask();};
+    board.onclick=e=>{if(e.target===board&&steps[step]) marker();};
+    repeat.onclick=()=>ask();
+    missionTap=respond;
+    update();
+    repeat.focus({preventScroll:true});
+    ask();
+  }
   // These two sequences are also part of the scene itself. Restore the egg
   // and signal when returning, even if the child explored without animation.
-  function showEgg(button) {
-    const name=eggStage===2 ? 'baby-dinosaur' : 'egg';
-    button.classList.toggle('cracked',eggStage>0);
-    button.classList.toggle('hatched',eggStage===2);
+  function showEgg(button,stage=eggStage) {
+    const name=stage===2 ? 'baby-dinosaur' : 'egg';
+    button.classList.toggle('cracked',stage>0);
+    button.classList.toggle('hatched',stage===2);
     button.setAttribute('aria-label',label(name));
     button.innerHTML=toyArt(name);
     return name;
   }
-  function visit(i) {
+  function visit(i,guided=false) {
     reset();
     index=(i+names.length)%names.length;
     total=0;
@@ -225,7 +371,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
       seen=worldDiscoveries.get(id);
     }
     world.classList.add('exploring');
-    world.innerHTML='<div class="world-top">'+backButton(shopping?'Quay lại':'Bản đồ')+
+    world.innerHTML='<div class="world-top">'+backButton(shopping||missionPlace?'Quay lại':'Bản đồ')+
       '<button id="world-repeat" aria-label="Nghe lại">'+icon('speaker')+'<span lang="en" id="world-word" aria-live="polite"></span></button>'+
       '<div class="world-controls"><button class="circle" id="world-audio" type="button"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><circle cx="7" cy="23" r="5"/><circle cx="23" cy="20" r="5"/><path d="M9 23V7L26 3V20H23V10L12 13V23Z"/><path class="slash" d="M4 3 29 29" stroke="#ea6563" stroke-width="4" stroke-linecap="round"/></svg></button>'+
       '<button class="circle" id="world-hint" aria-label="Gợi ý">'+icon('glow')+'</button></div></div>'+
@@ -242,7 +388,22 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
       world.insertAdjacentHTML('beforeend','<div class="place-stepper"><button type="button" class="circle prev-place" aria-label="Cảnh trước">'+icon('go-back')+'</button>'+
         '<button class="place-name" type="button"><span>'+scene.title+'</span><span class="found-count">Đã tìm <span id="discoveries"></span></span></button>'+
         '<button type="button" class="circle next-place" aria-label="Cảnh tiếp theo">'+icon('go-back')+'</button></div>');
-      select('.world-back').onclick=backToMap || map;
+      select('.world-back').onclick=missionPlace?exit:backToMap || map;
+      if(!guided && worldMissions[id]){
+        const nav=select('.place-stepper');
+        const start=document.createElement('button');
+        start.type='button';
+        start.id='mission-start';
+        start.className='art-btn primary';
+        start.setAttribute('aria-label','Nhiệm vụ · '+worldMissions[id]);
+        start.innerHTML=worldMissions[id]+'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="white"/><path d="M12 8L24 16L12 24Z" fill="#07856c"/></svg>';
+        start.prepend(document.querySelector('#lesson-guide img').cloneNode());
+        start.onclick=()=>visit(index,true);
+        const footer=document.createElement('div');
+        footer.className='world-footer';
+        nav.replaceWith(footer);
+        footer.append(nav,start);
+      }
       select('.prev-place').onclick=()=>visit(index-1);
       select('.next-place').onclick=()=>visit(index+1);
       select('.place-name').onclick=backToMap || map;
@@ -250,7 +411,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     select('#world-hint').onclick=hint;
     select('#world-audio').onclick=()=>{ music=!music; bed(); };
     select('#world-audio').hidden=!effects.checked;
-    select('#world-repeat').onclick=()=>tell(...phrase);
+    select('#world-repeat').onclick=()=>shopping&&total<groceries.length?shoppingPrompt():tell(...phrase);
     if (id==='supermarket') board.innerHTML='<div class="plank top-shelf"></div><div class="plank"></div>'+
       '<span class="basket-label">Giỏ <output class="items-count" aria-label="Số món trong giỏ">0</output></span>';
     if (id==='ocean') {
@@ -270,10 +431,10 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
       button.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;--phase:-'+(x%7)*.63+'s';
       button.lang='en';
       button.setAttribute('aria-label',label(voiceName(name)));
-      if(name==='egg') showEgg(button);
+      if(name==='egg') showEgg(button,guided?0:eggStage);
       else button.innerHTML=sceneArt(name);
       button.onclick=()=>activate(button,name,type);
-      if(name==='traffic-light') button.dataset.signal=board.dataset.signal=sign;
+      if(name==='traffic-light') button.dataset.signal=board.dataset.signal=guided?0:sign;
       board.append(button);
       warmUp(spoken(voiceName(name)).src);
       if(effects.checked){
@@ -291,6 +452,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     board.onclick=e=>{if(e.target===board) hint();};
     bed();
     if(shopping) return shoppingPrompt();
+    if(guided) return startMission(id);
     refresh();
     listen(talk(id));
     hintTimer=later(hint,4400);
@@ -382,6 +544,9 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     clearTimeout(button.rest);
     button.rest=later(()=>button.classList.remove('acting'),2250);
     if(shopping) return buy(button,name);
+    const slug=voiceName(name);
+    if(collectibleAnimals.has(slug)) learningProgress.collect?.(slug);
+    if(missionTap) return missionTap(button,name);
     const place=names[index], key=place+'/'+name;
     const animateTap=motionOn();
     const turn=animateTap ? turns.get(key)||0 : 0;
@@ -461,6 +626,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
           button.innerHTML=toyArt('chick');
           button.setAttribute('aria-label','Chick');
           life.mount(button,'chick');
+          learningProgress.collect?.('chick');
           cues.push(talk('chick'),fxFor('chick','',button));
         } else {
           button.innerHTML=toyArt('eggs');
@@ -553,6 +719,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   window.addEventListener('pagehide',pause);
   window.addEventListener('pageshow',visibility);
   if(shopping) visit(names.indexOf('supermarket'));
+  else if(Object.hasOwn(worldMissions,missionPlace))visit(names.indexOf(missionPlace),true);
   else map();
   return {back,close(){
     reset();

@@ -281,3 +281,10 @@ body:not(.still-guides) #play-set.ready { animation:sao-ready .6s ease-out; }
   #lessons .cards:not(.four) .card { container-type:inline-size; }
   #lessons .cards:not(.four) .picture { max-height:min(96cqw,95%); }
 }
+
+#go-mission { color:#684590; }
+#go-mission .play-picture { width:1.85em; flex-shrink:0; }
+@media (max-width:520px) {
+  .finish-actions:has(#go-mission:not([hidden])) { gap:1.45vw; }
+  .finish-actions:has(#go-mission:not([hidden])) .art-btn { padding-inline:1.7vw; font-size:3.38vw; gap:.2em; }
+}

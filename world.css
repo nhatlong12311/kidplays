@@ -285,3 +285,66 @@
   #world-repeat { font-size:18px; }
   .field { width:min(100%,173cqh); }
 }
+
+/* Keep the picture clear. Start a three-step story from the controls beneath it. */
+.world-footer,.mission-controls,.mission-pockets {
+  display:flex; justify-content:center; align-items:center;
+}
+.world-footer { gap:clamp(12px,2.5vmin,24px); }
+#mission-start {
+  font-size:calc(var(--pill)*.36); padding:0 .64em 0 .36em;
+  white-space:nowrap; gap:.34em;
+}
+#mission-start img { width:1.95em; height:1.95em; }
+#mission-start svg { width:1.2em; height:1.2em; }
+#world-repeat,.place-name { min-height:var(--pill); }
+#little-world[data-mission] .world-top { grid-template-columns:auto minmax(0,1fr) auto; gap:7px; }
+#little-world[data-mission] #world-repeat {
+  justify-self:center; max-width:100%;
+  font-size:clamp(15px,min(3.75vw,4vmin),33px);
+}
+#little-world[data-mission] #world-repeat svg { flex-shrink:0; }
+#world-repeat.invite { outline:4px solid #ffbe13; }
+#world-repeat.invite svg { animation:word-pulse .65s ease-in-out infinite alternate; }
+.mission-controls { gap:clamp(10px,3vmin,24px); }
+.mission-pockets {
+  padding:4px; background:white; gap:5px; border-radius:99px;
+  box-shadow:0 4px #c4e1ee,0 7px 11px #206aa42b;
+}
+.mission-pockets button {
+  width:var(--pill); height:var(--pill); background:#e9f5ff;
+  border-radius:50%; color:#aacfe9; padding:5px; position:relative;
+}
+.mission-pockets button:disabled { cursor:default; }
+.mission-pockets button > svg { width:72%; height:72%; vertical-align:middle; }
+.mission-pockets [aria-current] { background:#fff4be; color:#f6b30b; box-shadow:inset 0 0 0 3px #ffc02b; }
+.mission-pockets button:enabled { background:#d5f9e6; }
+.mission-pockets button:enabled::after {
+  content:'✓'; position:absolute; right:-1px; bottom:-1px; color:white; background:#0a966d;
+  border-radius:50%; font:900 calc(var(--pill)*.28)/1.35 Nunito,sans-serif; width:1.35em;
+}
+#little-world[data-mission=home] .mission-pockets {
+  background:#ffc76e; border:3px solid white; border-radius:17px;
+  box-shadow:0 4px #da8c43,0 7px 11px #206aa42b;
+}
+#little-world[data-mission=home] .mission-pockets button { border-radius:11px; }
+#mission-free { font-size:calc(var(--pill)*.35); padding:0 .70em; gap:.26em; white-space:nowrap; }
+#mission-free svg { width:1.7em; height:1.7em; }
+@media (max-width:740px) and (orientation:portrait) {
+  #little-world.exploring:has(.world-footer) { height:min(var(--ph),calc(88vw + 161px)); }
+  .world-footer { flex-direction:column; gap:14px; }
+  #mission-start { order:-1; min-height:48px; font-size:17px; }
+  .place-stepper { gap:9px; }
+}
+@media (max-width:359px) {
+  #mission-free { font-size:14px; padding-inline:.45em; }
+  #little-world[data-mission] .world-top { gap:4px; }
+  #little-world[data-mission] #world-repeat { font-size:14px; padding-right:.4em; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  .world-footer { gap:10px; }
+  .world-footer .place-stepper { gap:6px; padding-top:0; }
+  .world-footer .place-name { flex-direction:column; padding:.08em .54em; font-size:14px; gap:0; }
+  #mission-start { font-size:14px; }
+  .mission-pockets { padding:2px; }
+}

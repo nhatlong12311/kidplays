@@ -474,24 +474,48 @@
         pictures.append(button);
       }
     }
+    suggestMission();
     shop.hidden=!game.reviews.every(r=>r.targetWord?.topic==='fruits');
     if (coach.checked) tell(saoLine('bravo'));
     el('#finish-title').focus({preventScroll:true});
   }
-  shop.onclick=()=>{
+  // Offer one relevant destination on a completed round. The rest remain
+  // available through the normal map, without replacing free exploration.
+  const expedition=el('#go-mission');
+  const paths={
+    dinosaurs:['Dinosaur'], ocean:['Dolphin','Turtle','Fish','Octopus','Crab','Starfish','Jellyfish'],
+    farm:['Cow','Horse','Goat','Sheep','Pig','Chick','Butterfly','Rooster','Tractor'],
+    home:['Ball','Teddy bear','Train','Lamp','Clock','Book','Refrigerator','Cat'],
+    city:['Fire truck','Police car','Bus','Bicycle','Car','Airplane','Helicopter','Truck']
+  };
+  const destinations={farm:'Nông trại',ocean:'Đại dương',dinosaurs:'Khủng long',home:'Dọn đồ',city:'Đèn xanh'};
+  function suggestMission() {
+    const words=game.reviews.map(r=>r.targetWord?.word);
+    const score=id=>paths[id].filter(w=>words.includes(w)).length;
+    const id=Object.keys(paths).sort((a,b)=>score(b)-score(a))[0];
+    expedition.hidden=!score(id);
+    if (expedition.hidden) return;
+    const preview={farm:['animals','Cow'],ocean:['animals','Dolphin'],home:['things','Teddy bear'],
+      dinosaurs:['animals','Dinosaur'],city:['vehicles','Fire truck']};
+    expedition.dataset.mission=id;
+    expedition.setAttribute('aria-label','Nhiệm vụ · '+worldMissions[id]);
+    expedition.replaceChildren(gamePicture(...preview[id]),destinations[id]);
+  }
+  function visitFromReview(button,options) {
     hush();
-    const shoppingList=game.reviews.map(r=>r.targetWord.word);
     screens.enter(()=>{
       exploring.close();
       exploring=null;
       world.hidden=true;
       play.hidden=false;
-      shop.focus({preventScroll:true});
+      button.focus({preventScroll:true});
     });
     play.hidden=true;
     world.hidden=false;
-    exploring=openTinyWorld({world,tell,hush,motionOn,shoppingList,exit:()=>screens.back()});
-  };
+    exploring=openTinyWorld({world,tell,hush,motionOn,...options,exit:()=>screens.back()});
+  }
+  shop.onclick=()=>visitFromReview(shop,{shoppingList:game.reviews.map(r=>r.targetWord.word)});
+  expedition.onclick=()=>visitFromReview(expedition,{missionPlace:expedition.dataset.mission});
   el('#finish-home').onclick=()=>screens.home();
   el('#play-again').onclick=()=>{
     if (game.plan) {
