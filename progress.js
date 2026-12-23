@@ -11,19 +11,26 @@ const learningProgress = (() => {
   try { saved=JSON.parse(localStorage.getItem(key)); } catch { temporary=true; }
   const restore=list=>new Set(Array.isArray(list) ? list.filter(id=>library.has(id)) : []);
   const heard=restore(saved?.heard);
+  const pickedWords=restore(saved?.picked);
+  for (const id of heard) pickedWords.add(id);
   const independent=restore(saved?.independent);
   const practice=restore(saved?.practice);
   let rounds=Number.isSafeInteger(saved?.rounds) && saved.rounds>0 ? saved.rounds : 0;
   function save() {
     try {
       localStorage.setItem(key,JSON.stringify({
-        heard:[...heard], independent:[...independent], practice:[...practice], rounds
+        picked:[...pickedWords], heard:[...heard], independent:[...independent], practice:[...practice], rounds
       }));
       temporary=false;
     } catch { temporary=true; }
   }
+  function pick(item) {
+    const id=idOf(item);
+    if (!pickedWords.has(id)) { pickedWords.add(id); save(); }
+  }
   function listen(item) {
     const id=idOf(item);
+    pickedWords.add(id);
     if (!heard.has(id)) { heard.add(id); save(); }
   }
   function answer(item, helped) {
@@ -50,6 +57,7 @@ const learningProgress = (() => {
   }
   function display() {
     const panel=document.querySelector('#parent-progress');
+    panel.querySelector('#picked-total').textContent='Đã chọn '+pickedWords.size+' từ ở thẻ học, nghe trọn '+heard.size+' từ.';
     panel.querySelector('#heard-total').textContent=heard.size;
     panel.querySelector('#found-total').textContent=independent.size;
     panel.querySelector('#round-total').textContent=rounds;
@@ -66,5 +74,5 @@ const learningProgress = (() => {
       ? 'Trình duyệt chỉ giữ tiến độ trong lần mở này.'
       : 'Tiến độ chỉ lưu trong trình duyệt này.';
   }
-  return {listen, answer, plan, display, finish() { rounds++; save(); }};
+  return {pick, listen, answer, plan, display, finish() { rounds++; save(); }};
 })();

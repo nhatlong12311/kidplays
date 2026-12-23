@@ -91,13 +91,18 @@
           const speech = turn.speech = new SpeechSynthesisUtterance(cue.text);
           speech.lang = cue.lang || 'en-US';
           speech.rate = .86 * speed;
-          speech.onend = speech.onerror = end;
+          speech.onend = finishClip;
+          speech.onerror = end;
           window.speechSynthesis.speak(speech);
         };
+        function finishClip() {
+          if (!done && turn===sequence) cue.onComplete?.();
+          end();
+        }
         player.src = clips.get(cue.src);
         player.onplaying = cue.onPlay ? () => { if (turn===sequence) cue.onPlay(player); } : null;
         player.playbackRate = player.defaultPlaybackRate = cue.text ? speed : 1;
-        player.onended = () => { if (player.ended) end(); };
+        player.onended = () => { if (player.ended) finishClip(); };
         player.onerror = backup;
         timeout = setTimeout(end, cue.text ? 5400 : 5900);
         player.play().catch(backup);
@@ -117,7 +122,7 @@
     ongoingAction?.();
     ongoingAction = null;
     round = null;
-    play.classList.remove('finished');
+    play.classList.remove('finished','warming-up');
     stage.hidden = false;
     finish.hidden = true;
     pictures.replaceChildren();
@@ -229,7 +234,53 @@
     document.body.classList.toggle('meadow', ['hide','feed'].includes(mode));
     el('#game-title').textContent = menu.querySelector('[data-game="'+mode+'"]').textContent;
     el('#game-back').focus({preventScroll:true});
+    if (plan?.pending?.length) return previewWords(plan.pending);
     next();
+  }
+  // A partial lesson clip is replayed once, in touch order, before the quiz.
+  // Back, Skip and a hidden tab all cancel the queue without granting credit.
+  async function previewWords(words) {
+    const session=game;
+    play.classList.add('warming-up');
+    replay.disabled=guide.disabled=true;
+    delete play.dataset.step;
+    delete play.dataset.answer;
+    stage.innerHTML='<section id="listen-first"><h3><i aria-hidden="true"></i>Mình nghe lại nhé!</h3>'+
+      '<div class="listen-strip"></div><button type="button" class="art-btn primary" id="skip-listen">'+
+      '<svg aria-hidden="true"><use href="#gamepad"/></svg>Chơi ngay</button></section>';
+    const strip=el('.listen-strip');
+    const cards=words.map(({topic,word})=>{
+      const tile=document.createElement('div');
+      tile.className='listen-card';
+      tile.dataset.word=wordSlug(word);
+      tile.append(gamePicture(topic,word));
+      if (labels.checked) {
+        const title=document.createElement('span');
+        title.lang='en';
+        title.textContent=word;
+        tile.append(title);
+      }
+      strip.append(tile);
+      warmUp(lessonAudio(topic,word).voice);
+      return tile;
+    });
+    const begin=()=>{
+      if (game!==session || !stage.contains(strip)) return;
+      next();
+      replay.focus({preventScroll:true});
+    };
+    el('#skip-listen').onclick=begin;
+    if (coach.checked && !await tell(saoLine('listen'))) return;
+    for (const [i,item] of words.entries()) {
+      if (game!==session || !stage.contains(strip)) return;
+      if (document.hidden) break;
+      cards[i].classList.add('current');
+      const spoken=await tell({src:lessonAudio(item.topic,item.word).voice,text:item.word,
+        onComplete:()=>completeWord(item)});
+      if (!spoken) return;
+      cards[i].classList.remove('current');
+    }
+    begin();
   }
   function next() {
     const keepPainting = game.mode==='paint' && game.step>0;
@@ -438,17 +489,6 @@
     replay.focus({preventScroll:true});
   };
 
-  // Use the lesson painter for every game piece, including its crop and SVG layers.
-  function gamePicture(topic, word, index = 0, alternate = false) {
-    const picture = document.createElement('span');
-    picture.className = 'play-picture';
-    picture.dataset.topic = topic;
-    picture.setAttribute('aria-hidden','true');
-    picture.innerHTML = '<span class="picture"><span class="toy"></span></span>';
-    drawLessonCard(picture, topic, word, index);
-    if (alternate) picture.classList.add('alternate');
-    return picture;
-  }
   function foodPicture(name) {
     const tile = meals[name][4];
     if (tile !== undefined || name === 'leaves') {

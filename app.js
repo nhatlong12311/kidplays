@@ -116,7 +116,7 @@ function speak(card, word, audio, turn = 0) {
     if (playing !== current) return;
     clearTimeout(current.timer);
     current.speech = null;
-    if (card.classList.contains('card')) learningProgress.listen({topic:grid.dataset.topic,word});
+    if (card.classList.contains('card')) completeWord({topic:grid.dataset.topic,word});
     if (voiceOnly || !effects.checked) return finishAudio();
 
     const index = word === 'Panda' ? Number(card.classList.contains('alternate')) : audio.next || 0;
@@ -181,16 +181,46 @@ level.onchange = () => {
 
 // A separate list per hand lets a child explore another topic and come back.
 const recentCards = new Map();
-let heardOnPage = [];
+let selectedWords, unfinished;
+const picked = document.querySelector('#picked-words');
+function showSelection() {
+  const slots = [];
+  // Keep the first choice on the left while the child fills the other slots.
+  for (const word of selectedWords.slice().reverse()) {
+    const slot = document.createElement('span');
+    slot.className = 'pick';
+    slot.dataset.word = wordSlug(word);
+    slot.classList.toggle('complete', !unfinished.has(word));
+    slot.append(gamePicture(grid.dataset.topic,word));
+    slots.push(slot);
+  }
+  picked.hidden = !slots.length;
+  while (slots.length < 3) {
+    const empty = document.createElement('span');
+    empty.className = 'pick vacant';
+    slots.push(empty);
+  }
+  picked.replaceChildren(...slots);
+  const button = document.querySelector('#play-set');
+  button.setAttribute('aria-label','Chơi với bộ này'+(selectedWords.length ? ', '+selectedWords.slice().reverse().join(', ') : ''));
+  button.classList.toggle('picked', !!selectedWords.length);
+  button.classList.toggle('ready', selectedWords.length===3);
+}
+function completeWord(item) {
+  learningProgress.listen(item);
+  if (grid.dataset.topic===item.topic && unfinished.delete(item.word)) showSelection();
+}
 function lessonPlan() {
   const topic = grid.dataset.topic;
   const pool = Array.from(grid.children, card => ({topic, word:card.getAttribute('aria-label')}));
-  const recent = heardOnPage.map(word=>pool.find(item=>item.word===word));
+  const recent = selectedWords.map(word=>pool.find(item=>item.word===word));
   const targets = [...new Set([...recent,...pool])].slice(0,3);
-  return {pool, targets:shuffleLesson(targets)};
+  const pending = recent.filter(item=>unfinished.has(item.word)).reverse();
+  return {pool, targets:shuffleLesson(targets), pending};
 }
 
 const saoLines = {
+  listen:'Mình nghe lại nhé!',
   hello:'Chào con! Chạm vào hình để nghe nhé!',
   play:'Giỏi lắm! Mình cùng tìm hình nhé!',
   again:'Con thử lại nhé!',
@@ -203,12 +233,13 @@ function saoLine(id) {
 for (const id of Object.keys(saoLines)) warmUp(saoLine(id).src);
 const lessonGuide = document.querySelector('#lesson-guide');
 function guideLesson() {
-  const ready=heardOnPage.length===3;
+  showSelection();
+  const ready=selectedWords.length===3;
   lessonGuide.querySelector('span').textContent=ready?'Cùng tìm hình nhé!':'Chạm vào hình nhé!';
   lessonGuide.classList.toggle('ready',ready);
 }
 lessonGuide.onclick=()=>{
-  const ready=heardOnPage.length===3;
+  const ready=selectedWords.length===3;
   const cue=saoLine(ready?'play':'hello');
   if (coach.checked) speak(lessonGuide,cue.text,{voice:cue.src,lang:cue.lang});
   const target=ready?document.querySelector('#play-set'):grid.querySelector('.card:not(.heard)');
@@ -227,8 +258,8 @@ function chooseTopic(button, action = 'resume') {
   const deck = nextLesson(id, action, level.value === 'start' ? 4 : 8);
   grid.classList.toggle('four',deck.last.length === 4);
   const key = id + ':' + deck.last.join(',');
-  heardOnPage = recentCards.get(key) || [];
-  recentCards.set(key,heardOnPage);
+  if (!recentCards.has(key)) recentCards.set(key,{selected:[],unfinished:new Set()});
+  ({selected:selectedWords,unfinished} = recentCards.get(key));
   if (recentCards.size > 32) recentCards.delete(recentCards.keys().next().value);
   guideLesson();
   previousSet.hidden = !deck.previous.length;
@@ -239,13 +270,15 @@ function chooseTopic(button, action = 'resume') {
     drawLessonCard(card, id, word, index);
     card.setAttribute('aria-label', word);
     const audio = lessonAudio(id, word);
-    card.classList.toggle('heard',heardOnPage.includes(word));
+    card.classList.toggle('heard',selectedWords.includes(word));
     card.addEventListener('click', () => {
-      const at = heardOnPage.indexOf(word);
-      if (at >= 0) heardOnPage.splice(at,1);
-      heardOnPage.unshift(word);
-      heardOnPage.length = Math.min(3,heardOnPage.length);
-      for (const tile of grid.children) tile.classList.toggle('heard',heardOnPage.includes(tile.getAttribute('aria-label')));
+      learningProgress.pick({topic:id,word});
+      unfinished.add(word);
+      const at = selectedWords.indexOf(word);
+      if (at >= 0) selectedWords.splice(at,1);
+      selectedWords.unshift(word);
+      selectedWords.length = Math.min(3,selectedWords.length);
+      for (const tile of grid.children) tile.classList.toggle('heard',selectedWords.includes(tile.getAttribute('aria-label')));
       guideLesson();
       const turn = nextLessonAction(card, id, word);
       speak(card, word, audio, turn);

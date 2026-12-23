@@ -184,10 +184,11 @@
         <button type="button" class="sao" id="lesson-guide" aria-label="Nghe bạn Sao hướng dẫn">
           <img src="art/star.svg" alt=""><span>Chạm vào hình nhé!</span>
         </button>
-        <button type="button" class="art-btn primary" id="play-set">
+        <button type="button" class="art-btn primary" id="play-set" aria-label="Chơi với bộ này">
           <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="white"/>
             <path d="M15 12Q15 9 18 11L30 19Q31 20 30 21L18 29Q15 31 15 28Z" fill="#0b9c7a"/></svg>
-          Chơi với bộ này
+          <span class="play-label">Chơi với bộ này</span>
+          <span id="picked-words" aria-hidden="true" hidden></span>
         </button>
         <div class="turn-pages">
           <button type="button" id="previous-set" class="circle" hidden aria-label="Bộ hình trước">
@@ -343,10 +344,11 @@
       <section id="parent-progress" aria-labelledby="parent-title">
         <h3 id="parent-title">Góc bố mẹ</h3>
         <div class="totals">
-          <div><strong id="heard-total"></strong>Từ đã nghe</div>
+          <div><strong id="heard-total"></strong>Nghe trọn từ</div>
           <div><strong id="found-total"></strong>Tự tìm đúng</div>
           <div><strong id="round-total"></strong>Vòng 3 sao</div>
         </div>
+        <p id="picked-total"></p>
         <p id="practice-words"></p>
         <button type="button" class="art-btn primary" id="practice-again" hidden>
           <svg aria-hidden="true"><use href="#gamepad"/></svg>Ôn cùng bé
