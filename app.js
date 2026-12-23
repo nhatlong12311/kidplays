@@ -65,13 +65,34 @@ function stopAudio() {
   last.card.classList.remove('playing');
 }
 
-function speak(card, word, audio) {
+// Keep cycles across shuffles. The fruit and color named Orange are separate.
+const lessonTurns = new Map();
+function nextLessonAction(card, id, word) {
+  const twoPoses = id === 'animals' && topics.animals.includes(word);
+  if (grid.classList.contains('still')) {
+    if (twoPoses) card.classList.toggle('alternate');
+    return 0;
+  }
+  const key = id + '/' + word;
+  const turn = lessonTurns.get(key) || 0;
+  lessonTurns.set(key, (turn + 1) % 3);
+  if (twoPoses) {
+    // The rabbit uses its seated joints throughout. The panda only naps first.
+    const alternate = turn === 0 || word === 'Rabbit' || (turn === 2 && word !== 'Panda');
+    card.classList.toggle('alternate', alternate);
+  }
+  return turn;
+}
+
+function speak(card, word, audio, turn = 0) {
   const voiceOnly = !audio?.effects;
   stopAudio();
   message.hidden = true;
   const current = { card };
   playing = current;
   const animate = !voiceOnly && !grid.classList.contains('still');
+  const actionSound = turn && actionSounds[grid.dataset.topic][word]?.[turn - 1];
+  if (actionSound) warmUp(actionSound);
 
   // Short recordings must not cut off a gesture. A new tap still cancels both.
   function finishAudio() {
@@ -100,7 +121,7 @@ function speak(card, word, audio) {
 
     const index = word === 'Panda' ? Number(card.classList.contains('alternate')) : audio.next || 0;
     audio.next = (index + 1) % audio.effects.length;
-    player.src = clips.get(audio.effects[index]);
+    player.src = clips.get(actionSound || audio.effects[index]);
     player.defaultPlaybackRate = player.playbackRate = 1;
     player.onended = () => { if (player.ended) finishAudio(); };
     // Skip a missing or stalled effect without blocking the next word.
@@ -130,13 +151,13 @@ function speak(card, word, audio) {
   current.timer = setTimeout(unavailable, 6000);
   player.play().catch(useDeviceVoice);
   if (animate) {
-    const duration = (word === 'Rabbit' ? 2100 : 1650) / speed;
+    const duration = (word === 'Rabbit' ? 2100 : turn ? 2000 : 1650) / speed;
     current.endMotion = showAction(card, word, duration, () => {
       if (playing !== current) return;
       current.endMotion();
       current.endMotion = null;
       if (current.audioDone) stopAudio();
-    });
+    }, turn);
   }
 }
 
@@ -226,9 +247,8 @@ function chooseTopic(button, action = 'resume') {
       heardOnPage.length = Math.min(3,heardOnPage.length);
       for (const tile of grid.children) tile.classList.toggle('heard',heardOnPage.includes(tile.getAttribute('aria-label')));
       guideLesson();
-      if (word === 'Rabbit' && !grid.classList.contains('still')) card.classList.add('alternate');
-      else if (topics.animals.includes(word)) card.classList.toggle('alternate');
-      speak(card, word, audio);
+      const turn = nextLessonAction(card, id, word);
+      speak(card, word, audio, turn);
     });
     warmUp(audio.voice);
     audio.effects.forEach(warmUp);

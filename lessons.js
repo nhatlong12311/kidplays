@@ -85,6 +85,43 @@ for (const [id, words] of Object.entries(lessonSheets)) {
   lessonBank[id] = [...(topics[id] || []), ...words, ...(worldWords[id] || [])];
 }
 
+// Optional sounds for the second and third visits, after the English word.
+// Other actions keep the animal's own call, including alternate recordings.
+const animalSounds = {
+  Rabbit: ['effects/game-crunch.mp3', 'sounds/bubbles.mp3'],
+  Cat: ['sounds/sleep.mp3', 'sounds/ball.mp3'],
+  Dog: [null, 'effects/game-splash.mp3'],
+  Duck: [null, 'sounds/splash.mp3'],
+  Elephant: ['sounds/splash2.mp3', 'sounds/ball.mp3'],
+  Lion: ['effects/game-star.mp3', 'sounds/stomp.mp3'],
+  Monkey: [null, 'effects/game-munch.mp3'],
+  Panda: [null, 'sounds/balloon.mp3'],
+  Tiger: [null, 'sounds/ball.mp3'],
+  Giraffe: ['sounds/graze.mp3', 'sounds/balloon.mp3'],
+  Bear: ['effects/game-munch.mp3', 'sounds/sleep.mp3'],
+  Fox: ['sounds/leaf-steps.mp3', null],
+  Koala: ['sounds/graze.mp3', 'sounds/sleep.mp3'],
+  Squirrel: [null, 'effects/game-crunch.mp3'],
+  Cow: ['sounds/graze.mp3', null],
+  Sheep: [null, 'sounds/sleep.mp3'],
+  Pig: ['effects/game-splash.mp3', null],
+  Chick: ['sounds/crack.mp3', null],
+  Horse: [null, 'effects/game-crunch.mp3'],
+  Goat: [null, 'sounds/ball.mp3'],
+  Fish: ['sounds/bubbles.mp3', null],
+  Turtle: ['sounds/graze.mp3', null],
+  Dolphin: ['sounds/ball.mp3', 'sounds/splash.mp3'],
+  Octopus: ['sounds/ball.mp3', null],
+  Crab: ['sounds/bubbles.mp3', null],
+  Starfish: [null, 'effects/game-star.mp3'],
+  Jellyfish: [null, 'sounds/bubbles.mp3']
+};
+
+const actionSounds = {
+  animals: animalSounds, fruits: fruitSounds, vehicles: vehicleSounds, things: thingSounds,
+  colors: colorSounds, shapes: shapeSounds, body: bodySounds
+};
+
 const lessonSounds = {
   fruits: {Mango:'apple', Peach:'pear', Cherries:'grapes', Lemon:'orange', Coconut:'watermelon',
     Avocado:'banana', Kiwi:'strawberry', Blueberries:'grapes', 'Dragon fruit':'pineapple'},

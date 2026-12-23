@@ -1,6 +1,6 @@
 // One scene per tap. The 100 × 100 drawing space is aligned with the picture,
 // including in portrait mode. The extra margin lets trails clear the silhouette.
-function showAction(card, word, duration, onFinish) {
+function showAction(card, word, duration, onFinish, turn = 0) {
   const picture = card.querySelector('.picture');
   const toy = picture.querySelector('.toy');
   const alternate = card.classList.contains('alternate');
@@ -243,6 +243,11 @@ function showAction(card, word, duration, onFinish) {
       move(x,y,angle,pivot);
     }
 
+    if (turn) {
+      tools.pose = pose;
+      if (petAction(word, turn, t, tools) || forestAction(word, turn, t, tools) ||
+          farmAction(word, turn, t, tools) || seaAction(word, turn, t, tools)) return;
+    }
     const lift = sin(t*PI);
     const sway = lift*sin(tau*t);
     switch (word) {
@@ -778,15 +783,22 @@ function showAction(card, word, duration, onFinish) {
 
   const topic = card.parentElement.dataset.topic;
   const render = {animals: animal, fruits: fruit, vehicles: vehicle, things, colors, shapes, body}[topic];
+  const extra = turn && {fruits: fruitAction, vehicles: vehicleAction, things: thingAction,
+    colors: colorAction, shapes: shapeAction, body: bodyAction}[topic];
+  const tools = turn && {pen, at, path, oval, stroke, move, arc, clamp, fade, sparkle, bubbles,
+    call, heart, chimes, butterfly, leaves, sleep, puffs, ball, white, blue, orange, tau, toy, accent};
   const showWords = !card.closest('.pictures-only, .no-words');
   const animalName = word === 'Cat' && alternate ? 'kitten' : card.dataset.word;
   const puppet = topic === 'animals' && prepareCardAnimal(toy, animalName, canvas);
-  if (toy.querySelector('.house-toy')) toy.classList.add('on','acting');
+  if ((!turn || word === 'Fan' || word === 'Lamp') && toy.querySelector('.house-toy')) {
+    toy.classList.add('on','acting');
+  }
   const start = performance.now();
   function tick(now) {
     const t = clamp((now - start) / duration);
     pen.clearRect(-20, -10, 140, 120);
-    render(t);
+    if (extra) extra(word, turn, t, tools);
+    else render(t);
     if (t < 1) frameId = requestAnimationFrame(tick);
     else onFinish?.();
   }
@@ -795,9 +807,9 @@ function showAction(card, word, duration, onFinish) {
     cancelAnimationFrame(frameId);
     canvas.remove();
     if (puppet) puppet.close();
-    toy.style.removeProperty('visibility');
     toy.classList.remove('on','acting');
-    toy.style.removeProperty('transform');
-    toy.style.removeProperty('transform-origin');
+    for (const property of ['visibility','transform','transform-origin','clip-path','opacity']) {
+      toy.style.removeProperty(property);
+    }
   };
 }
