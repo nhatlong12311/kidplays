@@ -99,10 +99,12 @@ async function exercise(page) {
   for (const step of [0,1,2,0]) {
     const board = page.locator('#play-game[data-step="'+step+'"] .find-pack');
     await board.waitFor();
-    const topics = await board.locator('button').evaluateAll(items=>items.map(b=>b.dataset.topic));
-    assert.equal(new Set(topics).size,[3,4,6][step]);
+    const choices = await board.locator('button').evaluateAll(items=>items.map(b=>[b.dataset.word,b.dataset.topic]));
+    assert.equal(choices.length,[3,4,6][step]);
+    assert.equal(new Set(choices.map(([word])=>word)).size,choices.length);
     const answer = await page.locator('#play-game').getAttribute('data-answer');
     const topic = await page.locator('#play-game').getAttribute('data-topic');
+    if (topic==='colors' || topic==='shapes') assert(choices.every(([,id])=>id===topic));
     await hear('voice/find-'+(topic==='colors'?'color-':'')+answer+'.mp3');
     await tap('.find-pack button[data-word="'+answer+'"]');
     assert.equal(await page.locator('#prizes .earned').count(),step+1);

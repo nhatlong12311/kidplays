@@ -225,3 +225,15 @@ function nextLesson(id, action = 'resume', size = 8) {
   save();
   return deck;
 }
+
+// Use the lesson painter for every game piece, including its crop and SVG layers.
+function gamePicture(topic, word, index = 0, alternate = false) {
+  const picture = document.createElement('span');
+  picture.className = 'play-picture';
+  picture.dataset.topic = topic;
+  picture.setAttribute('aria-hidden','true');
+  picture.innerHTML = '<span class="picture"><span class="toy"></span></span>';
+  drawLessonCard(picture, topic, word, index);
+  if (alternate) picture.classList.add('alternate');
+  return picture;
+}

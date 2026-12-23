@@ -31,7 +31,7 @@
   #lessons #open-games span { display:inline; }
   #lessons .topic { height:max(44px,var(--pill)); }
   #lessons .card { padding-block:3px 5px; }
-  #lessons { min-height:488px; }
+  #lessons { min-height:min(488px,var(--available)); }
 }
 @media (max-width:359px) and (orientation:portrait) {
   #lessons #open-games span { display:none; }
@@ -173,7 +173,7 @@
 body:not(.still-guides) #lesson-guide img { animation:sao-hello .85s .5s 2; }
 body:not(.still-guides) #lesson-guide:is(.ready,.playing) img,
 .success #game-guide img, #review-guide img { animation:sao-cheer .61s ease-out 2; }
-@media (max-width:900px) {
+@media (max-width:900px), (max-aspect-ratio:1/1) and (max-width:1150px) {
   #lesson-guide span { display:none; }
   #lesson-guide img { width:clamp(48px,8vw,70px); }
 }
@@ -216,4 +216,75 @@ dialog { width:min(440px,94vw); scrollbar-width:thin; }
   dialog { font-size:16px; padding:12px 14px 24px; }
   .dialog-heading { top:-12px; }
   .totals { font-size:12px; }
+}
+
+/* One large play button with a preview of each selection, in touch order. */
+#picked-words { display:flex; align-items:center; gap:3px; }
+#play-set.picked { padding-right:.48em; }
+#picked-words .pick {
+  width:calc(.70 * var(--pill)); aspect-ratio:1; padding:2px; position:relative;
+  border-radius:50%; background:#fff; display:grid; place-items:center;
+}
+#picked-words .vacant { border:2px dashed #eafff9; background:#0278694d; }
+#picked-words .complete::after {
+  content:'✓'; position:absolute; right:-2px; bottom:-2px; background:#067364;
+  border:1.5px solid white; border-radius:50%; color:white; font:900 11px/13px Nunito,sans-serif;
+  width:13px; height:13px; text-align:center;
+}
+#picked-words .toy svg { width:100%; height:100%; }
+body:not(.still-guides) #play-set.ready { animation:sao-ready .6s ease-out; }
+@keyframes sao-ready { 50% { box-shadow:0 0 0 5px #ffda52,0 8px 14px #2974a32d; } }
+@media (max-width:520px) {
+  #play-set.picked { padding-inline:.42em; font-size:14px; gap:4px; }
+  #picked-words .pick { width:30px; }
+  .lesson-tools:has(#previous-set:not([hidden])) .picked .play-label { display:none; }
+}
+@media (max-width:380px) {
+  #play-set.picked .play-label { display:none; }
+  #picked-words .pick { width:clamp(25px,8.2vw,30px); }
+}
+#picked-total { font:500 13px/1.4 system-ui,sans-serif; text-align:center; }
+#play-game.warming-up { grid-template-rows:auto minmax(0,1fr); }
+.warming-up #game-cue { display:none; }
+.warming-up #prizes { visibility:hidden; }
+#listen-first { display:grid; place-items:center; gap:clamp(18px,4.2vmin,44px); }
+#listen-first h3 {
+  display:flex; align-items:center; gap:10px; font:900 clamp(20px,4.4vmin,42px)/1.16 Nunito,sans-serif;
+  color:#155290; margin:0;
+}
+#listen-first i { width:1.85em; aspect-ratio:1; background:url("art/star.svg") center/contain no-repeat; }
+.listen-strip { display:flex; align-items:center; justify-content:center; gap:2vmin; }
+.listen-card {
+  background:#ffffffbe; display:grid; place-items:center; gap:6px;
+  border:4px solid white; border-radius:5vmin; padding:1.5vmin;
+  width:min(29vw,36vh,290px); color:#134a78; box-shadow:0 5px #81b9d488;
+  font:600 clamp(13px,3.4vmin,28px)/1.1 Fredoka,sans-serif;
+}
+.listen-card [lang] { max-width:100%; overflow-wrap:anywhere; }
+.listen-card.current { border-color:#ffbf24; background:#fff9d9; box-shadow:0 0 0 3px #fff,0 8px 12px #1990c840; }
+#skip-listen { --pill:clamp(48px,7vmin,70px); }
+@media (orientation:landscape) and (max-height:560px) {
+  #listen-first { gap:3vh; }
+  #listen-first i { width:1.45em; }
+  .listen-card { width:32vh; }
+}
+
+#replay.inviting { box-shadow:0 0 0 4px #ffba13,0 0 0 7px white; }
+#play-game:not(.no-motion) #replay.inviting svg { animation:word-pulse .55s ease-in-out 4 alternate; }
+#recent-results { margin-top:9px; border-radius:12px; background:#fff; font-size:14px; color:#225283; }
+#recent-results summary { padding:12px 10px; cursor:pointer; }
+#word-results { max-height:185px; overflow:auto; padding:0 12px 6px; }
+#word-results p { margin:4px 0 9px; font:500 14px/1.4 system-ui,sans-serif; }
+
+/* On nearly square, landscape tablets, keep all eight drawings inside their cards. */
+@media (orientation:landscape) {
+  #lessons .cards:not(.four) .card { container-type:inline-size; }
+  #lessons .cards:not(.four) .picture { max-height:min(96cqw,95%); }
+}
+
+#go-mission { color:#684590; }
+#go-mission .play-picture { width:1.85em; flex-shrink:0; }
+@media (max-width:520px) {
+  .finish-actions:has(#go-mission:not([hidden])) { gap:1.45vw; }
+  .finish-actions:has(#go-mission:not([hidden])) .art-btn { padding-inline:1.7vw; font-size:3.38vw; gap:.2em; }
 }

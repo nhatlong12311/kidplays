@@ -91,13 +91,18 @@
           const speech = turn.speech = new SpeechSynthesisUtterance(cue.text);
           speech.lang = cue.lang || 'en-US';
           speech.rate = .86 * speed;
-          speech.onend = speech.onerror = end;
+          speech.onend = finishClip;
+          speech.onerror = end;
           window.speechSynthesis.speak(speech);
         };
+        function finishClip() {
+          if (!done && turn===sequence) cue.onComplete?.();
+          end();
+        }
         player.src = clips.get(cue.src);
         player.onplaying = cue.onPlay ? () => { if (turn===sequence) cue.onPlay(player); } : null;
         player.playbackRate = player.defaultPlaybackRate = cue.text ? speed : 1;
-        player.onended = () => { if (player.ended) end(); };
+        player.onended = () => { if (player.ended) finishClip(); };
         player.onerror = backup;
         timeout = setTimeout(end, cue.text ? 5400 : 5900);
         player.play().catch(backup);
@@ -112,12 +117,12 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
   function clearStage() {
     hush();
-    clearTimeout(teachingTimer);
+    stopReminder();
     if (dragging) releaseDrag();
     ongoingAction?.();
     ongoingAction = null;
     round = null;
-    play.classList.remove('finished');
+    play.classList.remove('finished','warming-up');
     stage.hidden = false;
     finish.hidden = true;
     pictures.replaceChildren();
@@ -162,6 +167,18 @@
     screens.enter(home);
     start('find',plan);
   }
+  attachToday({tell,hush,playDaily(plan,returnToPlan) {
+    screens.enter(()=>{
+      clearStage();
+      game=null;
+      play.hidden=true;
+      returnToPlan();
+    });
+    start('find',plan);
+    const back=el('#game-back');
+    back.querySelector('span').textContent='Hôm nay';
+    back.setAttribute('aria-label','Quay lại bài hôm nay');
+  }});
   el('#practice-again').onclick = () => {
     const plan=learningProgress.plan();
     if (!plan) return;
@@ -177,10 +194,11 @@
   });
   guide.onclick=()=>{
     if (!round || round.locked) return;
-    clearTimeout(teachingTimer);
-    round.helped=true;
-    round.hint?.();
-    tell(...round.question);
+    stopReminder();
+    const r=round;
+    r.helped=true;
+    r.hint?.();
+    tell(...r.question).then(done=>{ if (done && r===round && !r.locked) r.afterQuestion?.(); });
   };
   el('#review-guide').onclick=()=>{
     if (coach.checked) tell(saoLine('review'));
@@ -193,9 +211,14 @@
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      stopReminder();
       hush();
       if (dragging) releaseDrag();
-    }
+    } else if (!play.hidden && play.classList.contains('warming-up')) {
+      const remaining=game.plan.pending.filter(item=>unfinished.has(item.word));
+      if (remaining.length) previewWords(remaining);
+      else next();
+    } else if (!play.hidden && round && !round.locked) ask();
   });
   window.addEventListener('pagehide',hush);
 
@@ -229,7 +252,53 @@
     document.body.classList.toggle('meadow', ['hide','feed'].includes(mode));
     el('#game-title').textContent = menu.querySelector('[data-game="'+mode+'"]').textContent;
     el('#game-back').focus({preventScroll:true});
+    if (plan?.pending?.length) return previewWords(plan.pending);
     next();
+  }
+  // A partial lesson clip is replayed once, in touch order, before the quiz.
+  // Back, Skip and a hidden tab all cancel the queue without granting credit.
+  async function previewWords(words) {
+    const session=game;
+    play.classList.add('warming-up');
+    replay.disabled=guide.disabled=true;
+    delete play.dataset.step;
+    delete play.dataset.answer;
+    stage.innerHTML='<section id="listen-first"><h3><i aria-hidden="true"></i>Mình nghe lại nhé!</h3>'+
+      '<div class="listen-strip"></div><button type="button" class="art-btn primary" id="skip-listen">'+
+      '<svg aria-hidden="true"><use href="#gamepad"/></svg>Chơi ngay</button></section>';
+    const strip=el('.listen-strip');
+    const cards=words.map(({topic,word})=>{
+      const tile=document.createElement('div');
+      tile.className='listen-card';
+      tile.dataset.word=wordSlug(word);
+      tile.append(gamePicture(topic,word));
+      if (labels.checked) {
+        const title=document.createElement('span');
+        title.lang='en';
+        title.textContent=word;
+        tile.append(title);
+      }
+      strip.append(tile);
+      warmUp(lessonAudio(topic,word).voice);
+      return tile;
+    });
+    const begin=()=>{
+      if (game!==session || !stage.contains(strip)) return;
+      next();
+      replay.focus({preventScroll:true});
+    };
+    el('#skip-listen').onclick=begin;
+    if (coach.checked && !await tell(saoLine('listen'))) return;
+    for (const [i,item] of words.entries()) {
+      if (game!==session || !stage.contains(strip)) return;
+      if (document.hidden) break;
+      cards[i].classList.add('current');
+      const spoken=await tell({src:lessonAudio(item.topic,item.word).voice,text:item.word,
+        onComplete:()=>completeWord(item)});
+      if (!spoken) return;
+      cards[i].classList.remove('current');
+    }
+    begin();
   }
   function next() {
     const keepPainting = game.mode==='paint' && game.step>0;
@@ -251,18 +320,27 @@
     play.dataset.answer = String(round.answer);
     ask();
   }
-  function ask() {
+  function stopReminder() {
+    clearTimeout(teachingTimer);
+    replay.classList.remove('inviting');
+  }
+  async function ask() {
     const r = round;
+    stopReminder();
     line.textContent = r.question[0].text;
     r.onReplay?.();
-    tell(...r.question);
-    clearTimeout(teachingTimer);
-    if (r.hint) teachingTimer = setTimeout(() => {
-      if (r === round && !r.locked) {
-        r.helped = true;
-        r.hint();
-      }
-    }, level.value === 'start' ? 5500 : 7500);
+    const finished = await tell(...r.question);
+    // Allow time to process even a slow question. An invitation to listen
+    // again is never counted as help and never highlights an answer.
+    if (!finished || r !== round || r.locked || document.hidden) return;
+    r.afterQuestion?.();
+    if (!r.hint || dragging) return;
+    teachingTimer = setTimeout(() => {
+      if (r !== round || r.locked || document.hidden || dragging || sequence) return;
+      replay.classList.add('inviting');
+      if (!r.reminded && coach.checked) tell(saoLine('replay'));
+      r.reminded = true;
+    }, level.value === 'start' ? 6000 : 7500);
   }
   function pulse(element, name='nudge') {
     element.classList.remove(name);
@@ -273,11 +351,12 @@
   async function retry(element, words, text) {
     const r = round;
     r.mistakes++;
+    if (game.mode==='find' && r.mistakes===1) learningProgress.missed(r.targetWord);
     pulse(guide);
     if (coach.checked && r.mistakes===2) words=[...words,saoLine('again')];
     r.helped = true;
     pulse(element);
-    clearTimeout(teachingTimer);
+    stopReminder();
     line.textContent = text;
     const done = await tell(...words);
     if (done && round === r && !r.locked) {
@@ -305,11 +384,12 @@
   function earn(item) {
     const r = round;
     r.locked = true;
-    if (game.mode==='find') learningProgress.answer(r.targetWord,r.helped);
+    if (game.mode==='find') learningProgress.answer(r.targetWord,r.mistakes ? 'miss' : r.helped ? 'hint' : 'solo');
+    if (game.mode==='hide') learningProgress.collect(wordSlug(r.targetWord.word));
     game.reviews.push(r);
     game.streak = r.helped ? 0 : game.streak + 1;
     replay.disabled = guide.disabled = true;
-    clearTimeout(teachingTimer);
+    stopReminder();
     hush();
     play.classList.add('success');
     for (const hint of stage.querySelectorAll('.hint, .paint-hint, .rustling')) {
@@ -407,24 +487,48 @@
         pictures.append(button);
       }
     }
+    suggestMission();
     shop.hidden=!game.reviews.every(r=>r.targetWord?.topic==='fruits');
     if (coach.checked) tell(saoLine('bravo'));
     el('#finish-title').focus({preventScroll:true});
   }
-  shop.onclick=()=>{
+  // Offer one relevant destination on a completed round. The rest remain
+  // available through the normal map, without replacing free exploration.
+  const expedition=el('#go-mission');
+  const paths={
+    dinosaurs:['Dinosaur'], ocean:['Dolphin','Turtle','Fish','Octopus','Crab','Starfish','Jellyfish'],
+    farm:['Cow','Horse','Goat','Sheep','Pig','Chick','Butterfly','Rooster','Tractor'],
+    home:['Ball','Teddy bear','Train','Lamp','Clock','Book','Refrigerator','Cat'],
+    city:['Fire truck','Police car','Bus','Bicycle','Car','Airplane','Helicopter','Truck']
+  };
+  const destinations={farm:'Nông trại',ocean:'Đại dương',dinosaurs:'Khủng long',home:'Dọn đồ',city:'Đèn xanh'};
+  function suggestMission() {
+    const words=game.reviews.map(r=>r.targetWord?.word);
+    const score=id=>paths[id].filter(w=>words.includes(w)).length;
+    const id=Object.keys(paths).sort((a,b)=>score(b)-score(a))[0];
+    expedition.hidden=!score(id);
+    if (expedition.hidden) return;
+    const preview={farm:['animals','Cow'],ocean:['animals','Dolphin'],home:['things','Teddy bear'],
+      dinosaurs:['animals','Dinosaur'],city:['vehicles','Fire truck']};
+    expedition.dataset.mission=id;
+    expedition.setAttribute('aria-label','Nhiệm vụ · '+worldMissions[id]);
+    expedition.replaceChildren(gamePicture(...preview[id]),destinations[id]);
+  }
+  function visitFromReview(button,options) {
     hush();
-    const shoppingList=game.reviews.map(r=>r.targetWord.word);
     screens.enter(()=>{
       exploring.close();
       exploring=null;
       world.hidden=true;
       play.hidden=false;
-      shop.focus({preventScroll:true});
+      button.focus({preventScroll:true});
     });
     play.hidden=true;
     world.hidden=false;
-    exploring=openTinyWorld({world,tell,hush,motionOn,shoppingList,exit:()=>screens.back()});
-  };
+    exploring=openTinyWorld({world,tell,hush,motionOn,...options,exit:()=>screens.back()});
+  }
+  shop.onclick=()=>visitFromReview(shop,{shoppingList:game.reviews.map(r=>r.targetWord.word)});
+  expedition.onclick=()=>visitFromReview(expedition,{missionPlace:expedition.dataset.mission});
   el('#finish-home').onclick=()=>screens.home();
   el('#play-again').onclick=()=>{
     if (game.plan) {
@@ -438,17 +542,6 @@
     replay.focus({preventScroll:true});
   };
 
-  // Use the lesson painter for every game piece, including its crop and SVG layers.
-  function gamePicture(topic, word, index = 0, alternate = false) {
-    const picture = document.createElement('span');
-    picture.className = 'play-picture';
-    picture.dataset.topic = topic;
-    picture.setAttribute('aria-hidden','true');
-    picture.innerHTML = '<span class="picture"><span class="toy"></span></span>';
-    drawLessonCard(picture, topic, word, index);
-    if (alternate) picture.classList.add('alternate');
-    return picture;
-  }
   function foodPicture(name) {
     const tile = meals[name][4];
     if (tile !== undefined || name === 'leaves') {
@@ -486,28 +579,45 @@
     return {topic, word, cue};
   }
 
-  // Draw one card per topic without consuming future questions. Keep "orange"
-  // the fruit and "orange" the color apart, and avoid similar-looking pairs.
+  // Keep the activity about the spoken word. A single paint swatch among
+  // objects would let a child guess by category without knowing its color.
   const similarPictures = [['Bear','Teddy bear'], ['Star','Starfish']];
+  function comparable(choices,name) {
+    return !choices.some(card=>card.word===name ||
+      similarPictures.some(pair=>pair.includes(name) && pair.includes(card.word)));
+  }
+  const concept = topic=>topic==='colors' || topic==='shapes';
   let lastBoard = [];
   function mixedPictures(topic, word, count, nextWord) {
     const choices = [{topic, word}];
-    const otherTopics = shuffled(Object.keys(lessonBank).filter(id => id!==topic));
-    for (const id of otherTopics.slice(0,count-1)) {
-      const candidate = shuffled(lessonBank[id]).find(name =>
-        name!==nextWord && !lastBoard.includes(name) &&
-        !choices.some(card => card.word===name ||
-          similarPictures.some(pair => pair.includes(name) && pair.includes(card.word))));
-      choices.push({topic:id, word:candidate});
+    const add=id=>{
+      const name=shuffled(lessonBank[id]).find(name=>
+        name!==nextWord && !lastBoard.includes(name) && comparable(choices,name));
+      if (name) choices.push({topic:id,word:name});
+    };
+    // With two choices both must be plausible. Keep larger rounds varied.
+    const related=concept(topic) ? count : Math.min(count, count>=4 ? 3 : 2);
+    for(let n=1;n<related;n++) add(topic);
+    const others=shuffled(Object.keys(lessonBank).filter(id=>id!==topic));
+    for(const id of others) {
+      if (choices.length===count) break;
+      add(id);
     }
-    lastBoard = choices.map(card => card.word);
+    lastBoard=choices.map(item=>item.word);
     return shuffled(choices);
   }
   function practicePictures(plan,answer,count) {
-    const choices = [answer];
-    for (const item of [...shuffled(plan.targets),...shuffled(plan.pool)]) {
-      if (choices.length === count) break;
-      if (!choices.some(old=>old.word===item.word)) choices.push(item);
+    const choices=[answer];
+    const familiar=[...shuffled(plan.targets),...shuffled(plan.pool)];
+    const same=familiar.filter(item=>item.topic===answer.topic);
+    const extras=shuffled(lessonBank[answer.topic]).map(word=>({topic:answer.topic,word}));
+    // A review may span several topics. Prefer already heard alternatives,
+    // but never let a lone shape, color, or animal give the answer away.
+    const pool=concept(answer.topic) || same.length<2
+      ? [...same,...extras] : [...same,...familiar,...extras];
+    for(const item of pool) {
+      if (choices.length===count) break;
+      if (comparable(choices,item.word)) choices.push(item);
     }
     return shuffled(choices);
   }
@@ -587,7 +697,9 @@
       '</div></div><div class="dishes"></div>';
     const hungry = stage.querySelector('#hungry');
     hungry.prepend(gamePicture('animals',name,0,['Cat','Rabbit'].includes(name)));
-    hungry.querySelector('.wish').append(foodPicture(answer));
+    const wish=hungry.querySelector('.wish');
+    wish.append(foodPicture(answer));
+    wish.hidden=level.value!=='start';
     const tray = stage.querySelector('.dishes');
     for (const snack of options(food,answer,3)) {
       const dish = document.createElement('button');
@@ -603,7 +715,10 @@
       dish.onpointerup=drop;
       // Synthesized clicks from touch or mouse are handled on pointerup.
       dish.onclick=e=>{ if (!e.detail && !round.locked && !dragging) feed(dish); };
-      if (snack===answer) round.hint=()=>pulse(dish,'hint');
+      if (snack===answer) round.hint=()=>{
+        wish.hidden=false;
+        pulse(dish,'hint');
+      };
       tray.append(dish);
     }
   }
@@ -614,7 +729,7 @@
     dish.setPointerCapture(e.pointerId);
     dragging = {id:e.pointerId,dish,x:e.clientX,y:e.clientY,offsetX:0,offsetY:0};
     dish.classList.add('lift');
-    clearTimeout(teachingTimer);
+    stopReminder();
   }
   function drag(e) {
     if (dragging?.id!==e.pointerId) return;
@@ -721,7 +836,9 @@
       };
       grove.append(spot);
     });
-    round.question=[voice('hiding','Who’s hiding?'),fx('rustle'),call];
+    round.question=effects.checked
+      ? [voice('hiding','Who’s hiding?'),fx('rustle'),call]
+      : [findPrompt(round.targetWord).cue];
   }
 
   function paintScene() {
@@ -870,7 +987,10 @@
       '<button type="button" class="art-btn" id="did-it"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m5 15 6 6 12-14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Bé làm được rồi!</button>';
     const pal=stage.querySelector('.little-pal');
     const button=stage.lastElementChild;
+    // Let the child hear the action before accepting self-confirmation.
+    button.disabled=true;
     round.onReplay=()=>{pal.innerHTML=tinyFriend(name);};
+    round.afterQuestion=()=>{button.disabled=false;};
     round.hint=()=>pulse(button,'hint');
     button.onclick=()=>{
       if (round.locked) return;
