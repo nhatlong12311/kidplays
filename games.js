@@ -167,6 +167,18 @@
     screens.enter(home);
     start('find',plan);
   }
+  attachToday({tell,hush,playDaily(plan,returnToPlan) {
+    screens.enter(()=>{
+      clearStage();
+      game=null;
+      play.hidden=true;
+      returnToPlan();
+    });
+    start('find',plan);
+    const back=el('#game-back');
+    back.querySelector('span').textContent='Hôm nay';
+    back.setAttribute('aria-label','Quay lại bài hôm nay');
+  }});
   el('#practice-again').onclick = () => {
     const plan=learningProgress.plan();
     if (!plan) return;
@@ -373,6 +385,7 @@
     const r = round;
     r.locked = true;
     if (game.mode==='find') learningProgress.answer(r.targetWord,r.mistakes ? 'miss' : r.helped ? 'hint' : 'solo');
+    if (game.mode==='hide') learningProgress.collect(wordSlug(r.targetWord.word));
     game.reviews.push(r);
     game.streak = r.helped ? 0 : game.streak + 1;
     replay.disabled = guide.disabled = true;

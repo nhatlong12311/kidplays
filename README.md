@@ -27,7 +27,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 - Thử chạm vào quả táo để thấy táo nảy lên, xuất hiện vết cắn rồi có chú sâu ló đầu ra. Với chiếc ô, bé sẽ gặp mưa, nắng rồi cầu vồng. Với hình tròn, bé sẽ thấy khuôn mặt nháy mắt, đồng hồ chạy kim rồi bút chì tô theo đường viền.
 - TinyTalk nhớ lượt riêng của từng thẻ khi bé chọn hình khác hoặc đổi chủ đề. Quả cam và màu cam đều có tên tiếng Anh là Orange nhưng có lượt riêng. Tải lại trang sẽ bắt đầu từ lượt đầu. Bé có thể chạm lại ngay cả khi lời đọc chưa kết thúc. Khi tắt chuyển động, bé vẫn nghe được từ tiếng Anh và lượt của từng thẻ được giữ nguyên.
 - Chuyển chủ đề rồi quay lại, bé vẫn thấy các thẻ ở đúng vị trí cũ. Dùng nút xúc xắc **Đổi hình** để lấy bộ mới và mũi tên cạnh đó để quay về bộ trước. TinyTalk lưu riêng từng bộ theo chủ đề và số thẻ.
-- **Chơi với bộ này** mở trò tìm hình với ba thẻ khác nhau bé vừa chạm gần nhất, có dấu sao ở góc. Nếu bé chưa chọn đủ ba thẻ, TinyTalk bổ sung hình từ cùng bộ. Để chơi với nhiều chủ đề, chọn **Bé chơi → Tìm đúng hình**.
+- **Chơi với bộ này** mở trò tìm hình với ba thẻ khác nhau bé vừa chạm gần nhất, hiện cạnh nút chơi. Dấu tích cho biết bé đã nghe hết từ. Nếu một từ bị ngắt giữa chừng, Sao đọc lại trước câu hỏi đầu tiên. Bé có thể chọn **Chơi ngay** để bỏ qua. Nếu bé chưa chọn đủ ba thẻ, TinyTalk bổ sung hình từ cùng bộ. Để chơi với nhiều chủ đề, chọn **Bé chơi → Tìm đúng hình**.
 - **Bé vẽ** có 11 màu bút, ba cỡ nét, tẩy và hoàn tác.
 - **Bé chơi** gồm Tìm đúng hình, Cho thú ăn, Trốn tìm, Bé tô màu, Chăm sóc bạn, Cùng vận động, Ghép hình và Thế giới tí hon.
 
@@ -39,7 +39,9 @@ Trong **Cài đặt → Mức học**, bố mẹ có thể chọn một trong ba
 - **Vừa sức bé** là mức mặc định với 8 thẻ. Trò tìm hình bắt đầu với 3 lựa chọn, tăng lên 4 rồi 6 sau hai và bốn lần tự tìm đúng liên tiếp. Nếu bé cần gợi ý, câu sau sẽ có 3 lựa chọn.
 - **Thử thách** có 8 thẻ. Ba câu trong một vòng lần lượt có 3, 4 và 6 lựa chọn.
 
-Chạm vào bạn Sao để nghe hướng dẫn bằng tiếng Việt hoặc xem gợi ý trong trò chơi. Nút loa phát lại câu hỏi. Khi bé tìm nhầm hình, các thẻ ở nguyên vị trí để bé thử lại. Sau lần nhầm thứ hai, Sao gợi ý hình cần tìm.
+Chạm vào bạn Sao để nghe hướng dẫn bằng tiếng Việt hoặc xem gợi ý trong trò chơi. Nút loa phát lại câu hỏi. Khi bé tìm nhầm hình, các thẻ ở nguyên vị trí để bé thử lại. Sau lần nhầm thứ hai, Sao gợi ý hình cần tìm. Nếu bé cần thêm thời gian, sau khi đọc xong câu hỏi, Sao đợi 6 giây ở mức Mới làm quen hoặc 7,5 giây ở hai mức còn lại rồi mời bé nghe lại. Chờ hoặc nghe lại vẫn được tính là tự tìm khi bé chọn đúng.
+
+Trong vòng chơi nhiều chủ đề, bé chọn màu trong nhóm màu và hình dạng trong nhóm hình dạng. Ở trò **Cho thú ăn**, hình món ăn có sẵn cho bé mới làm quen. Với hai mức sau, hình hiện khi bé chọn nhầm hoặc nhờ Sao gợi ý. Trong **Trốn tìm**, nếu bố mẹ tắt hiệu ứng, bé sẽ nghe câu hỏi có tên con vật.
 
 ### Ôn tập sau mỗi vòng
 
@@ -53,9 +55,25 @@ Trong **Bé chơi → Thế giới tí hon**, mỗi chi tiết trong số 64 con
 
 Mỗi chi tiết nhớ lượt riêng khi bé chuyển cảnh hoặc về bản đồ. Đèn giao thông và trứng khủng long cũng giữ nguyên trạng thái khi bé quay lại. Đồ trong siêu thị vẫn vào giỏ và được đếm ở từng lượt. Nút loa phát lại âm thanh, nốt nhạc bật hoặc tắt âm thanh nền và ngôi sao gợi ý một vật để khám phá. Các nút này không làm đổi lượt. Khi bé thoát về **Bé chơi** rồi vào lại, hiệu ứng bắt đầu ở lượt đầu tiên. Số vật đã tìm được vẫn được giữ trong lần mở trang đó.
 
+Ở năm địa điểm sau, chạm nút có hình Sao để bắt đầu một nhiệm vụ gồm ba bước. Bé có thể nghe lại, nhờ Sao gợi ý hoặc chọn **Chơi tự do** bất kỳ lúc nào. Sau vòng ba sao có từ liên quan, bé cũng có thể vào thẳng một nhiệm vụ.
+
+- **Nông trại → Cho bò ăn**. Tìm ngựa, tìm bò và chọn cỏ khô.
+- **Đại dương → Tìm kho báu**. Tìm cá heo, rùa và mở rương.
+- **Ngôi nhà → Dọn đồ chơi**. Cất tàu hỏa, bóng và gấu bông.
+- **Thành phố → Đèn xanh**. Tìm xe cứu hỏa và chạm đèn giao thông để chuyển sang xanh.
+- **Xứ khủng long → Đón khủng long con**. Tìm khủng long, giúp trứng nở và đưa lá cho con non.
+
+### Hôm nay học gì?
+
+Chạm **biểu tượng lịch có ngôi sao** ở màn hình học. Ba thẻ hôm nay ưu tiên từ vừa chọn nhầm, từ cần gợi ý và từ đến hạn ôn. Bấm **Nói cùng Sao** để nghe từng từ và có hai giây nhắc lại. TinyTalk không dùng micro hoặc chấm phát âm. Bấm **Tìm hình** để luyện ba từ đó.
+
+Một từ mới nghe trọn hoặc tìm đúng sẽ đến hạn vào hôm sau. Nếu bé tự tìm đúng vào ngày đến hạn, hai lần ôn tiếp theo cách lần vừa ôn 2 ngày rồi 4 ngày, tương ứng ngày 1, 3 và 7 khi học đều. Bé có thể ôn muộn. Chơi nhiều lần trong ngày không bỏ qua mốc. Khi chọn nhầm hoặc dùng gợi ý, từ được ưu tiên luyện lại và bắt đầu lịch mới.
+
+**Bộ sưu tập** lưu tối đa 34 bạn nhỏ bé đã gặp trên thẻ học, trong trò tìm hình, Trốn tìm và Thế giới tí hon. Chạm vào một bạn để nghe lại tên. Chọn **Tìm bạn mới** để đến bộ thẻ có con vật bé chưa gặp.
+
 ### Góc bố mẹ
 
-Trong **Cài đặt → Góc bố mẹ**, bố mẹ có thể xem số từ đã nghe hết ở phần học, số từ bé từng tự tìm đúng trong trò tìm hình và số vòng đã đạt ba sao. Các từ được đếm riêng theo chủ đề. Từ bé cần gợi ý sẽ xuất hiện trong **Ôn cùng bé** cho đến khi bé tự tìm đúng. Tiến độ lưu trong trình duyệt đang dùng, không cần tài khoản. Xóa dữ liệu trang web sẽ xóa tiến độ.
+Trong **Cài đặt → Góc bố mẹ**, bố mẹ có thể xem số từ đã chọn, số từ nghe trọn, lịch ôn, số từ bé từng tự tìm đúng trong trò tìm hình và số vòng đã đạt ba sao. Mở **Kết quả gần nhất của từng từ** để xem bé đã tự tìm đúng, đúng sau gợi ý hay chọn nhầm. Các từ được đếm riêng theo chủ đề. Từ bé chọn nhầm hoặc cần gợi ý sẽ xuất hiện trong **Ôn cùng bé** cho đến khi bé tự tìm đúng. Tiến độ lưu trong trình duyệt đang dùng, không cần tài khoản. Xóa dữ liệu trang web sẽ xóa tiến độ.
 
 Phần **Cài đặt** ở màn hình học cho phép đọc chậm, ẩn chữ, tắt chuyển động, tắt hiệu ứng âm thanh hoặc tắt lời nhắc của Sao. Những lựa chọn này được lưu trong trình duyệt. Trò vận động để bé tự xác nhận đã làm theo, không cần camera hoặc micro.
 
@@ -112,6 +130,11 @@ ENGINE=chromium node tests/journey.cjs
 ENGINE=webkit node tests/journey.cjs
 ENGINE=chromium node tests/shopping.cjs
 ENGINE=webkit node tests/shopping.cjs
+for engine in chromium webkit; do
+  for suite in listen guidance food missions today; do
+    ENGINE="$engine" node "tests/$suite.cjs"
+  done
+done
 ```
 
 ## Kiểm tra Thế giới tí hon

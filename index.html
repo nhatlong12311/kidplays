@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="more.css">
     <link rel="stylesheet" href="world.css">
     <link rel="stylesheet" href="journey.css">
+    <link rel="stylesheet" href="today.css">
     <script src="wildlife.js" defer></script>
     <script src="pet-actions.js" defer></script>
     <script src="forest-actions.js" defer></script>
@@ -46,6 +47,7 @@
     <script src="world-dinosaurs.js" defer></script>
     <script src="world-actions.js" defer></script>
     <script src="world.js" defer></script>
+    <script src="today.js" defer></script>
     <script src="games.js" defer></script>
     <script src="offline.js" defer></script>
   </head>
@@ -125,6 +127,15 @@
         <div class="lesson-actions">
           <button type="button" id="open-games" class="art-btn" aria-label="Bé chơi">
             <svg aria-hidden="true"><use href="#gamepad"/></svg><span>Bé chơi</span>
+          </button>
+          <button type="button" id="open-today" class="art-btn" aria-label="Hôm nay học gì?">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="3" y="5" width="34" height="33" rx="8" fill="#FF8659"/>
+              <rect x="5" y="13" width="30" height="22" rx="5" fill="#fff9ea"/>
+              <path d="M12 3v6m16-6v6" stroke="#405298" stroke-width="4" stroke-linecap="round"/>
+              <path d="m20 15 3 5.5 6.3 1-4.6 4.6 1 6.1-5.7-3-5.7 3 1-6.1-4.6-4.6 6.3-1Z" fill="#ffc633" stroke="#ff9b20"/>
+            </svg>
+            <span>Hôm nay</span>
           </button>
         </div>
         <h1><img draggable="false" src="art/brand.svg" alt="TinyTalk"></h1>
@@ -209,6 +220,41 @@
         </div>
       </div>
     </main>
+
+    <section id="today" class="play-space" aria-labelledby="today-title" hidden>
+      <div class="today-head">
+        <button type="button" class="circle" id="today-back" aria-label="Quay lại">
+          <svg aria-hidden="true"><use href="#go-back"/></svg>
+        </button>
+        <h2 id="today-title" tabindex="-1">Hôm nay học gì?</h2>
+        <img src="art/star.svg" alt="">
+      </div>
+      <div id="today-plan">
+        <p id="today-message" role="status"></p>
+        <div id="today-cards"></div>
+        <div class="today-actions">
+          <button type="button" class="art-btn" id="say-together"><svg aria-hidden="true"><use href="#speaker"/></svg>Nói cùng Sao</button>
+          <button type="button" class="art-btn primary" id="today-play"><svg aria-hidden="true"><use href="#gamepad"/></svg>Tìm hình</button>
+        </div>
+        <button type="button" class="art-btn" id="open-album">
+          <svg viewBox="0 0 40 40" aria-hidden="true" fill="#b27142">
+            <ellipse cx="6" cy="17" rx="4.5" ry="6" transform="rotate(-23 6 17)"/>
+            <ellipse cx="15" cy="9" rx="4.3" ry="6"/><ellipse cx="26" cy="9" rx="4.3" ry="6"/>
+            <ellipse cx="34" cy="17" rx="4.5" ry="6" transform="rotate(23 34 17)"/>
+            <path d="M20 17C13 17 3 29 8 35C11 39 18 35 20 35S29 39 32 35C37 29 27 17 20 17Z"/>
+          </svg>Bộ sưu tập <span id="album-count"></span>
+        </button>
+      </div>
+      <div id="animal-album" hidden>
+        <p id="album-note" role="status"></p>
+        <div id="album-cards"></div>
+        <div class="today-actions">
+          <button type="button" id="album-prev" class="circle" aria-label="Trang trước"><svg aria-hidden="true"><use href="#go-back"/></svg></button>
+          <button type="button" id="more-animals" class="art-btn primary"><svg aria-hidden="true"><use href="#gamepad"/></svg><span id="more-label">Tìm bạn mới</span></button>
+          <button type="button" id="album-next" class="circle" aria-label="Trang sau"><svg aria-hidden="true"><use href="#go-back"/></svg></button>
+        </div>
+      </div>
+    </section>
 
     <section id="game-menu" class="play-space" hidden aria-label="Bé chơi">
       <div class="play-top">
@@ -358,6 +404,8 @@
         <button type="button" class="art-btn primary" id="practice-again" hidden>
           <svg aria-hidden="true"><use href="#gamepad"/></svg>Ôn cùng bé
         </button>
+        <p id="due-note"></p>
+        <button type="button" class="art-btn" id="parent-today">Hôm nay học gì?</button>
         <p class="storage-note"></p>
       </section>
       <label class="level-option">Mức học
