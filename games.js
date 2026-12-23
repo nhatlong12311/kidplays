@@ -117,7 +117,7 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
   function clearStage() {
     hush();
-    clearTimeout(teachingTimer);
+    stopReminder();
     if (dragging) releaseDrag();
     ongoingAction?.();
     ongoingAction = null;
@@ -182,7 +182,7 @@
   });
   guide.onclick=()=>{
     if (!round || round.locked) return;
-    clearTimeout(teachingTimer);
+    stopReminder();
     round.helped=true;
     round.hint?.();
     tell(...round.question);
@@ -198,9 +198,14 @@
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      stopReminder();
       hush();
       if (dragging) releaseDrag();
-    }
+    } else if (!play.hidden && play.classList.contains('warming-up')) {
+      const remaining=game.plan.pending.filter(item=>unfinished.has(item.word));
+      if (remaining.length) previewWords(remaining);
+      else next();
+    } else if (!play.hidden && round && !round.locked) ask();
   });
   window.addEventListener('pagehide',hush);
 
@@ -302,18 +307,25 @@
     play.dataset.answer = String(round.answer);
     ask();
   }
-  function ask() {
+  function stopReminder() {
+    clearTimeout(teachingTimer);
+    replay.classList.remove('inviting');
+  }
+  async function ask() {
     const r = round;
+    stopReminder();
     line.textContent = r.question[0].text;
     r.onReplay?.();
-    tell(...r.question);
-    clearTimeout(teachingTimer);
-    if (r.hint) teachingTimer = setTimeout(() => {
-      if (r === round && !r.locked) {
-        r.helped = true;
-        r.hint();
-      }
-    }, level.value === 'start' ? 5500 : 7500);
+    const finished = await tell(...r.question);
+    // Allow time to process even a slow question. An invitation to listen
+    // again is never counted as help and never highlights an answer.
+    if (!finished || r !== round || r.locked || !r.hint || dragging || document.hidden) return;
+    teachingTimer = setTimeout(() => {
+      if (r !== round || r.locked || document.hidden || dragging || sequence) return;
+      replay.classList.add('inviting');
+      if (!r.reminded && coach.checked) tell(saoLine('replay'));
+      r.reminded = true;
+    }, level.value === 'start' ? 6000 : 7500);
   }
   function pulse(element, name='nudge') {
     element.classList.remove(name);
@@ -324,11 +336,12 @@
   async function retry(element, words, text) {
     const r = round;
     r.mistakes++;
+    if (game.mode==='find' && r.mistakes===1) learningProgress.missed(r.targetWord);
     pulse(guide);
     if (coach.checked && r.mistakes===2) words=[...words,saoLine('again')];
     r.helped = true;
     pulse(element);
-    clearTimeout(teachingTimer);
+    stopReminder();
     line.textContent = text;
     const done = await tell(...words);
     if (done && round === r && !r.locked) {
@@ -356,11 +369,11 @@
   function earn(item) {
     const r = round;
     r.locked = true;
-    if (game.mode==='find') learningProgress.answer(r.targetWord,r.helped);
+    if (game.mode==='find') learningProgress.answer(r.targetWord,r.mistakes ? 'miss' : r.helped ? 'hint' : 'solo');
     game.reviews.push(r);
     game.streak = r.helped ? 0 : game.streak + 1;
     replay.disabled = guide.disabled = true;
-    clearTimeout(teachingTimer);
+    stopReminder();
     hush();
     play.classList.add('success');
     for (const hint of stage.querySelectorAll('.hint, .paint-hint, .rustling')) {
@@ -654,7 +667,7 @@
     dish.setPointerCapture(e.pointerId);
     dragging = {id:e.pointerId,dish,x:e.clientX,y:e.clientY,offsetX:0,offsetY:0};
     dish.classList.add('lift');
-    clearTimeout(teachingTimer);
+    stopReminder();
   }
   function drag(e) {
     if (dragging?.id!==e.pointerId) return;

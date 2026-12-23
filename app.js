@@ -220,6 +220,7 @@ function lessonPlan() {
 }
 
 const saoLines = {
+  replay:'Con chạm vào loa để nghe lại nhé!',
   listen:'Mình nghe lại nhé!',
   hello:'Chào con! Chạm vào hình để nghe nhé!',
   play:'Giỏi lắm! Mình cùng tìm hình nhé!',

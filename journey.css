@@ -268,3 +268,16 @@ body:not(.still-guides) #play-set.ready { animation:sao-ready .6s ease-out; }
   #listen-first i { width:1.45em; }
   .listen-card { width:32vh; }
 }
+
+#replay.inviting { box-shadow:0 0 0 4px #ffba13,0 0 0 7px white; }
+#play-game:not(.no-motion) #replay.inviting svg { animation:word-pulse .55s ease-in-out 4 alternate; }
+#recent-results { margin-top:9px; border-radius:12px; background:#fff; font-size:14px; color:#225283; }
+#recent-results summary { padding:12px 10px; cursor:pointer; }
+#word-results { max-height:185px; overflow:auto; padding:0 12px 6px; }
+#word-results p { margin:4px 0 9px; font:500 14px/1.4 system-ui,sans-serif; }
+
+/* On nearly square, landscape tablets, keep all eight drawings inside their cards. */
+@media (orientation:landscape) {
+  #lessons .cards:not(.four) .card { container-type:inline-size; }
+  #lessons .cards:not(.four) .picture { max-height:min(96cqw,95%); }
+}

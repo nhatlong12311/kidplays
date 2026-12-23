@@ -1,4 +1,4 @@
-// Store only lesson keys and a single counter on this device. A fruit and a
+// Keep progress on this device. A fruit and a
 // color may share a label, so always index words by topic as well as name.
 const learningProgress = (() => {
   const key='tinytalk.progress.v1';
@@ -15,11 +15,13 @@ const learningProgress = (() => {
   for (const id of heard) pickedWords.add(id);
   const independent=restore(saved?.independent);
   const practice=restore(saved?.practice);
+  const latest=new Map(Object.entries(saved?.latest||{}).filter(([id,result])=>
+    library.has(id) && ['solo','hint','miss'].includes(result)));
   let rounds=Number.isSafeInteger(saved?.rounds) && saved.rounds>0 ? saved.rounds : 0;
   function save() {
     try {
       localStorage.setItem(key,JSON.stringify({
-        picked:[...pickedWords], heard:[...heard], independent:[...independent], practice:[...practice], rounds
+        latest:Object.fromEntries(latest), picked:[...pickedWords], heard:[...heard], independent:[...independent], practice:[...practice], rounds
       }));
       temporary=false;
     } catch { temporary=true; }
@@ -33,10 +35,18 @@ const learningProgress = (() => {
     pickedWords.add(id);
     if (!heard.has(id)) { heard.add(id); save(); }
   }
-  function answer(item, helped) {
+  // Keep an early exit after an incorrect tap distinct from a slow first answer.
+  function missed(item) {
+    const id=idOf(item);
+    practice.add(id);
+    latest.set(id,'miss');
+    save();
+  }
+  function answer(item, result) {
     const id=idOf(item);
     practice.delete(id);
-    if (helped) practice.add(id);
+    latest.set(id,result);
+    if (result!=='solo') practice.add(id);
     else independent.add(id);
     save();
   }
@@ -61,18 +71,32 @@ const learningProgress = (() => {
     panel.querySelector('#heard-total').textContent=heard.size;
     panel.querySelector('#found-total').textContent=independent.size;
     panel.querySelector('#round-total').textContent=rounds;
-    const words=Array.from(practice,id=>{
+    const label=id=>{
       const {word,topic}=library.get(id);
       if (word!=='Orange') return word;
       return topic==='fruits'?'Orange (quả cam)':'Orange (màu cam)';
-    });
+    };
+    const results=panel.querySelector('#recent-results');
+    results.hidden=!latest.size;
+    const list=panel.querySelector('#word-results');
+    list.replaceChildren();
+    for (const [code,title] of [['solo','Tự tìm đúng'],['hint','Đúng sau gợi ý'],['miss','Đã chọn nhầm']]) {
+      const items=Array.from(latest).filter(([,value])=>value===code).map(([id])=>label(id));
+      const row=document.createElement('p');
+      const head=document.createElement('b');
+      head.textContent=title+' ('+items.length+')';
+      row.append(head);
+      if (items.length) row.append(document.createElement('br'),items.join(', '));
+      list.append(row);
+    }
+    const words=Array.from(practice,label);
     panel.querySelector('#practice-words').textContent=words.length
       ? 'Cùng ôn lại '+words.join(', ')+'.'
-      : 'Khi bé cần gợi ý để tìm hình, từ đó sẽ xuất hiện ở đây.';
+      : 'Từ bé chọn nhầm hoặc cần gợi ý sẽ xuất hiện ở đây.';
     panel.querySelector('#practice-again').hidden=!words.length;
     panel.querySelector('.storage-note').textContent=temporary
       ? 'Trình duyệt chỉ giữ tiến độ trong lần mở này.'
       : 'Tiến độ chỉ lưu trong trình duyệt này.';
   }
-  return {pick, listen, answer, plan, display, finish() { rounds++; save(); }};
+  return {pick, listen, missed, answer, plan, display, finish() { rounds++; save(); }};
 })();
