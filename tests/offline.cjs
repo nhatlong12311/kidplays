@@ -132,6 +132,13 @@ async function exercise(page) {
   await hear('talk/cow.mp3');
   assert((await frame()) !== before, 'Cow canvas stayed still');
   await hear('sounds/cow.mp3');
+  for (const turn of [1,2]) {
+    await tap(cow);
+    assert.equal(await page.locator(cow).getAttribute('data-turn'),String(turn));
+    assert.equal(await page.locator(cow+' > canvas.world-action').count(),1);
+  }
+  await page.locator(cow+' > canvas.world-action').waitFor({state:'detached'});
+  assert.equal(await page.locator('#discoveries').textContent(),'1 / 12');
 }
 
 async function main() {

@@ -107,6 +107,15 @@
 }
 .thing.look::after { opacity:1; filter:drop-shadow(0 0 .3cqw #f79e21); animation:spot-hint 1.2s ease-in-out infinite; }
 .thing.acting { z-index:3; }
+.thing.performing { z-index:5; }
+.field .thing.performing > .art-piece {
+  animation:none;
+  transform-origin:50% 50%;
+}
+.thing > .world-action {
+  position:absolute; left:-20%; top:-10%; width:140%; height:120%;
+  pointer-events:none; z-index:2; filter:drop-shadow(0 .17cqw .12cqw #4526434d);
+}
 .thing:active { filter:brightness(1.06); }
 .thing.selected { filter:drop-shadow(0 0 .42cqw #fff9b5); }
 .thing.walk::before,.thing.drive::before,.thing.product::before {

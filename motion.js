@@ -1,27 +1,14 @@
-// One scene per tap. The 100 × 100 drawing space is aligned with the picture,
-// including in portrait mode. The extra margin lets trails clear the silhouette.
-function showAction(card, word, duration, onFinish, turn = 0) {
-  const picture = card.querySelector('.picture');
-  const toy = picture.querySelector('.toy');
-  const alternate = card.classList.contains('alternate');
-  const canvas = document.createElement('canvas');
-  canvas.width = 560;
-  canvas.height = 480;
-  picture.append(canvas);
-  const pen = canvas.getContext('2d');
-  pen.setTransform(4, 0, 0, 4, 80, 40);
-  pen.lineCap = pen.lineJoin = 'round';
-
+// Shared drawing tools in 100 × 100 picture coordinates. The extra margin
+// lets a ball or a flight trail clear the silhouette without changing its hit area.
+function motionTools(pen, toy, accent) {
   const {sin, cos, PI} = Math;
   const tau = 2 * PI;
   const clamp = v => Math.max(0, Math.min(1, v));
   const arc = v => 4 * clamp(v) * (1 - clamp(v));
   const fade = u => clamp(u * 6) * clamp(4 * (1 - u));
-  const accent = getComputedStyle(card).getPropertyValue('--accent').trim();
   const white = '#fffefa';
   const blue = '#369be8';
   const orange = '#ff9e29';
-  let frameId;
 
   function at(x, y, angle, opacity, draw) {
     if (opacity <= 0) return;
@@ -59,6 +46,7 @@ function showAction(card, word, duration, onFinish, turn = 0) {
   }
 
   function move(x, y, angle = 0, pivot = '50% 74%') {
+    if (!toy) return;
     toy.style.transformOrigin = pivot;
     toy.style.transform = 'translate(' + x + '%, ' + y + '%) rotate(' + angle + 'deg)';
   }
@@ -203,6 +191,44 @@ function showAction(card, word, duration, onFinish, turn = 0) {
     pen.bezierCurveTo(4,-13, 19,-5, 0,8);
     path(color, white, 1.4);
   }
+
+  function sparkle(u, x, y, radius, color) {
+    at(x, y, .65*(u-.5), fade(u), () => {
+      const r = radius*arc(u);
+      pen.beginPath();
+      pen.moveTo(0,-r);
+      for (let i=0; i<4; i++) {
+        pen.quadraticCurveTo(.16*r, -.16*r, r, 0);
+        pen.rotate(PI/2);
+      }
+      path(white, color, 1.2);
+    });
+  }
+
+  return {pen, at, path, oval, stroke, move, arc, clamp, fade, sparkle, bubbles, call,
+    heart, chimes, butterfly, leaves, sleep, puffs, ball, white, blue, orange, tau, toy, accent};
+}
+
+// Cards use one drawing layer. Living animals in Tiny World already have one,
+// so those scenes put the same props in a transparent layer above the actor.
+function showAction(card, word, duration, onFinish, turn = 0) {
+  const picture = card.querySelector('.picture');
+  const toy = picture.querySelector('.toy');
+  const alternate = card.classList.contains('alternate');
+  const canvas = document.createElement('canvas');
+  canvas.width = 560;
+  canvas.height = 480;
+  picture.append(canvas);
+  const pen = canvas.getContext('2d');
+  pen.setTransform(4, 0, 0, 4, 80, 40);
+  pen.lineCap = pen.lineJoin = 'round';
+
+  const {sin, cos, PI} = Math;
+  const accent = getComputedStyle(card).getPropertyValue('--accent').trim();
+  const tools = motionTools(pen, toy, accent);
+  const {at, path, oval, stroke, move, arc, clamp, fade, sparkle, bubbles, call, heart,
+    chimes, butterfly, leaves, sleep, puffs, ball, white, blue, orange, tau} = tools;
+  let frameId;
 
   function fruit(t) {
     const hop = arc(t/.62) + .24*arc((t-.62)/.32);
@@ -456,19 +482,6 @@ function showAction(card, word, duration, onFinish, turn = 0) {
         });
         break;
     }
-  }
-
-  function sparkle(u, x, y, radius, color) {
-    at(x, y, .65*(u-.5), fade(u), () => {
-      const r = radius*arc(u);
-      pen.beginPath();
-      pen.moveTo(0,-r);
-      for (let i=0; i<4; i++) {
-        pen.quadraticCurveTo(.16*r, -.16*r, r, 0);
-        pen.rotate(PI/2);
-      }
-      path(white, color, 1.2);
-    });
   }
 
   function colors(t) {
@@ -785,8 +798,6 @@ function showAction(card, word, duration, onFinish, turn = 0) {
   const render = {animals: animal, fruits: fruit, vehicles: vehicle, things, colors, shapes, body}[topic];
   const extra = turn && {fruits: fruitAction, vehicles: vehicleAction, things: thingAction,
     colors: colorAction, shapes: shapeAction, body: bodyAction}[topic];
-  const tools = turn && {pen, at, path, oval, stroke, move, arc, clamp, fade, sparkle, bubbles,
-    call, heart, chimes, butterfly, leaves, sleep, puffs, ball, white, blue, orange, tau, toy, accent};
   const showWords = !card.closest('.pictures-only, .no-words');
   const animalName = word === 'Cat' && alternate ? 'kitten' : card.dataset.word;
   const puppet = topic === 'animals' && prepareCardAnimal(toy, animalName, canvas);
