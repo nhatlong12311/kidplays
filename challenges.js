@@ -107,10 +107,11 @@ function playChallenge(ui,id) {
     const rack=make('div','answer-row');
     let correct;
     for (const value of list) {
-      const tile=button('answer',String(value),()=>{
+      const tile=button('answer',typeof value==='number'?String(value):say(value).text,()=>{
         if (value===answer) success(tile,say(value));
         else wrong(tile);
       });
+      tile.lang=study.code;
       tile.append(paint(value));
       if (value===answer) correct=tile;
       rack.append(tile);
@@ -138,13 +139,15 @@ function playChallenge(ui,id) {
     });
     function hide(tile) {
       tile.classList.remove('turned');
+      tile.lang='vi';
       tile.setAttribute('aria-label','Thẻ '+(cards.indexOf(tile)+1));
     }
     function flip(tile) {
       if (locked || tile===first || tile.disabled) return;
       const value=tile.dataset.face;
       tile.classList.add('turned');
-      tile.setAttribute('aria-label',value);
+      tile.lang=study.code;
+      tile.setAttribute('aria-label',study.label(topic,value));
       tell(word(topic,value));
       if (!first) {first=tile;return;}
       const other=first;
@@ -201,7 +204,7 @@ function playChallenge(ui,id) {
     const [same,different]=sample(['animals','vehicles','fruits']);
     const names=sample(topics[same]).slice(0,2+difficulty);
     const answer=sample(topics[different])[0];
-    choices(sample([...names,answer]),answer,n=>gamePicture(n===answer?different:same,n),n=>word(different,n));
+    choices(sample([...names,answer]),answer,n=>gamePicture(n===answer?different:same,n),n=>word(n===answer?different:same,n));
   }
   function missing() {
     const topic=['animals','fruits','vehicles'][won];
@@ -242,7 +245,7 @@ function playChallenge(ui,id) {
     const tiles=new Map();
     let cursor=0,run=0;
     for (const name of shapes) {
-      const tile=button('answer',name,()=>{
+      const tile=button('answer',study.label('shapes',name),()=>{
         if (locked) return;
         if (name!==order[cursor]) return wrong(tile);
         tile.classList.remove('clue');
@@ -251,6 +254,7 @@ function playChallenge(ui,id) {
         if (cursor===order.length) success(tile,word('shapes',name));
         else tell(word('shapes',name));
       });
+      tile.lang=study.code;
       tile.append(gamePicture('shapes',name));
       tiles.set(name,tile);
       row.append(tile);
@@ -295,14 +299,16 @@ function playChallenge(ui,id) {
         flock.append(gone);
         continue;
       }
-      const tile=button('count-item',name+' '+(i+1),()=>{
+      const label=study.label('animals',name);
+      const tile=button('count-item',label+' '+(i+1),()=>{
         if (locked) return;
         if (!tile.dataset.count) {
           tile.dataset.count=++count;
-          tile.setAttribute('aria-label',name+' '+count);
+          tile.setAttribute('aria-label',label+' '+count);
         }
         tell(number(+tile.dataset.count));
       });
+      tile.lang=study.code;
       tile.append(gamePicture('animals',name));
       flock.append(tile);
     }

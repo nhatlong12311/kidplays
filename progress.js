@@ -1,6 +1,7 @@
 // Use a topic and a word so Orange (fruit) and Orange (color) stay separate.
-const learningProgress = (() => {
-  const key='tinytalk.progress.v1';
+// Keep the original English key so an upgrade preserves existing reviews.
+function createProgress(language) {
+  const key='tinytalk.progress.v1'+(language==='en'?'':'.'+language);
   const library=new Map();
   const idOf=({topic,word})=>topic+'/'+word;
   for (const [topic,words] of Object.entries(lessonBank)) {
@@ -137,13 +138,14 @@ const learningProgress = (() => {
   }
   function display() {
     const panel=document.querySelector('#parent-progress');
+    panel.querySelector('#parent-title').textContent='Góc bố mẹ · '+study.name;
     panel.querySelector('#picked-total').textContent='Đã chọn '+pickedWords.size+' từ ở thẻ học, nghe trọn '+heard.size+' từ.';
     panel.querySelector('#heard-total').textContent=heard.size;
     panel.querySelector('#found-total').textContent=independent.size;
     panel.querySelector('#round-total').textContent=rounds;
     const label=id=>{
       const {word,topic}=library.get(id);
-      if (word!=='Orange') return word;
+      if (language!=='en' || word!=='Orange') return study.label(topic,word);
       return topic==='fruits'?'Orange (quả cam)':'Orange (màu cam)';
     };
     const results=panel.querySelector('#recent-results');
@@ -177,7 +179,15 @@ const learningProgress = (() => {
   }
   // Migrate previously heard words once so their first due date does not drift.
   if (known.size && !saved?.schedule) save();
-  updateBadge();
-  document.addEventListener('visibilitychange',()=>{if (!document.hidden) updateBadge();});
+
   return {pick, listen, missed, answer, plan, display, collect, animals, updateBadge, finish() { rounds++; save(); }};
-})();
+}
+const progressByLanguage = new Map();
+function selectProgress() {
+  if (!progressByLanguage.has(study.code)) progressByLanguage.set(study.code,createProgress(study.code));
+  const current = progressByLanguage.get(study.code);
+  current.updateBadge();
+  return current;
+}
+let learningProgress = selectProgress();
+document.addEventListener('visibilitychange',()=>{if (!document.hidden) learningProgress.updateBadge();});

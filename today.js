@@ -26,7 +26,7 @@ function attachToday({tell,hush,playDaily}) {
       tile.classList.add('reciting');
       const inPlan=!planView.hidden;
       if (inPlan) learningProgress.pick(item);
-      const done=await tell({src:lessonAudio(item.topic,item.word).voice,text:item.word,onComplete(){
+      const done=await tell({...study.word(item.topic,item.word),onComplete(){
         if (inPlan) {
           learningProgress.listen(item);
           get('album-count').textContent=learningProgress.animals().length+' / '+albumSize;
@@ -45,15 +45,16 @@ function attachToday({tell,hush,playDaily}) {
   function card(item) {
     const tile=document.createElement('button');
     tile.type='button';
-    tile.lang='en';
+    tile.lang=study.code;
+    const label=study.label(item.topic,item.word);
     tile.dataset.topic=item.topic;
     tile.dataset.word=wordSlug(item.word);
-    tile.setAttribute('aria-label',item.word);
+    tile.setAttribute('aria-label',label);
     tile.append(gamePicture(item.topic,item.word));
     if (labels.checked) {
       const caption=document.createElement('span');
       caption.className='today-name';
-      caption.textContent=item.word;
+      caption.textContent=label;
       tile.append(caption);
     }
     warmUp(lessonAudio(item.topic,item.word).voice);

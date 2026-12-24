@@ -85,7 +85,7 @@ for (const [id, words] of Object.entries(lessonSheets)) {
   lessonBank[id] = [...(topics[id] || []), ...words, ...(worldWords[id] || [])];
 }
 
-// Optional sounds for the second and third visits, after the English word.
+// Optional sounds for the second and third visits, after the spoken word.
 // Other actions keep the animal's own call, including alternate recordings.
 const animalSounds = {
   Rabbit: ['effects/game-crunch.mp3', 'sounds/bubbles.mp3'],
@@ -135,18 +135,23 @@ const lessonSounds = {
     Mirror:'game-star'}
 };
 const wordSlug = word => word.toLowerCase().replaceAll(' ', '-');
-const findRecording = (topic, word) => 'voice/find-' + (topic === 'colors' ? 'color-' : '') + wordSlug(word) + '.mp3';
+function findCue(topic,word,question) {
+  const key = 'find-' + study.id(topic,word);
+  return study.cue(key,'voice/'+key+'.mp3',question);
+}
+const findRecording = (topic,word) => findCue(topic,word).src;
 function lessonAudio(id, word) {
   const slug = wordSlug(word);
   const shared = worldWords[id]?.includes(word);
-  const voice = (shared ? 'talk/' : 'audio/') + slug + '.mp3';
+  const source = (shared ? 'talk/' : 'audio/') + slug + '.mp3';
+  const {src:voice,text,lang} = study.cue(study.id(id,word),source,word);
   if (shared && animalRecordings[slug]) {
-    return {voice, effects: animalRecordings[slug].map(name => 'sounds/' + name + '.mp3')};
+    return {voice, text, lang, effects: animalRecordings[slug].map(name => 'sounds/' + name + '.mp3')};
   }
   const sound = lessonSounds[id]?.[word] || (shared ? 'sounds/' : id === 'colors' ? 'color-' : '') + slug;
   const effects = [(sound.includes('/') ? '' : 'effects/') + sound + '.mp3'];
   if (word === 'Panda') effects.push('effects/panda-sleep.mp3');
-  return {voice, effects};
+  return {voice, text, lang, effects};
 }
 
 function drawLessonCard(card, id, word, index) {

@@ -1,4 +1,4 @@
-// Extra sounds are layered after the English word, just like the first tap.
+// Extra sounds are layered after the spoken word, just like the first tap.
 const fruitSounds = {
   Apple: ['effects/game-crunch.mp3', 'effects/game-peek.mp3'],
   Banana: ['effects/game-rustle.mp3', 'effects/game-star.mp3'],

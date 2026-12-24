@@ -8,10 +8,12 @@ const hash = data => createHash('sha256').update(data).digest('hex');
 const read = p => fs.readFileSync(p);
 const files = (dir,match) => fs.readdirSync(dir).filter(n=>match.test(n)).sort()
   .map(n=>dir==='.'?n:dir+'/'+n);
+require('node:child_process').execFileSync(process.execPath,['tools/study-audio.cjs','--check']);
 const resources = [
   'index.html', 'manifest.webmanifest', 'effects/credits.txt',
   ...files('.',/\.(js|css)$/).filter(f=>!['sw.js','offline-assets.js'].includes(f)),
-  ...files('art',/\.(svg|webp|png)$/), ...files('fonts',/\.woff2$/)
+  ...files('art',/\.(svg|webp|png)$/), ...files('fonts',/\.woff2$/),
+  ...files('packs',/\.bin$/)
 ].map(p=>{
   const data=read(p);
   return [p,data.length,hash(data)];

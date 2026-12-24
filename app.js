@@ -75,7 +75,8 @@ let playing = null;
 let noticeTimer;
 
 function warmUp(path) {
-  if (clips.has(path)) return preparing.get(path);
+  if (clips.has(path) || preparing.has(path)) return preparing.get(path);
+  if (path.startsWith('packs/')) return studyAudio.prepare(path);
   clips.set(path, path);
   if (location.protocol === 'file:') return;
   // A local blob lets Safari replay instantly even without HTTP range support.
@@ -112,6 +113,31 @@ function playRecording(path, rate, fallback, started) {
     player.onerror = unavailable;
     player.play().then(started, unavailable);
   }
+  // A pack might still be fetching on the very first tap. Unlock this same
+  // iOS media element in the gesture. Never treat the silent clip as a word.
+  if (path.startsWith('packs/') && !clips.has(path)) {
+    const pending = warmUp(path);
+    if (clips.has(path)) return attempt(clips.get(path));
+    const {onended,onplaying} = player;
+    const waiting = () => {};
+    player.onended = player.onplaying = null;
+    player.onerror = waiting;
+    if (!playerStarted) {
+      player.src = 'data:audio/wav;base64,UklGRiQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQABAACA' +
+        'gICA'.repeat(85);
+      player.play().catch(()=>{});
+    }
+    Promise.resolve(pending).then(() => {
+      if (player.onerror!==waiting) return;
+      player.pause();
+      player.onended = onended;
+      player.onplaying = onplaying;
+      player.onerror = null;
+      if (clips.has(path)) attempt(clips.get(path));
+      else fallback();
+    });
+    return;
+  }
   attempt(clips.get(path) || path);
 }
 
@@ -125,6 +151,10 @@ function stopAudio() {
   if (last.speech) window.speechSynthesis.cancel();
   last.endMotion?.();
   last.card.classList.remove('playing');
+  if (last.card===sampleWord) {
+    sampleWord.setAttribute('aria-pressed','false');
+    sampleWord.querySelector('.sample-action span').textContent='Nghe thử';
+  }
   if (last.card===sampleGuide) {
     sampleGuide.setAttribute('aria-pressed','false');
     sampleGuide.querySelector('span').textContent='Nghe thử lời dẫn';
@@ -200,7 +230,7 @@ function speak(card, word, audio, turn = 0) {
     if (playing !== current || current.speech) return;
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return unavailable();
     player.onended = player.onerror = null;
-    const speech = new SpeechSynthesisUtterance(word);
+    const speech = new SpeechSynthesisUtterance(audio?.text || word);
     current.speech = speech;
     speech.lang = audio?.lang || 'en-US';
     speech.rate = speed * 0.86;
@@ -275,7 +305,7 @@ function showSelection() {
   }
   picked.replaceChildren(...slots);
   const button = document.querySelector('#play-set');
-  button.setAttribute('aria-label','Chơi với bộ này'+(selectedWords.length ? ', '+selectedWords.slice().reverse().join(', ') : ''));
+  button.setAttribute('aria-label','Chơi với bộ này'+(selectedWords.length ? ', '+selectedWords.slice().reverse().map(word=>study.label(grid.dataset.topic,word)).join(', ') : ''));
   button.classList.toggle('picked', !!selectedWords.length);
   button.classList.toggle('ready', selectedWords.length===3);
 }
@@ -285,7 +315,7 @@ function completeWord(item) {
 }
 function lessonPlan() {
   const topic = grid.dataset.topic;
-  const pool = Array.from(grid.children, card => ({topic, word:card.getAttribute('aria-label')}));
+  const pool = Array.from(grid.children, card => ({topic, word:card.dataset.item}));
   const recent = selectedWords.map(word=>pool.find(item=>item.word===word));
   const targets = [...new Set([...recent,...pool])].slice(0,3);
   const pending = recent.filter(item=>unfinished.has(item.word)).reverse();
@@ -293,6 +323,30 @@ function lessonPlan() {
 }
 
 // The saved voice also applies to the Vietnamese tracks in story mode.
+const sampleWord = document.querySelector('#learn-sample');
+sampleWord.querySelector('.sample-picture').append(gamePicture('animals','Cat'));
+function prepareStudy() {
+  studyAudio.reset();
+  const word = study.word('animals','Cat');
+  const title = sampleWord.querySelector('strong');
+  title.textContent = word.text;
+  title.lang = study.code;
+  document.querySelector('#learn-note').textContent =
+    'Áp dụng cho thẻ từ, số đếm và câu hỏi khi chơi. Mỗi tiếng có lịch ôn riêng.' +
+    (['vi','en'].includes(study.code)?'':' Khi đọc song ngữ, một số đoạn chỉ có lời dịch bên cạnh bản kể tiếng Việt.');
+  const front = document.querySelector('#park-learn');
+  front.dataset.language = study.code==='en' ? '' : studyLanguages[study.code][1];
+  front.setAttribute('aria-label','Bé học · '+study.name);
+  warmUp(word.src);
+}
+prepareStudy();
+sampleWord.onclick=()=>{
+  if (playing?.card===sampleWord) return stopAudio();
+  const cue=study.word('animals','Cat');
+  sampleWord.setAttribute('aria-pressed','true');
+  sampleWord.querySelector('.sample-action span').textContent='Dừng';
+  speak(sampleWord,cue.text,{voice:cue.src,lang:cue.lang});
+};
 const sampleGuide = document.querySelector('#guide-sample');
 function prepareGuides() {
   for (const key of Object.keys(guideLines)) {
@@ -309,7 +363,7 @@ sampleGuide.onclick=()=>{
   speak(sampleGuide,example.text,{voice:example.src,lang:example.lang});
 };
 dialog.addEventListener('close',()=>{
-  if (playing?.card===sampleGuide) stopAudio();
+  if (playing?.card===sampleGuide || playing?.card===sampleWord) stopAudio();
 });
 const lessonGuide = document.querySelector('#lesson-guide');
 function guideLesson() {
@@ -337,7 +391,7 @@ function chooseTopic(button, action = 'resume') {
   grid.setAttribute('aria-label', button.textContent.trim());
   const deck = nextLesson(id, action, level.value === 'start' ? 4 : 8);
   grid.classList.toggle('four',deck.last.length === 4);
-  const key = id + ':' + deck.last.join(',');
+  const key = study.code + ':' + id + ':' + deck.last.join(',');
   if (!recentCards.has(key)) recentCards.set(key,{selected:[],unfinished:new Set()});
   ({selected:selectedWords,unfinished} = recentCards.get(key));
   if (recentCards.size > 32) recentCards.delete(recentCards.keys().next().value);
@@ -345,11 +399,15 @@ function chooseTopic(button, action = 'resume') {
   previousSet.hidden = !deck.previous.length;
   const cards = deck.last.map((word, index) => {
     const card = cardTemplate.content.firstElementChild.cloneNode(true);
-    card.querySelector('.label').textContent = word;
-    card.dataset.length = Math.min(word.length, 11);
-    drawLessonCard(card, id, word, index);
-    card.setAttribute('aria-label', word);
     const audio = lessonAudio(id, word);
+    card.lang = study.code;
+    card.dataset.item = word;
+    card.querySelector('.label').textContent = audio.text;
+    const width = audio.text.length * (['zh','ja','ko'].includes(study.code) ? 1.8 : 1);
+    card.dataset.length = Math.min(Math.ceil(width),11);
+    card.classList.toggle('long-label',width>13);
+    drawLessonCard(card, id, word, index);
+    card.setAttribute('aria-label', audio.text);
     card.classList.toggle('heard',selectedWords.includes(word));
     card.addEventListener('click', () => {
       learningProgress.pick({topic:id,word});
@@ -358,7 +416,7 @@ function chooseTopic(button, action = 'resume') {
       if (at >= 0) selectedWords.splice(at,1);
       selectedWords.unshift(word);
       selectedWords.length = Math.min(3,selectedWords.length);
-      for (const tile of grid.children) tile.classList.toggle('heard',selectedWords.includes(tile.getAttribute('aria-label')));
+      for (const tile of grid.children) tile.classList.toggle('heard',selectedWords.includes(tile.dataset.item));
       guideLesson();
       const turn = nextLessonAction(card, id, word);
       speak(card, word, audio, turn);
@@ -415,7 +473,13 @@ dialog.addEventListener('click', event => {
       event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
 });
 dialog.addEventListener('change', event => {
-  if (playing?.card===sampleGuide) stopAudio();
+  if (playing?.card===sampleGuide || playing?.card===sampleWord) stopAudio();
+  if (event.target.id==='learn-language' || (event.target.id==='vi-voice' && study.code==='vi')) {
+    prepareStudy();
+    learningProgress = selectProgress();
+    chooseTopic(activeTopic());
+    learningProgress.display();
+  }
   if (event.target.matches('#guide-language,#vi-voice')) prepareGuides();
   speed = Number(dialog.querySelector('[name="rate"]:checked').value);
   applyPreferences();

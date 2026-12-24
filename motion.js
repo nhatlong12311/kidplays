@@ -325,7 +325,8 @@ function showAction(card, word, duration, onFinish, turn = 0) {
           pen.font = '600 17px Fredoka, sans-serif';
           pen.textAlign = 'center';
           pen.fillStyle = '#bb522c';
-          pen.fillText('Hi!', 0, 4.5);
+          const hello={en:'Hi!',vi:'Chào!',zh:'你好',ja:'やあ',ko:'안녕',fr:'Salut !',es:'¡Hola!'};
+          pen.fillText(hello[study.code], 0, 4.5, 32);
         });
         sparkle((t-.4)/.32, 16, 33, 7, orange);
         sparkle((t-.58)/.32, 20, 16, 6, orange);

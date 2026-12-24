@@ -476,8 +476,18 @@ body:not(.still-guides) [data-action=heart] .pet-prop,body:not(.still-guides) .b
 .story-picture .book-paint { width:100%; width:min(100cqw,150cqh); border-radius:3vmin; }
 .book-caption { flex:1; min-width:0; display:grid; align-content:center; gap:2.2vmin; }
 .book-text { display:grid; gap:1.25vmin; }
-.book-text button { font-size:clamp(16px,min(2.65vw,3.18vmin),30px); line-height:1.26; padding:.24em; border-radius:1em; }
+.book-text .translation { font-weight:800; text-align:center; }
+.story-picture { position:relative; }
+.story-term {
+  position:absolute; bottom:4%; max-width:95%; pointer-events:none; text-align:center;
+  padding:.22em .85em; border-radius:1.4em; background:#fffdf5f5; color:#135c89;
+  font-size:clamp(17px,3.3vmin,29px); font-weight:900; box-shadow:0 3px 10px #153c7130;
+}
+.book-text :is(button,.translation) { font-size:clamp(16px,min(2.65vw,3.18vmin),30px); line-height:1.26; padding:.24em; border-radius:1em; }
 .book-text [lang=en] { color:#1c64ae; font-family:Fredoka,sans-serif; font-weight:600; }
+.book-text .story-line:not([lang=vi]) { color:#1c64ae; }
+.book-text :is([lang=zh],[lang=ja],[lang=ko]) { font-family:system-ui,sans-serif; font-weight:700; line-height:1.36; }
+.book-text [lang=ko] { word-break:keep-all; }
 .book-text .task-line { color:#00785e; background:#e4faed; font-size:clamp(15px,2.78vmin,26px); }
 .book-text .speaking { background:#ffedaf; }
 .book-text svg { width:1.3em; height:1.3em; }
@@ -528,12 +538,12 @@ body:not(.still-guides) .story-spot.guided:not(.found)::after { animation:park-p
   .story-picture { width:100%; flex:1; min-height:0; }
   .book-caption { flex:none; width:100%; gap:2vmin; }
   .book-text { gap:.3vmin; }
-  .book-text button,.book-text .task-line { font-size:clamp(16px,2.84vmin,26px); padding:.1em .25em; }
+  .book-text :is(button,.translation),.book-text .task-line { font-size:clamp(16px,2.84vmin,26px); padding:.1em .25em; }
   .book-actions { gap:min(2.5vw,22px); }
   .book-end .pet-cheer { width:1.55em; }
 }
 @media (max-width:520px) and (orientation:portrait) {
-  .book-text button,.book-text .task-line { font-size:clamp(14px,4.2vw,19px); }
+  .book-text :is(button,.translation),.book-text .task-line { font-size:clamp(14px,4.2vw,19px); }
   .story-language button { padding:.2em .6em; }
   .book-actions .art-btn svg { display:none; }
   .reader { gap:10px; }
@@ -557,7 +567,7 @@ body:not(.still-guides) .story-spot.guided:not(.found)::after { animation:park-p
   .story-page { padding:5px; gap:7px; }
   .story-picture { width:46%; width:min(46cqw,145cqh); }
   .book-caption,.book-text { gap:2px; }
-  .book-text button,.book-text .task-line { font-size:clamp(13px,1.95vw,17px); padding:0 3px; }
+  .book-text :is(button,.translation),.book-text .task-line { font-size:clamp(13px,1.95vw,17px); padding:0 3px; }
   .book-actions .art-btn svg { display:none; }
 }
 @media (max-aspect-ratio:3/5) and (max-height:750px) {
@@ -664,7 +674,7 @@ body:not(.still-guides) #activity .answer.lit { transform:translateY(-6%); }
     grid-template: auto auto / 1.45fr 1fr;
     grid-auto-flow:column; gap:3px;
   }
-  .reader .book-text button { font-size:14px; }
+  .reader .book-text :is(button,.translation) { font-size:14px; }
 }
 
 /* Settings keep the selected guide and the two Vietnamese voice samples reachable. */
@@ -688,4 +698,41 @@ dialog { overscroll-behavior:contain; scroll-padding-top:72px; }
   .guide-settings { padding-inline:10px; }
   .guide-settings label { font-size:15px; }
   .guide-option select { font-size:16px; width:63%; padding-inline:4px; }
+}
+
+/* Parents can try the same picture with each language before starting a game. */
+.study-settings { background:#e6f8f3; color:#165652; }
+.study-settings h3 label { font-size:inherit; display:block; }
+#learn-language {
+  width:100%; min-height:48px; font:900 16px Nunito,system-ui,sans-serif; padding:7px 10px;
+  color:#125c56; background:#fff; border:1px solid #a5dace; border-radius:14px;
+}
+#learn-sample {
+  display:flex; width:100%; align-items:center; gap:10px; margin-top:10px; min-height:56px;
+  border-radius:16px; background:#fff; color:#125c56; padding:4px 8px; font-size:18px;
+}
+#learn-sample .sample-picture { width:48px; flex:none; }
+#learn-sample strong { overflow-wrap:anywhere; line-height:1.2; }
+#learn-sample .sample-action {
+  margin-left:auto; display:flex; gap:6px; align-items:center; justify-content:center;
+  border-radius:22px; background:#067765; color:white; font-size:15px; padding:10px 13px; white-space:nowrap;
+}
+#learn-sample svg { width:22px; height:22px; }
+#learn-sample[aria-pressed=true] .sample-action { background:#154e8f; }
+#learn-status { color:#14508c; }
+#park-learn[data-language]:not([data-language=""])::after {
+  content:attr(data-language); position:absolute; top:5%; left:5%;
+  font:800 clamp(12px,1.9vmin,18px)/1.3 Nunito,system-ui,sans-serif;
+  background:#fffffff2; border:1px solid #b5e6df; padding:.16em .55em; border-radius:2em; color:#076c5e;
+}
+.card:not(:lang(en)) .caption { max-width:96%; line-height:1.15; }
+.card:not(:lang(en)) .label { overflow-wrap:anywhere; text-wrap:balance; }
+.card:not(:lang(en)) .sound { flex:none; }
+.card:not(:lang(en)).long-label .caption { font-size:.68em; }
+.card:is(:lang(vi),:lang(fr),:lang(es)) .caption { font-family:Nunito,system-ui,sans-serif; font-weight:900; }
+.card:is(:lang(ja),:lang(ko),:lang(zh)) .caption { font-family:system-ui,sans-serif; font-weight:700; }
+@media (max-width:360px) {
+  #learn-sample { gap:5px; font-size:16px; }
+  #learn-sample .sample-picture { width:38px; }
+  #learn-sample .sample-action { padding-inline:9px; }
 }

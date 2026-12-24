@@ -83,9 +83,7 @@ function attachPlayground({tell,hush}) {
     return el;
   }
   const effect=id=>({src:'effects/game-'+id+'.mp3'});
-  const word=(topic,name)=>({src:lessonAudio(topic,name).voice,text:name});
-  const numbers=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
-  const number=n=>({src:'talk/'+numbers[n]+'.mp3',text:numbers[n]});
+  const {word,number}=study;
   let dispose, replay;
   const guide=get('park-guide');
   let touring=false;
@@ -128,6 +126,7 @@ function attachPlayground({tell,hush}) {
     const later=(fn,ms)=>{
       const timer=setTimeout(()=>{timers.delete(timer);fn();},ms);
       timers.add(timer);
+      return timer;
     };
     dispose=()=>{
       timers.forEach(clearTimeout);

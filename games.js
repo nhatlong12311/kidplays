@@ -31,11 +31,11 @@
   }
   reduced.addEventListener('change', preferences);
 
-  const voice = (name, text) => ({src:'voice/'+name+'.mp3', text});
+  const voice = (name,text) => study.cue(name,'voice/'+name+'.mp3',text);
   const sound = name => ({src:'effects/'+name+'.mp3'});
   const fx = name => sound('game-'+name);
-  const colorVoice = name => ({src:'audio/'+name.toLowerCase()+'.mp3',text:name});
-  const talk = (id,text) => ({src:'talk/'+id+'.mp3',text});
+  const colorVoice = name => study.word('colors',name);
+  const talk = (id,text) => study.cue(id.replace(/^match-/,'find-'),'talk/'+id+'.mp3',text);
   const noise = id => ({src:'sounds/'+id+'.mp3'});
   const world = el('#little-world');
   warmUp(fx('pop').src);
@@ -294,8 +294,8 @@
       tile.append(gamePicture(topic,word));
       if (labels.checked) {
         const title=document.createElement('span');
-        title.lang='en';
-        title.textContent=word;
+        title.lang=study.code;
+        title.textContent=study.label(topic,word);
         tile.append(title);
       }
       strip.append(tile);
@@ -313,7 +313,7 @@
       if (game!==session || !stage.contains(strip)) return;
       if (document.hidden) break;
       cards[i].classList.add('current');
-      const spoken=await tell({src:lessonAudio(item.topic,item.word).voice,text:item.word,
+      const spoken=await tell({...study.word(item.topic,item.word),
         onComplete:()=>completeWord(item)});
       if (!spoken) return;
       cards[i].classList.remove('current');
@@ -347,6 +347,7 @@
   async function ask() {
     const r = round;
     stopReminder();
+    line.lang = study.code;
     line.textContent = r.question[0].text;
     r.onReplay?.();
     const finished = await tell(...r.question);
@@ -373,6 +374,7 @@
     r.mistakes++;
     if (game.mode==='find' && r.mistakes===1) learningProgress.missed(r.targetWord);
     pulse(guide);
+    if (study.code!=='en') text=words.map(cue=>cue.text).filter(Boolean).join(' · ');
     if (coach.checked && r.mistakes===2) words=[...words,saoLine('again')];
     r.helped = true;
     pulse(element);
@@ -441,26 +443,29 @@
     switch (game.mode) {
       case 'find': case 'hide': {
         const {topic, word:title} = r.targetWord;
-        return [title,gamePicture(topic,title),{src:lessonAudio(topic,title).voice,text:title}];
+        return [gamePicture(topic,title),study.word(topic,title)];
       }
-      case 'feed': return [word,foodPicture(id),foodName(id)];
+      case 'feed': return [foodPicture(id),foodName(id)];
       case 'care': {
         const node=document.createElement('span');
         node.innerHTML=toyArt(id);
-        return [word,node.firstElementChild,talk(id,word)];
+        return [node.firstElementChild,talk(id,word)];
       }
       case 'move': {
         const node=document.createElement('span');
         node.className='little-pal';
         node.innerHTML=tinyFriend(id);
-        return [moves[id],node,r.question[0]];
+        return [node,r.question[0]];
       }
-      case 'match': return [word,gamePicture('shapes',word),colorVoice(word)];
+      case 'match': return [gamePicture('shapes',word),study.word('shapes',word)];
     }
   }
   function replayReview(button,cue) {
     const tip=el('.review-tip');
-    if (labels.checked) tip.textContent=cue.text;
+    if (labels.checked) {
+      tip.lang=study.code;
+      tip.textContent=cue.text;
+    }
     for (const old of play.querySelectorAll('.listening')) old.classList.remove('listening');
     button.classList.add('listening');
     tell(cue).then(done=>{ if (done) button.classList.remove('listening'); });
@@ -472,6 +477,7 @@
     finish.hidden=false;
     stage.hidden=!coloring;
     pictures.hidden=coloring;
+    el('.review-tip').lang='vi';
     el('.review-tip').textContent=coloring ? 'Chạm vào tranh để nghe lại nhé!' : 'Chạm hình và nói cùng mình nhé!';
     el('#play-again span').textContent=coloring?'Tô tiếp':'Chơi nữa';
     if (coloring) {
@@ -489,12 +495,13 @@
     } else {
       stage.replaceChildren();
       for (const r of game.reviews) {
-        const [title,picture,cue]=reviewItem(r);
+        const [picture,cue]=reviewItem(r);
+        const title=cue.text;
         warmUp(cue.src);
         const button=document.createElement('button');
         button.type='button';
         button.dataset.review=r.answer;
-        button.lang='en';
+        button.lang=study.code;
         button.setAttribute('aria-label',title);
         const art=document.createElement('span');
         art.className='review-art';
@@ -585,7 +592,10 @@
   const pluralWords = ['Grapes','Blueberries','Cherries','Shoes','Scissors','Teeth','Toes'];
   let upcoming;
   function prepareFind() {
-    if (upcoming) return;
+    if (upcoming) {
+      if (upcoming.variant!==study.variant) upcoming=findPrompt(upcoming);
+      return;
+    }
     const topic = deal('find-topics', Object.keys(lessonBank), recentTopics);
     const word = deal('find-'+topic, lessonBank[topic]);
     upcoming = findPrompt({topic,word});
@@ -594,16 +604,18 @@
     const color = topic === 'colors';
     const question = color ? 'Find the color '+word.toLowerCase()+'!' :
       'Where '+(pluralWords.includes(word) ? 'are' : 'is')+' the '+word.toLowerCase()+'?';
-    const cue = {src:findRecording(topic,word), text:question};
+    const cue = findCue(topic,word,question);
     warmUp(cue.src);
-    return {topic, word, cue};
+    return {topic, word, cue, variant:study.variant};
   }
 
   // Keep the activity about the spoken word. A single paint swatch among
   // objects would let a child guess by category without knowing its color.
   const similarPictures = [['Bear','Teddy bear'], ['Star','Starfish']];
-  function comparable(choices,name) {
-    return !choices.some(card=>card.word===name ||
+  function comparable(choices,topic,name) {
+    // Two different pictures may have the same name, e.g. 배 (pear or boat).
+    const label=study.label(topic,name);
+    return !choices.some(card=>card.word===name || study.label(card.topic,card.word)===label ||
       similarPictures.some(pair=>pair.includes(name) && pair.includes(card.word)));
   }
   const concept = topic=>topic==='colors' || topic==='shapes';
@@ -612,7 +624,7 @@
     const choices = [{topic, word}];
     const add=id=>{
       const name=shuffled(lessonBank[id]).find(name=>
-        name!==nextWord && !lastBoard.includes(name) && comparable(choices,name));
+        name!==nextWord && !lastBoard.includes(name) && comparable(choices,id,name));
       if (name) choices.push({topic:id,word:name});
     };
     // With two choices both must be plausible. Keep larger rounds varied.
@@ -637,7 +649,7 @@
       ? [...same,...extras] : [...same,...familiar,...extras];
     for(const item of pool) {
       if (choices.length===count) break;
-      if (comparable(choices,item.word)) choices.push(item);
+      if (comparable(choices,item.topic,item.word)) choices.push(item);
     }
     return shuffled(choices);
   }
@@ -675,12 +687,12 @@
     choices.forEach(({topic:cardTopic,word:choice},index) => {
       const slug = wordSlug(choice);
       const audio = lessonAudio(cardTopic, choice);
-      const noun = {src:audio.voice,text:choice};
+      const noun = {src:audio.voice,text:audio.text,lang:audio.lang};
       const option = document.createElement('button');
       option.dataset.topic = cardTopic;
       option.dataset.word = slug;
-      option.setAttribute('aria-label',choice);
-      option.lang = 'en';
+      option.setAttribute('aria-label',noun.text);
+      option.lang = study.code;
       const picture = gamePicture(cardTopic,choice,index);
       option.append(picture);
       pack.append(option);
@@ -688,7 +700,7 @@
       const original = cardTopic==='animals' && topics.animals.includes(choice);
       const retryText = original ? "That's "+(slug==='elephant'?'an ':'a ')+slug+'. Try again!' :
         choice+'. Try again!';
-      const wrongCues = original ? [voice('try-'+slug,retryText)] : [noun,voice('again','Try again!')];
+      const wrongCues = original && study.code==='en' ? [voice('try-'+slug,retryText)] : [noun,voice('again','Try again!')];
       if (right) {
         round.hint = () => pulse(option,'hint');
         warmUp(noun.src);
@@ -702,7 +714,7 @@
         if (original && choice!=='Panda') picture.classList.add('alternate');
         if (motionOn()) ongoingAction = showAction(picture,choice,1250);
         const cheer = game.step % 2 ? 'yay':'great';
-        line.textContent = choice+'! '+praise[cheer];
+        line.textContent = noun.text+'! '+study.text(cheer,praise[cheer]);
         advance(r,[{src:audio.effects[0]},noun,voice(cheer,praise[cheer])]);
       };
     });
@@ -724,8 +736,8 @@
     for (const snack of options(food,answer,3)) {
       const dish = document.createElement('button');
       dish.dataset.food=snack;
-      dish.lang='en';
-      dish.setAttribute('aria-label',cap(snack));
+      dish.lang=study.code;
+      dish.setAttribute('aria-label',foodName(snack).text);
       dish.append(foodPicture(snack));
       dish.onpointerdown=grab;
       dish.onpointermove=drag;
@@ -780,7 +792,7 @@
   function foodName(id) {
     const title=cap(id);
     if (id==='bone' || id==='bamboo') return voice('food-'+id,title);
-    return lessonBank.fruits.includes(title) ? colorVoice(title) : talk(id,title);
+    return lessonBank.fruits.includes(title) ? study.word('fruits',title) : talk(id,title);
   }
   async function feed(dish,dx=0,dy=0) {
     if (dish.dataset.food!==round.answer) {
@@ -817,7 +829,7 @@
     if (r.answer==='banana') hungry.querySelector('.play-picture').classList.add('alternate');
     hungry.insertAdjacentHTML('beforeend','<div class="love" aria-hidden="true">'+
       '<svg viewBox="0 0 36 32"><path d="M18 30C-19 7 11 -6 18 8C25 -6 55 7 18 30" stroke="white" stroke-width="2" fill="#ff627c"/></svg>'.repeat(3)+'</div>');
-    line.textContent=praise.yummy;
+    line.textContent=study.text('yummy',praise.yummy);
     advance(r,[fx(['banana','fish','mango','blueberries','peach','strawberry'].includes(r.answer)?'munch':'crunch'),voice('yummy',praise.yummy),starSound()],1900);
   }
 
@@ -852,8 +864,9 @@
         spot.classList.add('uncovered');
         if (motionOn()) ongoingAction=showAction(spot.firstElementChild,word,1450);
         const text='Peekaboo! It’s '+(/^[aeiou]/.test(name)?'an ':'a ')+name+'!';
-        line.textContent=text;
-        advance(r,[fx('peek'),voice('peek-'+name,text),call]);
+        const peek=voice('peek-'+name,text);
+        line.textContent=peek.text;
+        advance(r,[fx('peek'),peek,call]);
       };
       grove.append(spot);
     });
@@ -877,9 +890,9 @@
         const button=document.createElement('button');
         button.dataset.color=ink.toLowerCase();
         button.style.setProperty('--ink',paints[ink]);
-        button.setAttribute('aria-label',ink);
+        button.setAttribute('aria-label',study.label('colors',ink));
         button.setAttribute('aria-pressed','false');
-        button.lang='en';
+        button.lang=study.code;
         button.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="m31 52 13 13 26-30" stroke="white" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         button.onclick=()=>{
           if (round.locked) return;
@@ -925,7 +938,7 @@
     area.classList.add('filled');
     if (game.step===2) stage.querySelector('.book-scene').classList.add('complete');
     const cheer=['great','yay','beauty'][game.step];
-    line.textContent=praise[cheer];
+    line.textContent=study.text(cheer,praise[cheer]);
     advance(r,[fx('splash'),voice(cheer,praise[cheer]),starSound()]);
   }
 
@@ -981,9 +994,9 @@
     const pal=stage.firstElementChild, tray=stage.lastElementChild;
     for (const id of options(props,prop,3)) {
       const button=document.createElement('button');
-      button.lang='en';
+      button.lang=study.code;
       button.dataset.care=id;
-      const label=cap(id.replace('-',' '));
+      const label=study.text(id,cap(id.replace('-',' ')));
       button.setAttribute('aria-label',label);
       button.innerHTML=toyArt(id);
       tray.append(button);
@@ -995,7 +1008,7 @@
         const r=earn(pal);
         button.classList.add('right-choice');
         pal.innerHTML=tinyFriend(result);
-        line.textContent=response;
+        line.textContent=study.text(result,response);
         advance(r,[talk(id,label),clip,talk(result,response)],2350);
       });
     }
@@ -1038,25 +1051,30 @@
     const shape=round.answer=simple ? deal('starter',basic) : deal('match',shapes);
     if (simple && !decks.starter.length) introductoryShapes = false;
     const item=pairings[shape];
-    const term=['star','watermelon'].includes(item) ? colorVoice(cap(item)) : talk(item,cap(item));
+    const term=item==='star' ? study.word('shapes','Star') :
+      item==='watermelon' ? study.word('fruits','Watermelon') : talk(item,cap(item));
     const artwork=()=>matchArt(shape) || toyArt(item);
     round.question=[talk('match-'+shape,'Find the '+shape+'!'),term];
     warmUp(term.src);
     warmUp(noise('fit').src);
-    stage.innerHTML='<div id="sockets"></div><button id="piece" lang="en" aria-label="'+item+'">'+artwork()+'</button>';
+    stage.innerHTML='<div id="sockets"></div><button id="piece">'+artwork()+'</button>';
     const sockets=stage.firstElementChild, piece=stage.lastElementChild;
+    piece.lang=study.code;
+    piece.setAttribute('aria-label',study.text(item,item));
     for (const key of options(simple ? basic : shapes,shape,3)) {
       const slot=document.createElement('button');
       slot.dataset.slot=key;
-      slot.lang='en'; slot.setAttribute('aria-label',cap(key));
+      slot.lang=study.code;
+      const shapeName=study.word('shapes',cap(key));
+      slot.setAttribute('aria-label',shapeName.text);
       slot.innerHTML='<svg viewBox="0 0 120 120" aria-hidden="true">'+cutouts[cap(key)][1]+'</svg>';
       sockets.append(slot);
       if (key===shape) round.hint=()=>pulse(slot,'hint');
       slot.onclick=()=>{
         if (round.locked) return;
-        if (key!==shape) return retry(slot,[colorVoice(cap(key)),voice('again','Try again!')],'Try again!');
+        if (key!==shape) return retry(slot,[shapeName,voice('again','Try again!')],'Try again!');
         const r=earn(slot);
-        line.textContent=cap(key)+'!';
+        line.textContent=shapeName.text+'!';
         const a=piece.getBoundingClientRect(), b=slot.getBoundingClientRect();
         piece.style.transform='translate('+(b.left-a.left+(b.width-a.width)/2)+'px,'+(b.top-a.top+(b.height-a.height)/2)+'px)';
         slot.classList.add('matched');
@@ -1065,7 +1083,7 @@
           slot.insertAdjacentHTML('beforeend',artwork());
           piece.style.visibility='hidden';
         },motionOn()?290:0);
-        advance(r,[noise('fit'),colorVoice(cap(key)),starSound()]);
+        advance(r,[noise('fit'),shapeName,starSound()]);
       };
     }
     draggable(piece,e=>{
