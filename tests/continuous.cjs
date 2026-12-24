@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const {chromium, webkit, devices} = require('playwright');
 const engine = process.env.ENGINE || 'chromium';
+const language = process.env.STUDY_LANGUAGE || 'en';
 const base = process.env.TEST_URL || 'http://127.0.0.1:3000/';
 const views = process.env.ORIENTATION ? [process.env.ORIENTATION] : ['portrait','landscape'];
 const targets = {feed:'food', hide:'hide', paint:'paint', care:'care', move:null, match:'slot'};
@@ -13,7 +14,9 @@ async function run(browser, view) {
   page.on('pageerror',error=>errors.push(error.message));
   page.on('response',r=>{if (r.status()>=400) errors.push(r.status()+' '+r.url());});
   page.setDefaultTimeout(15000);
+  await page.addInitScript(lang=>localStorage.setItem('tinytalk.learn-language',lang),language);
   await page.goto(base);
+  assert.equal(await page.inputValue('#learn-language'),language);
   await page.locator('#park-learn').tap();
   await page.evaluate(()=>{
     window.prompts = [];
@@ -40,6 +43,7 @@ async function run(browser, view) {
       assert.equal(await page.locator('#game-finish:visible').count(),0);
       const answer = await game.getAttribute('data-answer');
       await page.waitForFunction(key=>prompts.includes(key),[mode,step,answer].join('/'));
+      assert.equal(await page.locator('#game-line').getAttribute('lang'),language);
       const target = attr ? '[data-'+attr+'="'+answer+'"]' : '#did-it';
       if (mode==='paint') {
         const book = await game.locator('[data-paint]').evaluateAll(areas=>areas.map(a=>a.dataset.paint));
@@ -67,11 +71,12 @@ async function run(browser, view) {
           const {x,y,width,height} = await area.boundingBox();
           const name = await area.getAttribute('data-paint');
           await page.touchscreen.tap(x+width/2,y+height/2);
-          await page.waitForFunction(([i,id])=>recordings.slice(i).includes('voice/review-'+id+'.mp3'),[since,name]);
+          const prefix=language==='en'?'voice/':'packs/'+language+'/';
+          await page.waitForFunction(([i,file])=>recordings.slice(i).includes(file),[since,prefix+'review-'+name+'.mp3']);
         } else {
           await review.first().tap();
           await page.waitForFunction(i=>recordings.slice(i).some(name=>
-            /^(voice|audio|talk)\//.test(name) && !name.startsWith('voice/sao-')),since);
+            /^(voice|audio|talk|packs)\//.test(name) && !name.startsWith('voice/sao-')),since);
         }
         assert(await finish.isVisible(),mode+' advanced during review');
         await tap('#play-again');
@@ -84,6 +89,11 @@ async function run(browser, view) {
     assert(await game.isHidden());
     assert.equal(await page.locator('#game-stage > *').count(),0);
     console.log(engine,view,mode,'PASS: three-star review, explicit restart and menu exit');
+  }
+  if (language!=='en') {
+    const tracks=await page.evaluate(()=>recordings.filter(path=>path && !/^(effects|sounds|voice\/sao-)/.test(path)));
+    assert(tracks.length>=30);
+    assert.deepEqual(tracks.filter(path=>!path.startsWith('packs/'+language+'/')),[]);
   }
   assert.deepEqual(errors,[]);
   await page.close();

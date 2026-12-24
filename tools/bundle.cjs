@@ -10,8 +10,12 @@ const audio=['audio','effects','voice','talk','sounds'].flatMap(dir=>ls(dir).sor
   return [path,dataURL(path)]
 }));
 if(!audio.length)throw new Error('Missing audio');
+require('node:child_process').execFileSync(process.execPath,['tools/study-audio.cjs','--check']);
+const packs=Object.fromEntries(ls('packs').sort().filter(f=>f.endsWith('.bin'))
+  .map(f=>[f.slice(0,-4),read('packs/'+f).toString('base64')]));
 const index=source('index.html');
 const script=Array.from(index.matchAll(/<script src="([^"]+)"/g),m=>source(m[1])).join('\n;\n')
+  .replace('const embeddedStudyPacks = {};',()=> 'const embeddedStudyPacks = '+JSON.stringify(packs)+';')
   .replace('const clips = new Map();',()=> 'const clips = new Map('+JSON.stringify(audio)+');');
 const css=Array.from(index.matchAll(/<link rel="stylesheet" href="([^"]+)"/g),m=>source(m[1])).join('\n');
 // Shared sprite sheets are large. Embed each once for both games and lessons.
@@ -32,6 +36,7 @@ const html=index
   .replace(/ *<script src="[\w-]+\.js" defer><\/script>\n/g,'')
   .replace('</body>',()=>'<script>\n'+script+'\n</script>\n</body>')
   .replace('</head>',()=> '<!--\nTinyTalk\n'+source('effects/credits.txt')+'\n'+source('sounds/credits.txt')+'\n'+licensedFonts+'\n-->\n</head>');
-if(html.includes('<script src=') || !html.includes('data:audio/mpeg;base64,')) throw Error('Incomplete bundle');
+if(html.includes('<script src=') || !html.includes('data:audio/mpeg;base64,') ||
+   !html.includes('const embeddedStudyPacks = {"')) throw Error('Incomplete bundle');
 write('TinyTalk.html',html);
-console.log('TinyTalk.html · '+audio.length+' audio clips · '+Buffer.byteLength(html)+' bytes');
+console.log('TinyTalk.html · '+audio.length+' audio clips + '+Object.keys(packs).length+' study packs · '+Buffer.byteLength(html)+' bytes');

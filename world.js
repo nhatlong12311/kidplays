@@ -38,7 +38,7 @@ const littlePlaces = {
   ]}
 };
 
-// Keep discoveries while moving between places, games and lessons in this session.
+// Keep each language’s discoveries while moving between places in this session.
 const worldDiscoveries = new Map();
 const marketFruits = new Map(lessonBank.fruits.map(name=>[wordSlug(name),name]));
 
@@ -58,10 +58,13 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   const groceries=shoppingWords(shoppingList);
   const shopping=groceries.length===3;
   const names=Object.keys(littlePlaces);
+  const discoveryKey=id=>study.code+'/'+id;
   const select=s=>world.querySelector(s);
-  const label=s=>s.charAt(0).toUpperCase()+s.slice(1).replaceAll('-',' ');
-  const talk=(id,text=label(id))=>({src:'talk/'+id+'.mp3',text});
-  const word=id=>({src:'audio/'+id+'.mp3',text:label(id)});
+  const canonical=s=>s.charAt(0).toUpperCase()+s.slice(1).replaceAll('-',' ');
+  const label=id=>study.text(id,canonical(id));
+  const talk=(id,text=canonical(id))=>study.cue(id,'talk/'+id+'.mp3',text);
+  const word=id=>study.cue(id,'audio/'+id+'.mp3',canonical(id));
+  const prompt=(key,text)=>study.cue(key,'voice/'+key+'.mp3',text);
   const sound=id=>({src:'sounds/'+id+'.mp3'});
   const effect=id=>({src:'effects/'+id+'.mp3'});
   const common='car bus bicycle airplane helicopter train cat'.split(' ');
@@ -106,7 +109,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     tasks.add(t);
     return t;
   };
-  let missionTap;
+  let missionTap, highlightTimer;
   function reset() {
     missionTap=null;
     delete world.dataset.mission;
@@ -142,7 +145,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
       b.className='postcard';
       b.style.cssText=art(i);
       b.innerHTML=toyArt(scene.cover[0])+toyArt(scene.cover[1])+'<span class="post-title">'+scene.title+'</span>';
-      const count=worldDiscoveries.get(id)?.size;
+      const count=worldDiscoveries.get(discoveryKey(id))?.size;
       if(count) b.insertAdjacentHTML('beforeend','<span class="post-progress">'+count+' / '+scene.things.length+'</span>');
       b.onclick=()=>{visit(i); onVisit?.();};
       grid.append(b);
@@ -203,7 +206,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   let shoppingMisses=0;
   function shoppingPrompt(...feedback) {
     const id=groceries[total];
-    phrase=[{src:'voice/basket-'+id+'.mp3',text:'Put the '+id.replaceAll('-',' ')+' in the basket.'}];
+    phrase=[prompt('basket-'+id,'Put the '+id.replaceAll('-',' ')+' in the basket.')];
     select('#world-word').textContent=label(id);
     select('[data-fruit="'+id+'"]').setAttribute('aria-current','step');
     askTask(feedback,shoppingMisses>=2?hint:null);
@@ -237,8 +240,8 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   // A mission borrows the painted scene. Its three tasks have their own
   // progress, so a replay or detour never consumes a free-play animation.
   function startMission(place) {
-    const find=id=>({id,cue:{src:'voice/find-'+id+'.mp3',text:'Where is the '+id.replaceAll('-',' ')+'?'}});
-    const task=(id,text,clip=id)=>({id,cue:{src:'voice/mission-'+clip+'.mp3',text}});
+    const find=id=>({id,cue:prompt('find-'+id,'Where is the '+id.replaceAll('-',' ')+'?')});
+    const task=(id,text,clip=id)=>({id,cue:prompt('mission-'+clip,text)});
     const steps={
       farm:[find('horse'),find('cow'),task('hay','Give the cow some hay!')],
       ocean:[find('dolphin'),find('turtle'),task('treasure','Open the treasure chest!')],
@@ -258,14 +261,12 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
       warmUp(cue.src);
       pockets.insertAdjacentHTML('beforeend','<button type="button" disabled aria-label="Chưa tìm được">'+icon('glow')+'</button>');
     }
-    const finished={src:'voice/all-done.mp3',text:'You did it!'};
+    const finished=prompt('all-done','You did it!');
     warmUp(finished.src);
     let step=0, attempts=0;
     function marker() {
       if(!steps[step]) return;
-      const target=thing(steps[step].id);
-      target.classList.add('look');
-      later(()=>target.classList.remove('look'),2500);
+      highlight(thing(steps[step].id));
     }
     function update() {
       const current=steps[step];
@@ -292,7 +293,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
       if(steps[step].id!==id){
         attempts++;
         animate(button.firstElementChild,nod,500);
-        return ask(answer,{src:'voice/again.mp3',text:'Try again!'});
+        return ask(answer,prompt('again','Try again!'));
       }
       seen.add(id);
       const prize=pockets.children[step];
@@ -371,23 +372,24 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     total=0;
     const id=names[index], scene=littlePlaces[id];
     if(!shopping){
-      if(!worldDiscoveries.has(id)) worldDiscoveries.set(id,new Set());
-      seen=worldDiscoveries.get(id);
+      const key=discoveryKey(id);
+      if(!worldDiscoveries.has(key)) worldDiscoveries.set(key,new Set());
+      seen=worldDiscoveries.get(key);
     }
     world.classList.add('exploring');
     world.innerHTML='<div class="world-top">'+backButton(shopping||missionPlace?'Quay lại':'Bản đồ')+
-      '<button id="world-repeat" aria-label="Nghe lại">'+icon('speaker')+'<span lang="en" id="world-word" aria-live="polite"></span></button>'+
+      '<button id="world-repeat" aria-label="Nghe lại">'+icon('speaker')+'<span lang="'+study.code+'" id="world-word" aria-live="polite"></span></button>'+
       '<div class="world-controls"><button class="circle" id="world-audio" type="button"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><circle cx="7" cy="23" r="5"/><circle cx="23" cy="20" r="5"/><path d="M9 23V7L26 3V20H23V10L12 13V23Z"/><path class="slash" d="M4 3 29 29" stroke="#ea6563" stroke-width="4" stroke-linecap="round"/></svg></button>'+
       '<button class="circle" id="world-hint" aria-label="Gợi ý">'+icon('glow')+'</button></div></div>'+
       '<div class="field-wrap"><div class="field" data-scene="'+id+'" style="'+art(index)+'"></div></div>';
     board=select('.field');
     if(shopping){
       world.insertAdjacentHTML('beforeend','<div class="shopping-list"><span class="shopping-title">Đi chợ</span>'+
-        groceries.map(name=>'<span role="img" data-fruit="'+name+'" aria-label="'+label(name)+'">'+sceneArt(name)+'</span>').join('')+
+        groceries.map(name=>'<span role="img" lang="'+study.code+'" data-fruit="'+name+'" aria-label="'+label(name)+'">'+sceneArt(name)+'</span>').join('')+
         '<button type="button" class="art-btn" id="shopping-done" hidden>✓ Xong</button></div>');
       select('.world-back').onclick=exit;
       select('#shopping-done').onclick=onShoppingDone;
-      for(const name of groceries) warmUp('voice/basket-'+name+'.mp3');
+      for(const name of groceries) warmUp(prompt('basket-'+name).src);
     } else {
       world.insertAdjacentHTML('beforeend','<div class="place-stepper"><button type="button" class="circle prev-place" aria-label="Cảnh trước">'+icon('go-back')+'</button>'+
         '<button class="place-name" type="button"><span>'+scene.title+'</span><span class="found-count">Đã tìm <span id="discoveries"></span></span></button>'+
@@ -433,7 +435,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
       button.className='thing '+type;
       button.dataset.thing=name;
       button.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;--phase:-'+(x%7)*.63+'s';
-      button.lang='en';
+      button.lang=study.code;
       button.setAttribute('aria-label',label(voiceName(name)));
       if(name==='egg') showEgg(button,guided?0:eggStage);
       else button.innerHTML=sceneArt(name);
@@ -464,14 +466,24 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
   function refresh() {
     select('#discoveries').textContent=seen.size+' / '+littlePlaces[names[index]].things.length;
   }
+  // A second tap should restart the full hint, even on the same item.
+  function highlight(button) {
+    clearTimeout(highlightTimer);
+    tasks.delete(highlightTimer);
+    for(const item of board.querySelectorAll('.look')) item.classList.remove('look');
+    button.classList.add('look');
+    highlightTimer=later(()=>button.classList.remove('look'),2500);
+  }
   function hint(){
+    if(!shopping) {
+      clearTimeout(hintTimer);
+      tasks.delete(hintTimer);
+    }
     const options=Array.from(board.querySelectorAll('.thing'));
     const remaining=options.filter(b=>shopping?b.dataset.thing===groceries[total]:!seen.has(b.dataset.thing));
     if(shopping && !remaining.length) return;
     const list=remaining.length?remaining:options;
-    const b=list[Math.floor(Math.random()*list.length)];
-    b.classList.add('look');
-    later(()=>b.classList.remove('look'),2500);
+    if(list.length) highlight(list[Math.floor(Math.random()*list.length)]);
   }
   function animate(node, poses, ms=1250, extra={}) {
     if (!motionOn() || !node) return;
@@ -556,7 +568,7 @@ function openTinyWorld({world, tell, hush, motionOn, exit, onVisit, backToMap,
     const turn=animateTap ? turns.get(key)||0 : 0;
     if(animateTap) turns.set(key,(turn+1)%3);
     button.dataset.turn=turn;
-    const reaction=turn ? worldReaction(place,name,label(voiceName(name)),turn) : null;
+    const reaction=turn ? worldReaction(place,name,canonical(voiceName(name)),turn) : null;
     // A burst from the previous tap must not cover the next face or prop.
     for (const part of board.querySelectorAll('.speck')) part.remove();
     const first=!seen.has(name);

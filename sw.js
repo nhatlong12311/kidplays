@@ -10,7 +10,7 @@ const totalBytes=entries.reduce((sum,[,len])=>sum+len,0);
 const addresses=new Set(entries.map(([p])=>url(p)));
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',
   css:'text/css; charset=utf-8',txt:'text/plain; charset=utf-8',webmanifest:'application/manifest+json',
-  svg:'image/svg+xml',webp:'image/webp',png:'image/png',woff2:'font/woff2',mp3:'audio/mpeg'};
+  svg:'image/svg+xml',webp:'image/webp',png:'image/png',woff2:'font/woff2',mp3:'audio/mpeg',bin:'application/octet-stream'};
 
 async function notify(state,progress=0) {
   const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
@@ -77,13 +77,16 @@ async function saveAll() {
       offset+=size;
     }
   }
-  async function saveResources() {
-    while(todo.length){
-      const [path,,digest]=todo.shift();
+  async function saveResources(list) {
+    while(list.length){
+      const [path,,digest]=list.shift();
       await put(path,await download(path,digest));
     }
   }
-  const jobs=[saveAudio(),...Array.from({length:5},saveResources)];
+  // Keep the larger language downloads sequential to limit peak memory on iPad.
+  const regular=todo.filter(([p])=>!p.endsWith('.bin'));
+  const packs=todo.filter(([p])=>p.endsWith('.bin'));
+  const jobs=[saveAudio(),saveResources(packs),...Array.from({length:4},()=>saveResources(regular))];
   const failed=(await Promise.allSettled(jobs)).find(j=>j.status==='rejected');
   if(failed)throw failed.reason;
   const stored=new Set((await cache.keys()).map(r=>r.url));

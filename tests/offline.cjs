@@ -85,9 +85,9 @@ include('index.html');
 include('effects/credits.txt');
 const html = fs.readFileSync(path.join(root,'index.html'),'utf8');
 for (const [,file] of html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css|webmanifest))"/g)) include(file);
-for (const dir of ['audio','effects','voice','talk','sounds','art','fonts']) {
+for (const dir of ['audio','effects','voice','talk','sounds','art','fonts','packs']) {
   for (const name of fs.readdirSync(path.join(root,dir))) {
-    if (/\.(mp3|webp|svg|png|woff2)$/.test(name)) include(dir+'/'+name);
+    if (/\.(mp3|webp|svg|png|woff2|bin)$/.test(name)) include(dir+'/'+name);
   }
 }
 const audioCount = Object.keys(assets).filter(f=>f.endsWith('.mp3')).length;
@@ -222,6 +222,32 @@ async function exercise(page) {
   assert.equal(await page.locator('#discoveries').textContent(),'1 / 12');
 }
 
+// A cached page without actual speech bytes is not a usable offline lesson.
+async function coldLanguages(page) {
+  const heard=async (variant,id)=>{
+    const pack=fs.readFileSync(path.join(root,'packs',variant+'.bin'));
+    const start=4+pack.readUInt32LE(0);
+    const [at,length]=JSON.parse(pack.subarray(4,start)).index[id];
+    const hash=createHash('sha256').update(pack.subarray(start+at,start+at+length)).digest('base64');
+    await page.waitForFunction(hash=>qa.ended.includes(hash),hash);
+  };
+  await page.tap('.settings');
+  for (const lang of ['vi','zh','ko','es','fr','ja']) {
+    await page.selectOption('#learn-language',lang);
+    await page.tap('#learn-sample');
+    await heard(lang==='vi'?'vi-north':lang,'cat');
+    assert.equal(await page.inputValue('#guide-language'),'en');
+  }
+  await page.tap('dialog .close');
+  await page.tap('#park-books');
+  await page.tap('[data-shelf=originals]');
+  await page.tap('[data-lang=ja]');
+  await page.tap('.book-cover[data-book=kite]');
+  await heard('ja','story-kite-0');
+  await page.tap('.story-spot');
+  await heard('ja','star');
+}
+
 async function main() {
   const server = process.env.TEST_URL ? null : http.createServer(serve);
   let browser;
@@ -277,6 +303,7 @@ async function main() {
           return failures;
         },Object.entries(assets));
         assert.deepEqual(failed,[]);
+        await coldLanguages(page);
       }
       await page.close();
     }

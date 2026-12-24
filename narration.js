@@ -1,5 +1,4 @@
-// Shared by the home tour, Sao, Today and activities. The English teaching
-// material and the reader's own language controls are independent of this.
+// Sao guides the family independently of the words being studied.
 const guideLanguages = {
   vi: {label:'Tiếng Việt', locale:'vi-VN', suffix:''},
   en: {label:'English', locale:'en-US', suffix:'-en'}

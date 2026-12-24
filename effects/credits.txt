@@ -87,7 +87,7 @@ frog.mp3 — “Croaking 2x” by snottyboy, via SoundBible.
 
 The motorcycle, ambulance, taxi, excavator, sailboat, rocket, dump-truck, scooter and bulldozer effects were synthesized for TinyTalk.
 
-TinyTalk Vietnamese narration and stories (voice/sao-*, voice/park-*)
+TinyTalk Vietnamese narration, stories and vocabulary (voice/sao-*, voice/park-*, packs/vi*.bin)
 Synthesized with VieNeu-TTS v3 Turbo, using the built-in voices Mỹ Duyên
 (southern Vietnamese) and Ngọc Linh (northern Vietnamese). Volume balanced
 and encoded as MP3.
@@ -98,3 +98,64 @@ TinyTalk English narration and stories
 Synthesized with Kokoro-82M v1.0, voices af_heart and af_bella.
 https://huggingface.co/hexgrad/Kokoro-82M
 Model license Apache 2.0 • https://www.apache.org/licenses/LICENSE-2.0
+
+TinyTalk Mandarin vocabulary, activities and stories (packs/zh.bin)
+Kokoro-82M v1.0 (zf_xiaobei) and v1.1-zh with the Misaki Mandarin frontend.
+Short words also excerpted from the longer questions. Trimmed, levelled and encoded as MP3.
+https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/hexgrad/misaki
+Model license Apache 2.0 • https://www.apache.org/licenses/LICENSE-2.0
+
+TinyTalk Japanese, Korean, French and Spanish (packs/ja.bin, ko.bin, fr.bin, es.bin)
+Synthesized with Supertonic 3 using the preset F2, balanced and encoded as MP3.
+https://huggingface.co/Supertone/supertonic-3
+Supertonic 3 model license • OpenRAIL
+https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE
+
+Mandarin dictionary recordings (packs/zh.bin)
+The Shtooka Project. Speaker Wei Gao, recordings by Wei Gao and Vion Nicolas.
+Source files on Wikimedia Commons, CC BY 2.0 France
+https://creativecommons.org/licenses/by/2.0/fr/
+Selected Mandarin words and numbers, trimmed, levelled and converted to MP3.
+Identical spoken syllables also illustrate homophones in the lessons.
+飞机 · https://commons.wikimedia.org/wiki/File:Zh-f%C4%93ij%C4%AB.ogg
+苹果 · https://commons.wikimedia.org/wiki/File:Zh-p%C3%ADnggu%C7%92.ogg
+香蕉 · https://commons.wikimedia.org/wiki/File:Zh-xi%C4%81ngji%C4%81o.ogg
+自行车 · https://commons.wikimedia.org/wiki/File:Zh-z%C3%ACx%C3%ADngch%C4%93.ogg
+书 · https://commons.wikimedia.org/wiki/File:Zh-sh%C5%AB.ogg
+碗 · https://commons.wikimedia.org/wiki/File:Zh-w%C7%8En.ogg
+面包 · https://commons.wikimedia.org/wiki/File:Zh-mi%C3%A0nb%C4%81o.ogg
+公共汽车 · https://commons.wikimedia.org/wiki/File:Zh-g%C5%8Dngg%C3%B2ngq%C3%ACch%C4%93.ogg
+汽车 · https://commons.wikimedia.org/wiki/File:Zh-q%C3%ACch%C4%93.ogg
+椅子 · https://commons.wikimedia.org/wiki/File:Zh-y%C7%90zi.ogg
+城市 · https://commons.wikimedia.org/wiki/File:Zh-ch%C3%A9ngsh%C3%AC.ogg
+钟 · https://commons.wikimedia.org/wiki/File:Zh-zh%C5%8Dng.ogg
+杯子 · https://commons.wikimedia.org/wiki/File:Zh-b%C4%93izi.ogg
+门 · https://commons.wikimedia.org/wiki/File:Zh-m%C3%A9n.ogg
+鸡蛋 · https://commons.wikimedia.org/wiki/File:Zh-j%C4%ABd%C3%A0n.ogg
+八 · https://commons.wikimedia.org/wiki/File:Zh-b%C4%81.ogg
+眼睛 · https://commons.wikimedia.org/wiki/File:Zh-y%C7%8Enjing.ogg
+鱼 · https://commons.wikimedia.org/wiki/File:Zh-y%C3%BA.ogg
+五 · https://commons.wikimedia.org/wiki/File:Zh-w%C7%94.ogg
+脚 · https://commons.wikimedia.org/wiki/File:Zh-ji%C7%8Eo.ogg
+四 · https://commons.wikimedia.org/wiki/File:Zh-s%C3%AC.ogg
+手 · https://commons.wikimedia.org/wiki/File:Zh-sh%C7%92u.ogg
+帽子 · https://commons.wikimedia.org/wiki/File:Zh-m%C3%A0ozi.ogg
+头 · https://commons.wikimedia.org/wiki/File:Zh-t%C3%B3u.ogg
+家 · https://commons.wikimedia.org/wiki/File:Zh-ji%C4%81.ogg
+马 · https://commons.wikimedia.org/wiki/File:Zh-m%C7%8E.ogg
+腿 · https://commons.wikimedia.org/wiki/File:Zh-tu%C7%90.ogg
+牛奶 · https://commons.wikimedia.org/wiki/File:Zh-ni%C3%BAn%C7%8Ei.ogg
+九 · https://commons.wikimedia.org/wiki/File:Zh-ji%C7%94.ogg
+一 · https://commons.wikimedia.org/wiki/File:Zh-y%C4%AB.ogg
+梨 · https://commons.wikimedia.org/wiki/File:Zh-l%C3%AD.ogg
+七 · https://commons.wikimedia.org/wiki/File:Zh-q%C4%AB.ogg
+六 · https://commons.wikimedia.org/wiki/File:Zh-li%C3%B9.ogg
+太阳 · https://commons.wikimedia.org/wiki/File:Zh-t%C3%A0iy%C3%A1ng.ogg
+十 · https://commons.wikimedia.org/wiki/File:Zh-sh%C3%AD.ogg
+三 · https://commons.wikimedia.org/wiki/File:Zh-s%C4%81n.ogg
+火车 · https://commons.wikimedia.org/wiki/File:Zh-hu%C7%92ch%C4%93.ogg
+卡车 · https://commons.wikimedia.org/wiki/File:Zh-k%C7%8Ech%C4%93.ogg
+二 · https://commons.wikimedia.org/wiki/File:Zh-%C3%A8r.ogg
+窗户 · https://commons.wikimedia.org/wiki/File:Zh-chu%C4%81nghu.ogg

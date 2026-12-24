@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
 const engine=process.env.ENGINE||'chromium';
+const language=process.env.STUDY_LANGUAGE||'en';
 const url=process.env.TEST_URL||'http://127.0.0.1:3000/';
 const stories={
   farm:[['horse','find-horse'],['cow','find-cow'],['hay','mission-hay']],
@@ -18,7 +19,9 @@ async function run(browser){
   page.setDefaultTimeout(14000);
   page.on('pageerror',e=>issues.push(e.message));
   page.on('response',r=>{ if(r.status()>=400)issues.push(r.url()); });
+  await page.addInitScript(lang=>localStorage.setItem('tinytalk.learn-language',lang),language);
   await page.goto(url);
+  assert.equal(await page.inputValue('#learn-language'),language);
   await page.locator('#park-learn').tap();
   const $=s=>page.locator(s);
   const tap=s=>$(s).tap();
@@ -32,7 +35,8 @@ async function run(browser){
     });
   });
   const hear=(name,n=1)=>page.waitForFunction(([id,count])=>
-    spoken.filter(file=>file===id+'.mp3').length>=count,[name,n]);
+    spoken.filter(file=>file===id+'.mp3').length>=count,
+    [language==='en'?name:'packs/'+language+'/'+name.split('/').pop(),n]);
   await tap('#open-games');
   await tap('[data-game=world]');
   for(const [place,steps] of Object.entries(stories)){
@@ -42,6 +46,8 @@ async function run(browser){
     await tap('#mission-start');
     for(const [i,[target,file]] of steps.entries()){
       await hear('voice/'+file);
+      assert.equal(await $('#world-word').getAttribute('lang'),language);
+      if(language!=='en')assert.equal(await $('#world-word').textContent(),await page.evaluate(id=>study.text(id),file));
       assert.equal(await wins.count(),i);
       if(!i&&place==='farm'){
         await tap('#world-repeat');
@@ -89,7 +95,7 @@ async function run(browser){
   await $('.place-list').waitFor();
   assert.equal(await $('.mission-controls,.field').count(),0);
   assert.deepEqual(issues,[]);
-  console.log(engine,'PASS: five missions, audio, retry, rewards, free play, screen rotation and Back');
+  console.log(engine,language,'PASS: five missions, audio, retry, rewards, free play, screen rotation and Back');
 }
 (async()=>{
   const browser=await ({chromium,webkit})[engine].launch({executablePath:process.env[engine.toUpperCase()+'_PATH']});

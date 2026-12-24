@@ -8,7 +8,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="TinyTalk">
-    <title>TinyTalk · Bé học tiếng Anh</title>
+    <title>TinyTalk · Bé học ngoại ngữ</title>
     <link rel="icon" type="image/svg+xml" href="art/star.svg">
     <link rel="apple-touch-icon" href="art/icon.png">
     <link rel="preload" as="image" href="art/wildlife-1.webp">
@@ -39,6 +39,10 @@
     <script src="objects.js" defer></script>
     <script src="recordings.js" defer></script>
     <script src="lessons.js" defer></script>
+    <script src="books.js" defer></script>
+    <script src="study-books.js" defer></script>
+    <script src="study-data.js" defer></script>
+    <script src="study.js" defer></script>
     <script src="progress.js" defer></script>
     <script src="narration.js" defer></script>
     <script src="app.js" defer></script>
@@ -53,7 +57,6 @@
     <script src="playground.js" defer></script>
     <script src="challenges.js" defer></script>
     <script src="companion.js" defer></script>
-    <script src="books.js" defer></script>
     <script src="stories.js" defer></script>
     <script src="games.js" defer></script>
     <script src="offline.js" defer></script>
@@ -424,9 +427,20 @@
           </button>
         </form>
       </div>
+      <section class="guide-settings study-settings" aria-labelledby="learn-heading">
+        <h3 id="learn-heading"><label for="learn-language">Ngôn ngữ bé học</label></h3>
+        <select id="learn-language" aria-describedby="learn-note"></select>
+        <button id="learn-sample" type="button" aria-pressed="false">
+          <span class="sample-picture" aria-hidden="true"></span>
+          <strong></strong>
+          <span class="sample-action"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Nghe thử</span></span>
+        </button>
+        <p id="learn-status" role="status" hidden></p>
+        <p id="learn-note">Áp dụng cho từ mới, số đếm, câu hỏi và bản dịch truyện. Mỗi tiếng có lịch ôn riêng.</p>
+      </section>
       <section class="guide-settings" aria-labelledby="guide-heading">
         <h3 id="guide-heading">Lời dẫn của Sao</h3>
-        <label class="guide-option">Ngôn ngữ
+        <label class="guide-option">Ngôn ngữ lời dẫn
           <select id="guide-language"></select>
         </label>
         <label class="guide-option">Giọng Việt
@@ -439,7 +453,7 @@
         <button id="guide-sample" type="button" aria-pressed="false">
           <svg aria-hidden="true"><use href="#speaker"/></svg><span>Nghe thử lời dẫn</span>
         </button>
-        <p>Bé vẫn nghe từ vựng và câu hỏi luyện tiếng Anh. Chọn ngôn ngữ kể truyện ngay trên kệ sách.</p>
+        <p>Sao dùng ngôn ngữ này để hướng dẫn bé. Giọng Việt cũng áp dụng khi bé học hoặc nghe truyện bằng tiếng Việt.</p>
       </section>
       <section id="parent-progress" aria-labelledby="parent-title">
         <h3 id="parent-title">Góc bố mẹ</h3>
@@ -483,7 +497,7 @@
       <label class="option">Mở thẳng vào Bé học<input type="checkbox" id="start-lessons" role="switch"></label>
       <label class="option">Hiệu ứng âm thanh<input type="checkbox" id="effects" role="switch" checked></label>
       <label class="option">Chuyển động<input type="checkbox" id="motion" role="switch" checked></label>
-      <label class="option">Hiện chữ tiếng Anh<input type="checkbox" id="show-words" role="switch" checked></label>
+      <label class="option">Hiện chữ khi học<input type="checkbox" id="show-words" role="switch" checked></label>
       <section id="offline-state" hidden>
         <strong id="offline-label" role="status"></strong>
         <progress id="offline-progress" max="100" aria-label="Tiến độ lưu ngoại tuyến" hidden></progress>

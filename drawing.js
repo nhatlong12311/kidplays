@@ -30,8 +30,7 @@
     pen.type = 'button';
     pen.className = 'pen';
     pen.dataset.color = ink;
-    pen.setAttribute('lang', 'en');
-    pen.setAttribute('aria-label', name);
+    pen.dataset.inkName = name;
     pen.setAttribute('aria-pressed', 'false');
     pen.style.setProperty('--ink', ink);
     pen.innerHTML = `<svg viewBox="0 0 50 100" aria-hidden="true">
@@ -49,7 +48,8 @@
     </svg>`;
     pen.addEventListener('click', () => {
       choose(pen);
-      speak(pen, name);
+      const cue=study.word('colors',name);
+      speak(pen, cue.text, {voice:cue.src,lang:cue.lang});
     });
     pens.append(pen);
   }
@@ -217,7 +217,12 @@
     message.hidden = true;
     lessons.hidden = true;
     studio.hidden = false;
-    for (const pen of pens.children) warmUp('audio/' + pen.getAttribute('aria-label').toLowerCase() + '.mp3');
+    for (const pen of pens.children) {
+      const cue = study.word('colors',pen.dataset.inkName);
+      pen.lang = study.code;
+      pen.setAttribute('aria-label',cue.text);
+      warmUp(cue.src);
+    }
     repaint();
     close.focus({preventScroll:true});
   });

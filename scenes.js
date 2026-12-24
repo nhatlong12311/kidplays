@@ -2,7 +2,7 @@
 // Coordinates use a single drawing space so each picture fits its sheet.
 function gameColorScene(index) {
   const ink = '#304664';
-  const target = name => `data-paint="${name}" role="button" tabindex="0" aria-label="${name}"`;
+  const target = name => `data-paint="${name}" role="button" tabindex="0" aria-label="${study.text(name,name)}"`;
   const repeat = (n, draw) => Array.from({length:n}, (_,i) => draw(i)).join('');
   const sparkle = (x,y,s=1,color='#fff') => `
     <path class="book-glint" fill="${color}" transform="translate(${x} ${y}) scale(${s})"
@@ -256,7 +256,7 @@ function gameColorScene(index) {
   }
 
   return `<svg class="book-scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="100%" height="100%"
-    stroke-linejoin="round" stroke-linecap="round" lang="en">
+    stroke-linejoin="round" stroke-linecap="round" lang="${study.code}">
     <defs>
       <linearGradient id="book-sky" x2="0" y2="1">
         <stop stop-color="#cbf2ff"/><stop offset=".9" stop-color="#f1fcfa"/>

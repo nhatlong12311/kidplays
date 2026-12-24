@@ -203,10 +203,11 @@ function companionRoom(ui) {
         text=['All done!','','A pink bow!','A golden crown!'][pet.hat];
         key='wear-'+pet.hat;
       }
-      info.textContent=text;
-      info.lang='en';
+      const cue=study.cue('pet-'+key,'voice/park-'+key+'.mp3',text);
+      info.textContent=cue.text;
+      info.lang=study.code;
       info.hidden=!labels.checked;
-      listen(()=>tell(narrator.clip('park-'+key,text,'en'),sound),true);
+      listen(()=>tell(cue,sound),true);
     }
     draw();
     listen(()=>tell(word('animals',id),...coach.checked?[parkLine('room')]:[]),greet||coach.checked);
