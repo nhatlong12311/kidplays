@@ -127,6 +127,3 @@
 .tiny-friend .kid-arm-wave .kid-palm { animation:kid-wave-hand 1s ease-in-out infinite; }
 @keyframes kid-wave { 0%,100% { transform:rotate(-58deg) } 50% { transform:rotate(-31deg) } }
 @keyframes kid-wave-hand { 0%,100% { transform:rotate(-9deg) } 50% { transform:rotate(9deg) } }
-@media (prefers-reduced-motion:reduce) {
-  .tiny-friend * { animation:none !important; }
-}

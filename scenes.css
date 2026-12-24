@@ -108,6 +108,3 @@
   83% { transform: translate(-24px,9px) scaleX(.78); }
 }
 @keyframes book-glide { to { transform: translateX(-51px); } }
-@media (prefers-reduced-motion: reduce) {
-  .book-scene * { animation: none !important; transition: none !important; }
-}

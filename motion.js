@@ -209,30 +209,89 @@ function motionTools(pen, toy, accent) {
     heart, chimes, butterfly, leaves, sleep, puffs, ball, white, blue, orange, tau, toy, accent};
 }
 
+// Safari can decline a large canvas under memory pressure. Retry the same
+// illustration at a smaller resolution before using the lightweight response.
+function actionLayer(parent, scale, className = '') {
+  for (const ratio of [scale, 2]) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 140 * ratio;
+    canvas.height = 120 * ratio;
+    canvas.className = className;
+    canvas.setAttribute('aria-hidden','true');
+    try {
+      const pen = canvas.getContext('2d');
+      if (pen && !pen.isContextLost?.()) {
+        pen.setTransform(ratio,0,0,ratio,20*ratio,10*ratio);
+        pen.lineCap = pen.lineJoin = 'round';
+        parent.append(canvas);
+        return {canvas,pen};
+      }
+    } catch { /* Retry smaller if a WebKit graphics context is unavailable. */ }
+    canvas.width = canvas.height = 0;
+  }
+}
+
+function simpleReaction(parent, done) {
+  const badge = document.createElement('span');
+  badge.className = 'tap-sparkles';
+  badge.setAttribute('aria-hidden','true');
+  badge.innerHTML = '<svg><use href="#glow"/></svg>'.repeat(3);
+  parent.append(badge);
+  const stop = () => { clearTimeout(timer); badge.remove(); };
+  const timer = setTimeout(() => { stop(); done?.(); }, 1150);
+  return stop;
+}
+
+// Use the first painted frame as time zero. A busy initial image decode must
+// not consume the gesture before Safari can show it.
+function playFrames({canvas,pen}, duration, draw, reset, done) {
+  let frame, start, fallback;
+  function release() {
+    cancelAnimationFrame(frame);
+    canvas.removeEventListener('contextlost', lost);
+    canvas.width = canvas.height = 0;
+    canvas.remove();
+    reset();
+  }
+  function lost() {
+    const parent = canvas.parentElement;
+    release();
+    if (parent) fallback = simpleReaction(parent, done);
+  }
+  function tick(now) {
+    if (start === undefined) start = now;
+    const t = Math.min(1, (now - start) / duration);
+    if (pen.isContextLost?.()) return lost();
+    try {
+      pen.clearRect(-20,-10,140,120);
+      draw(t);
+    } catch (error) {
+      console.warn('TinyTalk drawing:',error);
+      return lost();
+    }
+    if (t < 1) frame = requestAnimationFrame(tick);
+    else done?.();
+  }
+  canvas.addEventListener('contextlost',lost);
+  frame = requestAnimationFrame(tick);
+  return () => { if (fallback) fallback(); else release(); };
+}
+
 // Cards use one drawing layer. Living animals in Tiny World already have one,
 // so those scenes put the same props in a transparent layer above the actor.
 function showAction(card, word, duration, onFinish, turn = 0) {
   const picture = card.querySelector('.picture');
   const toy = picture.querySelector('.toy');
   const alternate = card.classList.contains('alternate');
-  const canvas = document.createElement('canvas');
-  canvas.width = 560;
-  canvas.height = 480;
-  picture.append(canvas);
-  const pen = canvas.getContext('2d');
-  if (!pen) {
-    canvas.remove();
-    return;
-  }
-  pen.setTransform(4, 0, 0, 4, 80, 40);
-  pen.lineCap = pen.lineJoin = 'round';
+  const layer = actionLayer(picture,4);
+  if (!layer) return simpleReaction(picture,onFinish);
+  const {canvas,pen} = layer;
 
   const {sin, cos, PI} = Math;
   const accent = getComputedStyle(card).getPropertyValue('--accent').trim();
   const tools = motionTools(pen, toy, accent);
   const {at, path, oval, stroke, move, arc, clamp, fade, sparkle, bubbles, call, heart,
     chimes, butterfly, leaves, sleep, puffs, ball, white, blue, orange, tau} = tools;
-  let frameId;
 
   function fruit(t) {
     const hop = arc(t/.62) + .24*arc((t-.62)/.32);
@@ -799,7 +858,7 @@ function showAction(card, word, duration, onFinish, turn = 0) {
     }
   }
 
-  const topic = card.parentElement.dataset.topic;
+  const topic = card.dataset.topic || card.parentElement.dataset.topic;
   const render = {animals: animal, fruits: fruit, vehicles: vehicle, things, colors, shapes, body}[topic];
   const extra = turn && {fruits: fruitAction, vehicles: vehicleAction, things: thingAction,
     colors: colorAction, shapes: shapeAction, body: bodyAction}[topic];
@@ -809,24 +868,14 @@ function showAction(card, word, duration, onFinish, turn = 0) {
   if ((!turn || word === 'Fan' || word === 'Lamp') && toy.querySelector('.house-toy')) {
     toy.classList.add('on','acting');
   }
-  const start = performance.now();
-  function tick(now) {
-    const t = clamp((now - start) / duration);
-    pen.clearRect(-20, -10, 140, 120);
+  return playFrames(layer, duration, t => {
     if (extra) extra(word, turn, t, tools);
     else render(t);
-    if (t < 1) frameId = requestAnimationFrame(tick);
-    else onFinish?.();
-  }
-  frameId = requestAnimationFrame(tick);
-  return () => {
-    cancelAnimationFrame(frameId);
-    canvas.width = canvas.height = 0;
-    canvas.remove();
+  }, () => {
     if (puppet) puppet.close();
     toy.classList.remove('on','acting');
     for (const property of ['visibility','transform','transform-origin','clip-path','opacity']) {
       toy.style.removeProperty(property);
     }
-  };
+  }, onFinish);
 }

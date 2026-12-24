@@ -155,12 +155,11 @@
     event.preventDefault();
     if (!ctx) repaint();
     if (!ctx) return;
-    const release = holdPointer(event,finish);
-    if (!release) return;
+    const release = holdPointer(event,finish,move,end);
     bounds = paper.getBoundingClientRect();
     const erase = selected === eraser;
     active = {
-      release, id: event.pointerId, color: selected.dataset.color || '#fff', erase,
+      release, color: selected.dataset.color || '#fff', erase,
       width: (erase ? width + 32 : width)/scale, points: [point(event)]
     };
     strokes.push(active);
@@ -177,18 +176,13 @@
     segment(pts,pts.length-1);
   }
 
-  paper.addEventListener('pointermove', event => {
-    if (!active || event.pointerId !== active.id) return;
+  function move(event) {
     for (const e of event.getCoalescedEvents?.() || []) sample(e);
     sample(event);
-  });
-
-  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
-    paper.addEventListener(type, event => {
-      if (active?.id !== event.pointerId) return;
-      if (type === 'pointerup') sample(event);
-      finish();
-    });
+  }
+  function end(event) {
+    sample(event);
+    finish();
   }
   paper.addEventListener('contextmenu', event => event.preventDefault());
   undo.addEventListener('click', () => {

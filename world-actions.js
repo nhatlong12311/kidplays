@@ -56,43 +56,30 @@ function cityLights(word, turn, t, {pen, at, path, oval, stroke, move, arc, fade
 // come forward to greet the child. Only one extra scene runs at a time.
 function playWorldReaction(button, reaction, life, done) {
   const toy=button.firstElementChild;
-  const canvas=document.createElement('canvas');
-  canvas.className='world-action';
-  canvas.setAttribute('aria-hidden','true');
-  canvas.width=420; canvas.height=360;
-  const pen=canvas.getContext('2d');
-  if (!pen) return;
-  pen.setTransform(3,0,0,3,60,30);
-  pen.lineCap=pen.lineJoin='round';
+  const layer=actionLayer(button,3,'world-action');
+  if (!layer) return simpleReaction(button,done);
+  const {pen,canvas}=layer;
   const tools=motionTools(pen,toy,'#ed6d88');
   tools.button=button;
   tools.board=button.parentElement;
   const growth=Math.min(.48,Math.max(0,18/parseFloat(button.style.width)-1));
-  let frame, weight;
+  let weight;
   tools.pose=(x,y,angle,pivot,joints={})=>{
     tools.move(x,y,angle,pivot);
     life.gesture(button,joints,weight);
   };
   // Cancel any remaining travel on the painting, keeping its moving parts.
-  for (const a of toy?.getAnimations()||[]) if (!a.animationName) a.cancel();
+  for (const a of toy?.getAnimations?.()||[]) if (!a.animationName) a.cancel();
   button.classList.add('performing');
-  button.append(canvas);
-  const start=performance.now();
-  function stop() {
-    cancelAnimationFrame(frame);
-    canvas.width=canvas.height=0;
-    canvas.remove();
+  function reset() {
     button.classList.remove('performing');
     life.gesture(button,null);
     if (!toy) return;
     toy.classList.remove('acting');
     for (const property of ['transform','transform-origin','clip-path','scale']) toy.style.removeProperty(property);
   }
-  function tick(now) {
-    const t=tools.clamp((now-start)/2000);
-    if (t>=1) return done();
+  return playFrames(layer,2000,t=>{
     weight=tools.fade(t);
-    pen.clearRect(-20,-10,140,120);
     reaction.frame(t,tools);
     if (growth && toy) {
       // Both layers expand about the same pivot, in their own coordinates.
@@ -101,8 +88,5 @@ function playWorldReaction(button, reaction, life, done) {
       canvas.style.transformOrigin=((20+x)/1.4)+'% '+((10+y)/1.2)+'%';
       canvas.style.scale=toy.style.scale=String(1+growth*weight);
     }
-    frame=requestAnimationFrame(tick);
-  }
-  frame=requestAnimationFrame(tick);
-  return stop;
+  },reset,done);
 }

@@ -9,10 +9,14 @@ const message = document.querySelector('.message');
 const rates = dialog.querySelectorAll('[name="rate"]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const coach = document.querySelector('#coach');
-const switches = {words: labels, effects, motion, coach};
+const switches = {words: labels, effects, coach};
+// Older releases saved 'true' whenever any setting changed, even when the
+// device blocked motion. Only a deliberate opt-in overrides Reduce Motion.
+let motionChoice = 'auto';
 
 let speed = 1;
 try {
+  motionChoice = localStorage.getItem('tinytalk.motion') || 'auto';
   if (localStorage.getItem('tinytalk.rate') === '0.8') speed = 0.8;
   for (const [key, input] of Object.entries(switches)) {
     input.checked = localStorage.getItem('tinytalk.' + key) !== 'false';
@@ -22,13 +26,24 @@ for (const radio of rates) radio.checked = Number(radio.value) === speed;
 
 function applyPreferences() {
   grid.classList.toggle('pictures-only', !labels.checked);
-  grid.classList.toggle('still', !motion.checked || reduced.matches);
-  document.body.classList.toggle('still-guides',!motion.checked || reduced.matches);
+  grid.classList.toggle('still', !motion.checked);
+  document.body.classList.toggle('still-guides', !motion.checked);
+  const note = document.querySelector('#motion-note');
+  note.hidden = motion.checked && !reduced.matches;
+  note.textContent = motion.checked
+    ? 'Đã bật hiệu ứng riêng cho TinyTalk. Cài đặt của thiết bị vẫn giữ nguyên.'
+    : reduced.matches ? 'Thiết bị đang giảm chuyển động. Bật công tắc ở đây để xem hiệu ứng trong TinyTalk.'
+    : 'Bật công tắc để xem hình chuyển động khi bé chạm.';
+  document.querySelector('#motion-demo').hidden = !motion.checked;
 }
-applyPreferences();
+function syncMotionChoice() {
+  motion.checked = motionChoice !== 'false' && (!reduced.matches || motionChoice === 'always');
+  applyPreferences();
+}
+syncMotionChoice();
 reduced.addEventListener('change', () => {
   stopAudio();
-  applyPreferences();
+  syncMotionChoice();
 });
 
 // Reuse the element that received the tap so iPadOS can play the next clip.
@@ -163,15 +178,15 @@ function stopAudio() {
 
 // Keep cycles across shuffles. The fruit and color named Orange are separate.
 const lessonTurns = new Map();
-function nextLessonAction(card, id, word) {
+function nextLessonAction(card, id, word, turns = lessonTurns) {
   const twoPoses = id === 'animals' && topics.animals.includes(word);
   if (grid.classList.contains('still')) {
     if (twoPoses) card.classList.toggle('alternate');
     return 0;
   }
   const key = id + '/' + word;
-  const turn = lessonTurns.get(key) || 0;
-  lessonTurns.set(key, (turn + 1) % 3);
+  const turn = turns.get(key) || 0;
+  turns.set(key, (turn + 1) % 3);
   if (twoPoses) {
     // The rabbit uses its seated joints throughout. The panda only naps first.
     const alternate = turn === 0 || word === 'Rabbit' || (turn === 2 && word !== 'Panda');
@@ -179,6 +194,30 @@ function nextLessonAction(card, id, word) {
   }
   return turn;
 }
+
+// Reuse the same three reactions on pictures outside the deck. A preview
+// must never advance the lesson's cycle or count as a word heard.
+const previewTurns = new Map();
+let endPreview;
+function stopPreview() {
+  endPreview?.();
+  endPreview = null;
+}
+function previewPicture(picture) {
+  stopPreview();
+  if (!motion.checked || !picture) return;
+  const {topic,item} = picture.dataset;
+  const turn = nextLessonAction(picture,topic,item,previewTurns);
+  endPreview = showAction(picture,item,1800,stopPreview,turn);
+}
+const demo = document.querySelector('#motion-demo');
+const demoRabbit = gamePicture('animals','Rabbit');
+demo.prepend(demoRabbit);
+demo.onclick = () => previewPicture(demoRabbit);
+motion.addEventListener('change',stopPreview);
+reduced.addEventListener('change',stopPreview);
+dialog.addEventListener('close',stopPreview);
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) stopPreview(); });
 
 function speak(card, word, audio, turn = 0) {
   const voiceOnly = !audio?.effects;
@@ -481,6 +520,10 @@ dialog.addEventListener('change', event => {
     learningProgress.display();
   }
   if (event.target.matches('#guide-language,#vi-voice')) prepareGuides();
+  if (event.target === motion) {
+    motionChoice = motion.checked ? (reduced.matches ? 'always' : 'auto') : 'false';
+    try { localStorage.setItem('tinytalk.motion', motionChoice); } catch {}
+  }
   speed = Number(dialog.querySelector('[name="rate"]:checked').value);
   applyPreferences();
   try {
@@ -497,16 +540,36 @@ window.addEventListener('pagehide', stopAudio);
 
 // A finger or Pencil can disappear mid-stroke on rotation, Split View or
 // app switching. Release the original pointer before accepting another tap.
-function holdPointer(event, cancel) {
+function holdPointer(event, cancel, move, up) {
   const {currentTarget:target, pointerId:id} = event;
-  try { target.setPointerCapture(id); } catch { return null; }
+  // Safari can decline capture. Keep following this one finger even when
+  // the picture moves away from it, and process the release exactly once.
+  let owner=window;
+  try {
+    target.setPointerCapture(id);
+    if (target.hasPointerCapture(id)) owner=target;
+  } catch { /* Use the window listeners for this gesture. */ }
+  function route(e) {
+    if (e.pointerId!==id) return;
+    if (!target.isConnected) return cancel();
+    if (e.type==='pointermove') move(e);
+    else if (e.type==='pointerup') up(e);
+    else cancel();
+  }
+  const events=['pointermove','pointerup','pointercancel'];
+  for (const type of events) owner.addEventListener(type,route,true);
+  target.addEventListener('lostpointercapture',route);
   const interrupts = ['blur','resize','pagehide'];
   for (const type of interrupts) window.addEventListener(type,cancel);
   document.addEventListener('visibilitychange',cancel);
   return () => {
+    for (const type of events) owner.removeEventListener(type,route,true);
+    target.removeEventListener('lostpointercapture',route);
     for (const type of interrupts) window.removeEventListener(type,cancel);
     document.removeEventListener('visibilitychange',cancel);
-    if (target.hasPointerCapture(id)) target.releasePointerCapture(id);
+    try {
+      if (target.hasPointerCapture?.(id)) target.releasePointerCapture(id);
+    } catch { /* The OS may already have released this pointer. */ }
   };
 }
 
