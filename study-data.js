@@ -366,8 +366,3 @@ function studyScript(code) {
   if (code !== 'vi') Object.assign(script, studyBookScript(code));
   return script;
 }
-
-// One script determines both the spoken subset and the version in the pack.
-function recordedStudyScript(code,script=studyScript(code)) {
-  return Object.fromEntries(Object.entries(script).filter(([id])=>studyRecording(code,id)));
-}

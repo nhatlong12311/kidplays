@@ -31,7 +31,7 @@ const study = (() => {
   const label = (topic,word) => text(id(topic,word),word);
   function cue(key,original,english) {
     if (code()==='en') return {src:original,text:english,lang:'en-US'};
-    const src = studyRecording(code(),key) ? 'packs/'+variant()+'/'+key+'.mp3' : null;
+    const src = 'packs/'+variant()+'/'+key+'.mp3';
     return {src,text:text(key),lang:studyLanguages[code()][2]};
   }
   function word(topic,name) {
@@ -44,15 +44,9 @@ const study = (() => {
   }
   function bookWord(id) {
     const key='story-word-'+id;
-    const words=script();
-    if (!words[key]) return cue(id);
-    if (studyRecording(code(),key)) return cue(key);
-    // Only reuse a recording for the same noun or a known shorter label.
-    // The pond snail in Nàng tiên Ốc and the garden snail have different
-    // names in Mandarin, Japanese and Korean despite sharing an English ID.
-    const noun = {boat:'sailboat', 'heart-shape':'heart', tortoise:'turtle'}[id] || id;
-    const shorter = ['bird','dog','turtle','rice'].includes(id);
-    return cue(words[noun]===words[key] || shorter ? noun : key);
+    // Prefer the precise picture-book term (e.g. a pond snail) over a
+    // general vocabulary item that shares its English identifier.
+    return cue(script()[key] ? key : id);
   }
   return {id, label, text, cue, word, number, bookWord,
     get code() { return code(); },
@@ -88,7 +82,7 @@ const studyAudio = (() => {
     if (meta.variant!==variant) throw Error('Wrong voice pack');
     // A partially downloaded pack can have a valid index and a playable first
     // word. Reject it before exposing any URL, so the next tap can retry.
-    const phrases=recordedStudyScript(variant.split('-')[0]);
+    const phrases=studyScript(variant.split('-')[0]);
     let end=0;
     for (const id of Object.keys(phrases)) {
       const [offset,length]=meta.index[id];

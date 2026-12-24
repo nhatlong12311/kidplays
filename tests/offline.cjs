@@ -231,21 +231,35 @@ async function coldLanguages(page) {
     const hash=createHash('sha256').update(pack.subarray(start+at,start+at+length)).digest('base64');
     await page.waitForFunction(hash=>qa.ended.includes(hash),hash);
   };
-  await page.tap('.settings');
-  for (const lang of ['vi','zh','ko','es','fr','ja']) {
+  // Visit unfamiliar shelves after disconnecting. Verify the actual MP3s
+  // for a page, its prompt and a tap on the picture, not just the labels.
+  for (const [lang,shelf,book,term] of [
+    ['vi'],
+    ['zh','folklore','snail','story-word-snail'],
+    ['ko','fables','lion','story-word-mouse'],
+    ['es','classics','ella','story-word-broom'],
+    ['fr','fables','crow','story-word-jug'],
+    ['ja','originals','kite','star']
+  ]) {
+    await page.tap('.settings');
     await page.selectOption('#learn-language',lang);
     await page.tap('#learn-sample');
     await heard(lang==='vi'?'vi-north':lang,'cat');
     assert.equal(await page.inputValue('#guide-language'),'en');
+    await page.tap('dialog .close');
+    if (!book) continue;
+    await page.tap('#park-books');
+    await page.tap('[data-shelf='+shelf+']');
+    await page.tap('[data-lang='+lang+']');
+    await page.tap('.book-cover[data-book='+book+']');
+    await heard(lang,'story-'+book+'-0');
+    await heard(lang,'story-'+book+'-0-ask');
+    await page.tap('.story-spot');
+    await heard(lang,term);
+    await page.tap('#activity-back');
+    await page.locator('.library').waitFor();
+    await page.tap('#activity-back');
   }
-  await page.tap('dialog .close');
-  await page.tap('#park-books');
-  await page.tap('[data-shelf=originals]');
-  await page.tap('[data-lang=ja]');
-  await page.tap('.book-cover[data-book=kite]');
-  await heard('ja','story-kite-0');
-  await page.tap('.story-spot');
-  await heard('ja','star');
 }
 
 async function main() {

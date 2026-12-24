@@ -99,7 +99,7 @@ Synthesized with Kokoro-82M v1.0, voices af_heart and af_bella.
 https://huggingface.co/hexgrad/Kokoro-82M
 Model license Apache 2.0 • https://www.apache.org/licenses/LICENSE-2.0
 
-TinyTalk Mandarin vocabulary, activities and stories (packs/zh.bin)
+TinyTalk Mandarin vocabulary and activities (packs/zh.bin)
 Kokoro-82M v1.0 (zf_xiaobei) and v1.1-zh with the Misaki Mandarin frontend.
 Short words also excerpted from the longer questions. Trimmed, levelled and encoded as MP3.
 https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
@@ -107,11 +107,17 @@ https://huggingface.co/hexgrad/Kokoro-82M
 https://github.com/hexgrad/misaki
 Model license Apache 2.0 • https://www.apache.org/licenses/LICENSE-2.0
 
-TinyTalk Japanese, Korean, French and Spanish (packs/ja.bin, ko.bin, fr.bin, es.bin)
+TinyTalk Japanese, Korean, French and Spanish vocabulary and activities (packs/ja.bin, ko.bin, fr.bin, es.bin)
 Synthesized with Supertonic 3 using the preset F2, balanced and encoded as MP3.
 https://huggingface.co/Supertone/supertonic-3
 Supertonic 3 model license • OpenRAIL
 https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE
+
+TinyTalk story narration in Mandarin, Japanese, Korean, French and Spanish
+The story-* clips in packs/zh.bin, ja.bin, ko.bin, fr.bin and es.bin were generated
+with Sound using a distinct synthetic voice for each language. The readings,
+prompts, picture labels and closing questions were edited, levelled and encoded
+as mono MP3. Some pictures also use the vocabulary and numbers credited above and below.
 
 Mandarin dictionary recordings (packs/zh.bin)
 The Shtooka Project. Speaker Wei Gao, recordings by Wei Gao and Vion Nicolas.

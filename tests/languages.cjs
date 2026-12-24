@@ -36,6 +36,8 @@ async function run(browser) {
     if (!localStorage.getItem('tinytalk.progress.v1')) {
       localStorage.setItem('tinytalk.progress.v1',JSON.stringify({heard:['animals/Dog'],rounds:4}));
       localStorage.setItem('tinytalk.learn-language','unsupported');
+      // Earlier versions offered English on shelves missing study-language audio.
+      localStorage.setItem('tinytalk.stories.v1',JSON.stringify({modes:{zh:'en'}}));
     }
     document.addEventListener('DOMContentLoaded',()=>{
       window.testHeard=[];
@@ -84,8 +86,8 @@ async function run(browser) {
       }));
       const pondSnail={zh:'田螺',ja:'たにし',ko:'우렁이',fr:'l’escargot',es:'el caracol'};
       assert.equal(snail.text,pondSnail[code]);
-      assert.equal(snail.src,['fr','es'].includes(code)?'packs/'+code+'/snail.mp3':null);
-      assert.equal(tortoise.src,'packs/'+code+'/turtle.mp3');
+      assert.equal(snail.src,'packs/'+code+'/story-word-snail.mp3');
+      assert.equal(tortoise.src,'packs/'+code+'/story-word-tortoise.mp3');
     }
     const sample=code==='en'?'audio/cat.mp3':'packs/'+code+'/cat.mp3';
     for (const guide of ['vi','en']) {
@@ -193,30 +195,46 @@ async function run(browser) {
   await choose('zh');
   await tap('dialog .close');
   await tap('#park-books');
-  await tap('[data-lang=both]');
+  assert.equal(await $('[data-lang=both]').getAttribute('aria-pressed'),'true');
+  assert.equal(await $('[data-lang=en]').count(),0);
   await listen('.book-cover[data-book=rabbit]','packs/zh/story-rabbit-1.mp3','playing');
   assert.equal(await $('.story-line[lang=zh]').textContent(),'一只黄蝴蝶给小兔子带路。');
   await tap('#activity-back');
   await tap('[data-shelf=fables]');
   await listen('.book-cover[data-book=lion]','voice/park-lion-0-vi-north.mp3','playing');
-  assert.equal(await $('.book-text .translation[lang=zh]').count(),2);
-  await tap('.story-spot');
+  assert.equal(await $('.book-text button[lang=zh]').count(),2);
+  await listen('.task-line[lang=zh]','packs/zh/story-lion-0-ask.mp3');
+  await listen('.story-spot','packs/zh/story-word-mouse.mp3');
   assert.equal(await $('.story-term').textContent(),'小老鼠');
   await $('.book-actions .primary').tap();
   await $('button.story-line[lang=vi]').waitFor();
   assert(await $('.story-term').isHidden());
   await tap('#activity-back');
   await tap('.book-cover[data-book=race]');
-  await listen('.story-spot','packs/zh/turtle.mp3');
+  await listen('.story-spot','packs/zh/story-word-tortoise.mp3');
   assert.equal(await $('.story-term').textContent(),'乌龟');
   await tap('#activity-back');
   await tap('[data-shelf=folklore]');
   await tap('.book-cover[data-book=snail]');
-  await tap('.story-spot');
+  await listen('.reader [data-lang=zh]','packs/zh/story-snail-0.mp3','playing');
+  assert.equal(await $('.book-text [lang=vi]').count(),0);
+  await listen('.story-spot','packs/zh/story-word-snail.mp3');
   assert.equal(await $('.story-term').textContent(),'田螺');
   await page.reload();
   assert.equal(await $('#learn-language').inputValue(),'zh');
   assert.equal(await $('#guide-language').inputValue(),'en');
+  await tap('#park-books');
+  assert.equal(await $('[data-lang=zh]').getAttribute('aria-pressed'),'true');
+  await listen('.book-cover[data-book=snail]','packs/zh/story-snail-0.mp3','playing');
+  assert.equal(await $('.story-spot').getAttribute('aria-pressed'),'true');
+  for (let i=1;i<4;i++) {
+    await tap('.book-actions .primary');
+    await $('.reader [data-page="'+i+'"]').waitFor();
+    await tap('.story-spot');
+  }
+  await listen('.book-actions .primary','packs/zh/story-end.mp3','playing');
+  await listen('.talk-about button[lang=zh]','packs/zh/story-snail-question.mp3');
+  assert.equal(await $('.talk-about button').count(),1);
   const saved=await page.evaluate(()=>Object.fromEntries(['en','fr','ko','zh'].map(code=>
     [code,JSON.parse(localStorage.getItem('tinytalk.progress.v1'+(code==='en'?'':'.'+code)))?.heard || []])));
   assert.deepEqual(saved,{en:['animals/Dog'],fr:['animals/Cat'],ko:['animals/Cat'],zh:[]});

@@ -8,7 +8,7 @@ TinyTalk là ứng dụng web dành cho trẻ nhỏ trên iPad. Bé có thể h�
 2. Khi còn Wi-Fi, **mở TinyTalk từ biểu tượng trên Màn hình chính**. Safari và ứng dụng đã cài có thể dùng hai vùng lưu trữ riêng. Giữ ứng dụng mở trong lần tải đầu.
 3. Đợi dấu tích xanh bên cạnh bánh răng. Trong **Cài đặt** sẽ có dòng **Sẵn sàng chơi ngoại tuyến**. Bé có thể mở cả tám mục, kể cả những trang truyện chưa từng xem khi có mạng.
 
-Ứng dụng tự lưu khoảng 63 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
+Ứng dụng tự lưu khoảng 73 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
 
 ## Hiệu ứng khi chạm trên iPad
 
@@ -22,7 +22,7 @@ Khi tắt chuyển động, bé vẫn nghe từ và thấy dấu sao trên thẻ
 
 Mở bánh răng **Cài đặt** trên trang chủ hoặc trong **Bé học**.
 
-1. Ở **Ngôn ngữ bé học**, chọn tiếng Anh, Việt, Trung phổ thông (chữ giản thể), Nhật, Hàn, Pháp hoặc Tây Ban Nha. Chạm **Nghe thử** bên cạnh hình mèo để nghe một từ. Thẻ từ, câu hỏi trong trò chơi, tên màu khi vẽ và số đếm dùng tiếng đã chọn.
+1. Ở **Ngôn ngữ bé học**, chọn tiếng Anh, Việt, Trung phổ thông (chữ giản thể), Nhật, Hàn, Pháp hoặc Tây Ban Nha. Chạm **Nghe thử** bên cạnh hình mèo để nghe một từ. Thẻ từ, câu hỏi trong trò chơi, tên màu khi vẽ, số đếm và cả 12 truyện đều có lời đọc bằng tiếng đã chọn.
 2. Ở **Lời dẫn của Sao**, chọn **Tiếng Việt** hoặc **English**. Sao dùng tiếng này để giới thiệu hoạt động, hướng dẫn chơi và gợi ý ôn tập.
 3. **Giọng Việt** có hai lựa chọn tổng hợp, Mỹ Duyên (miền Nam, mặc định) và Ngọc Linh (miền Bắc). Lựa chọn này cũng áp dụng cho phần tiếng Việt trong truyện.
 4. Chạm **Nghe thử lời dẫn** để thử ngôn ngữ vừa chọn. Chạm lại để dừng. Tắt **Tự phát lời dẫn** nếu muốn bé tự chạm vào loa hoặc Sao để nghe. Trong **Tốc độ đọc**, chọn **Chậm** nếu bé muốn nghe chậm hơn.
@@ -60,11 +60,11 @@ Chọn Cún Bông, Mèo Mít, Thỏ Mây, Gấu Trúc hoặc Khủng Long Đậu
 
 ### Kể chuyện
 
-Mỗi truyện có bốn trang với tranh, lời kể và câu hỏi. Chạm loa để nghe lại, chạm một dòng có giọng đọc để nghe riêng dòng đó. Chạm vào chi tiết trong tranh để mở nút **Tiếp**. Nếu cần, chạm Sao để xem vị trí. Mũi tên cạnh số trang lùi một trang, mũi tên phía trên trở về kệ sách.
+Mỗi truyện có bốn trang với tranh, lời kể và câu hỏi. Chạm loa để nghe lại, chạm một dòng chữ để nghe riêng dòng đó. Chạm vào chi tiết trong tranh để mở nút **Tiếp**. Nếu cần, chạm Sao để xem vị trí. Mũi tên cạnh số trang lùi một trang, mũi tên phía trên trở về kệ sách.
 
-- Cả 12 truyện đều có bản kể tiếng Việt và tiếng Anh. Khi bé học tiếng Anh, chế độ **Song ngữ** đọc tiếng Việt rồi tiếng Anh. Khi bé học tiếng Việt, sách mặc định đọc tiếng Việt.
-- Khi bé học tiếng Trung, Nhật, Hàn, Pháp hoặc Tây Ban Nha, chế độ song ngữ ghép tiếng Việt với bản dịch theo lựa chọn của bé. Chạm hình để thấy từ hoặc số đếm. Các dòng có sẵn bản thu sẽ phát âm. Dòng chỉ có bản dịch hiện cùng lời kể tiếng Việt để bố mẹ đọc với bé.
-- Ba truyện ở kệ đầu đã có lời kể riêng bằng tiếng Nhật, Pháp và Tây Ban Nha. Ở kệ có đủ lời kể, bé có thể chọn nghe riêng tiếng đang học. Kệ còn thiếu bản thu vẫn có lựa chọn **English** bên cạnh chế độ song ngữ.
+- Cả 12 truyện đều có lời kể, lời nhắc tìm hình và câu hỏi cuối truyện bằng tiếng Việt, Anh, Trung phổ thông, Nhật, Hàn, Pháp và Tây Ban Nha.
+- Ở kệ sách hoặc ngay trong truyện, chọn **Tiếng Việt**, **Song ngữ** hoặc tên tiếng bé đang học. Ví dụ, khi bé học tiếng Nhật, chọn **日本語** để chỉ nghe tiếng Nhật. Chọn **Song ngữ** để nghe tiếng Việt rồi tiếng Nhật cho từng câu. Sao vẫn hướng dẫn theo lựa chọn **Lời dẫn của Sao**.
+- Khi bé học tiếng Việt, truyện mặc định dùng tiếng Việt và có thể ghép với tiếng Anh. Chạm vào tranh để nghe tên hình hoặc đếm từng vật. Đọc xong, chạm vào câu hỏi cuối truyện để nghe lại và cùng bé trả lời.
 - TinyTalk nhớ cách đọc theo từng tiếng. Khi đổi tiếng, bé vẫn ở đúng trang và giữ các chi tiết đã tìm.
 
 Kệ sách có 12 truyện với 48 trang tranh. Các truyện dân gian và cổ tích được kể lại ngắn gọn, nhẹ nhàng cho bé.
@@ -154,7 +154,8 @@ Phần **Cài đặt** ở màn hình học cho phép đọc chậm, ẩn chữ,
 - Trong **Bé học**, hổ, hươu cao cổ, ngựa vằn, gấu, cáo, koala, chim cánh cụt, sóc và ếch đều có tiếng thu thật. Xem tác giả và giấy phép trong **Cài đặt → Nguồn âm thanh Bé học**.
 - Khi chạm vào sứa, bạch tuộc và những loài biển khác ngoài cá heo, bé nghe âm thanh của nước. Các cử động của khủng long đi kèm tiếng bước chân, lá hoặc cành cây. Tiếng lá khô gợi tiếng trứng nứt và tiếng bướm vỗ cánh.
 - [Nguồn hiệu ứng của phần học và các trò khác](effects/credits.txt). Giọng đọc tiếng Anh được tạo với Kokoro-82M v1.0, giọng af_heart và af_bella.
-- Tiếng Trung phổ thông dùng 40 bản thu của Wei Gao và Vion Nicolas từ dự án Shtooka, bao gồm các số 1–10, theo [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/). Các tệp được cắt gọn, cân bằng âm lượng và chuyển thành MP3. [Danh sách nguồn](effects/credits.txt) có liên kết từng bản gốc. Phần còn lại dùng [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) và [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). Tiếng Nhật, Hàn, Pháp và Tây Ban Nha dùng giọng F2 của [Supertonic 3](https://huggingface.co/Supertone/supertonic-3).
+- Tiếng Trung phổ thông dùng 40 bản thu của Wei Gao và Vion Nicolas từ dự án Shtooka, bao gồm các số 1–10, theo [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/). Các tệp được cắt gọn, cân bằng âm lượng và chuyển thành MP3. [Danh sách nguồn](effects/credits.txt) có liên kết từng bản gốc. Các từ và câu còn lại trong bài học dùng [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) và [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). Bài học tiếng Nhật, Hàn, Pháp và Tây Ban Nha dùng giọng F2 của [Supertonic 3](https://huggingface.co/Supertone/supertonic-3).
+- Phần kể chuyện tiếng Trung phổ thông, Nhật, Hàn, Pháp và Tây Ban Nha dùng năm giọng tổng hợp riêng tạo bằng Sound. Mỗi tiếng có 137 đoạn riêng cho truyện, gồm lời kể, lời nhắc, tên hình và câu hỏi. Một số hình và số đếm dùng lại âm thanh trong bài học.
 - Từ vựng, lời dẫn và truyện tiếng Việt dùng hai giọng có sẵn Mỹ Duyên và Ngọc Linh của [VieNeu-TTS v3 Turbo](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo). Lời nói được tạo sẵn, cân bằng âm lượng và lưu thành MP3. Trình duyệt có thể đọc bằng giọng của thiết bị khi bản thu không phát được.
 - Tranh minh họa kết hợp hình tạo bằng AI và đồ họa SVG. [Fredoka](fonts/Fredoka-LICENSE.txt) và [Nunito](fonts/Nunito-LICENSE.txt) dùng giấy phép SIL Open Font License.
 
@@ -162,7 +163,7 @@ Phần **Cài đặt** ở màn hình học cho phép đọc chậm, ẩn chữ,
 
 `study-data.js` gắn từ và câu với mã hình, dùng chung cho thẻ, trò chơi và phần ôn. Thứ tự cột theo `studyLanguages`, bỏ cột tiếng Anh vì các bản thu gốc vẫn dùng đường dẫn cũ. `study-books.js` có thêm lời kể, yêu cầu chạm hình và câu hỏi cuối truyện, bỏ cả cột tiếng Việt vì `books.js` đã có sẵn hai thứ tiếng. Mỗi mã hình giữ nguyên qua các bản dịch. Ví dụ, `orange` là quả còn `color-orange` là màu.
 
-Khi bổ sung một tiếng, thêm tên, tên bản ngữ và mã BCP 47 vào `studyLanguages`. Điền các cột tương ứng, mẫu câu trong `studyScript` và lời chào trong `motion.js`. Dùng câu hoàn chỉnh khi trật tự từ, giống hoặc số nhiều thay đổi. Khai báo các dòng đã thu ở `storyRecordings` trong `study-books.js`. Dùng mảng mã dòng cho bản thu một phần, `pages` cho bốn trang kèm yêu cầu chạm hình, hoặc `true` khi có cả câu hỏi cuối truyện. Bản dịch vẫn hiện khi thiếu giọng kể. Thử trực tiếp các trường hợp tên dài và những từ đồng âm trong trò tìm hình.
+Khi bổ sung một tiếng, thêm tên, tên bản ngữ và mã BCP 47 vào `studyLanguages`. Điền các cột tương ứng, mẫu câu trong `studyScript` và lời chào trong `motion.js`. Dùng câu hoàn chỉnh khi trật tự từ, giống hoặc số nhiều thay đổi. Chuẩn bị một tệp MP3 cho mỗi dòng do `studyScript` xuất ra, kể cả các dòng có mã bắt đầu bằng `story-`. Công cụ đóng gói kiểm tra đủ lời kể và câu hỏi cho mỗi truyện. Thử trực tiếp các trường hợp tên dài và những từ đồng âm trong trò tìm hình.
 
 1. Trước khi thay đổi dữ liệu, chạy `node tools/study-audio.cjs --unpack /tmp/tinytalk-mp3` để tách bản thu hiện tại vào một thư mục trống.
 2. Sau khi dịch, chạy `node tools/study-audio.cjs --export /tmp/tinytalk-text`. Mỗi tệp JSON liệt kê mã và câu cần đọc. Đặt MP3 tương ứng tại `/tmp/tinytalk-mp3/<mã tiếng>/<mã câu>.mp3`. Riêng tiếng Việt dùng hai thư mục `vi` và `vi-north` cho cùng danh sách câu.
