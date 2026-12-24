@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const pw=require('playwright');
 const engine=process.env.ENGINE||'chromium';
 const base=process.env.TEST_URL||'http://127.0.0.1:3000/';
-const views=[[768,1024],[1024,680],[1180,820],[390,844],[844,390]];
+const views=[[768,1024],[1024,680],[1180,820],[507,694],[390,844],[844,390]];
 
 function cards() {
   const errors=[];
@@ -53,6 +53,10 @@ function pages() {
         memory.found=pages.map(()=>[]);
         memory.page=0;
         window.renderBook(id);
+        const buttons=[...$('.story-language').children];
+        if (buttons.map(el=>el.dataset.lang).join(',')!=='vi,both,'+storyMemory.second ||
+            buttons.some(el=>el.getAttribute('aria-pressed')!==String(el.dataset.lang==='both')))
+          errors.push([code,id,'wrong read-aloud options']);
         const picker=$('.story-language').getBoundingClientRect();
         if (picker.left<0||picker.right>innerWidth+1)
           errors.push([code,id,'language controls',picker.left,picker.right]);
@@ -70,21 +74,38 @@ function pages() {
           for (const [i,line] of lines.entries()) {
             const lang=i%2?storyMemory.second:'vi';
             const cue=storyTrack(id,index,lang,i>1);
-            if (line.textContent!==cue.text || lang!==line.lang || !!cue.src!==line.matches('button'))
+            if (line.textContent!==cue.text || lang!==line.lang || !cue.src || !line.matches('button'))
               errors.push([code,id,index,'caption',lang,i]);
           }
+          const expected=[false,true].flatMap(task=>['vi',storyMemory.second].map(lang=>storyTrack(id,index,lang,task).src));
+          if (JSON.stringify(window.spokenPaths)!==JSON.stringify(expected))
+            errors.push([code,id,index,'wrong bilingual playback order']);
           const targets=$('.book-paint').querySelectorAll('.story-spot');
           if (targets.length!==page.spots.length) throw Error('Missing story spot '+id);
           for (const target of targets) target.click();
           if (!['vi','en'].includes(code)) {
             const term=$('.story-term');
+            const key=page.spots.length>1?['','one','two','three'][page.spots.length]:
+              (studyScript(code)['story-word-'+page.word]?'story-word-':'')+page.word;
+            if (window.spokenPaths[1]!=='packs/'+code+'/'+key+'.mp3')
+              errors.push([code,id,index,'wrong word',key,window.spokenPaths[1]]);
             if (term.hidden || term.lang!==code || !term.textContent || term.scrollWidth>term.clientWidth+1)
               errors.push([code,id,index,'word on tap',term.textContent]);
           }
           $('.book-actions .primary').click();
           count++;
         }
-        if ($('.book-end .talk-about')?.children.length!==2) errors.push([code,id,'ending']);
+        const questions=[...$('.book-end .talk-about').querySelectorAll('button')];
+        if (questions.length!==2) errors.push([code,id,'ending']);
+        for (const [i,line] of questions.entries()) {
+          const lang=i?storyMemory.second:'vi';
+          const local=lang==='vi'||lang==='en';
+          const src=local?'voice/park-'+id+'-question-'+lang+'.mp3':'packs/'+lang+'/story-'+id+'-question.mp3';
+          const text=local?pictureBooks[id].question[lang]:study.text('story-'+id+'-question');
+          line.click();
+          if (line.lang!==lang || line.textContent!==text || window.spokenPaths.length!==1 || window.spokenPaths[0]!==src)
+            errors.push([code,id,'end question',lang]);
+        }
       }
     }
   }
@@ -120,11 +141,12 @@ function pages() {
     await page.evaluate(()=>{
       document.getElementById('learn-language').value='en';
       // Drive the real book renderer with sound disabled, preserving its normal
-      // DOM handlers. A non-recorded caption must never enter the play queue.
+      // DOM handlers. Each line and picture needs a recording.
       const original=window.readBook;
       window.readBook=(ui,id)=>{
         const silent={...ui,listen:fn=>fn(),later:()=>{},tell:(...queue)=>{
           if (queue.some(cue=>!cue.src)) throw Error('Missing recording in story playback queue');
+          window.spokenPaths=queue.map(cue=>cue.src);
           return Promise.resolve(true);
         }};
         window.renderBook=book=>original(silent,book);

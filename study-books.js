@@ -158,21 +158,3 @@ function studyBookScript(code) {
   const rows = studyColumn(studyStories,code,studyColumns.filter(key=>key!=='vi'));
   return Object.fromEntries(Object.entries(rows).map(([key,value])=>['story-'+key,value]));
 }
-
-// Narration coverage is explicit. Every story has captions. Never offer a
-// standalone spoken edition unless all four pages and their prompts exist.
-const storyRecordings = {
-  zh: {rabbit:['0','1','1-ask']},
-  ko: {rabbit:['0','0-ask','1','1-ask']},
-  ja: {rabbit:true,turtle:true,kite:true,race:true},
-  fr: {rabbit:true,turtle:true,kite:true,race:'pages'},
-  es: {rabbit:true,turtle:true,kite:true,race:'pages'}
-};
-function studyRecording(code,key) {
-  if (!key.startsWith('story-')) return true;
-  const [,book,...parts]=key.split('-');
-  const coverage=storyRecordings[code]?.[book];
-  const line=parts.join('-');
-  return coverage===true || (coverage==='pages' && line!=='question') ||
-    (Array.isArray(coverage) && coverage.includes(line));
-}

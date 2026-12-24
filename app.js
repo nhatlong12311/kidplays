@@ -372,9 +372,6 @@ function prepareStudy() {
   const title = sampleWord.querySelector('strong');
   title.textContent = word.text;
   title.lang = study.code;
-  document.querySelector('#learn-note').textContent =
-    'Áp dụng cho thẻ từ, số đếm và câu hỏi khi chơi. Mỗi tiếng có lịch ôn riêng.' +
-    (['vi','en'].includes(study.code)?'':' Khi đọc song ngữ, một số đoạn chỉ có lời dịch bên cạnh bản kể tiếng Việt.');
   const front = document.querySelector('#park-learn');
   front.dataset.language = study.code==='en' ? '' : studyLanguages[study.code][1];
   front.setAttribute('aria-label','Bé học · '+study.name);

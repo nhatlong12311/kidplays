@@ -9,7 +9,7 @@ const storyMemory=(()=>{
   for (const code of Object.keys(studyLanguages)) {
     const savedMode=code==='en' ? saved?.language : saved?.modes?.[code];
     const second=code==='vi'?'en':code;
-    modes[code]=['both','vi','en',second].includes(savedMode)?savedMode:code==='vi'?'vi':'both';
+    modes[code]=['both','vi',second].includes(savedMode)?savedMode:code==='vi'?'vi':'both';
   }
   const state={
     modes,
@@ -29,14 +29,7 @@ const storyMemory=(()=>{
   const save=()=>{try {localStorage.setItem(key,JSON.stringify(state));} catch {}};
   return {state,save,
     get second(){return study.code==='vi'?'en':study.code;},
-    get spoken(){
-      const lang=this.second;
-      return lang==='en' || storyShelves[state.shelf].books.every(id=>storyRecordings[lang]?.[id]===true) ? lang : 'en';
-    },
-    get mode(){
-      const saved=modes[study.code];
-      return saved==='vi' || saved===this.spoken ? saved : 'both';
-    },
+    get mode(){return modes[study.code];},
     set mode(value) {
       modes[study.code]=value;
       if (study.code==='en') state.language=value;
@@ -54,12 +47,11 @@ function storyTrack(id,index,lang,task=false) {
 
 function languagePicker(ui,onChange) {
   const {make,button}=ui;
-  const {second,spoken}=storyMemory;
-  const pair=spoken===second?'Song ngữ':'Việt + '+studyLanguages[second][1];
+  const {second}=storyMemory;
   const row=make('div','story-language');
   row.setAttribute('role','group');
   row.setAttribute('aria-label','Ngôn ngữ kể chuyện');
-  for (const [id,name] of [['vi',guideLanguages.vi.label],['both',pair],[spoken,studyLanguages[spoken][1]]]) {
+  for (const [id,name] of [['vi',guideLanguages.vi.label],['both','Song ngữ'],[second,studyLanguages[second][1]]]) {
     const item=button('',name,()=>{
       storyMemory.mode=id;
       for (const other of row.children) other.setAttribute('aria-pressed',String(other===item));
@@ -186,7 +178,6 @@ function readBook(ui,id) {
       for (const lang of languages()) {
         const line=lines.querySelector('[lang='+lang+'][data-task="'+task+'"]');
         const cue=track(lang,task);
-        if (!cue.src) continue;
         queue.push({...cue,onPlay:()=>{
           clearHighlight();
           line.classList.add('speaking');
@@ -196,12 +187,6 @@ function readBook(ui,id) {
     tell(...queue);
   }
   function spokenButton(cls,voice,lang) {
-    if (!voice.src) {
-      const caption=make('span',cls+' translation',voice.text);
-      caption.lang=lang;
-      caption.hidden=!labels.checked;
-      return caption;
-    }
     const line=button(cls,voice.text,()=>{
       clearHighlight();
       tell({...voice,onPlay:()=>line.classList.add('speaking'),
@@ -214,6 +199,7 @@ function readBook(ui,id) {
     return line;
   }
   function print() {
+    clearTimeout(termTimer);
     vocabulary.hidden=true;
     lines.replaceChildren();
     for (const task of [false,true]) for (const lang of languages()) {
@@ -273,7 +259,7 @@ function readBook(ui,id) {
           vocabulary.hidden=false;
           termTimer=later(()=>vocabulary.hidden=true,2600);
         }
-        tell(...names.filter(cue=>cue.src),sound==='pick'?effect('pick'):{src:'sounds/'+sound+'.mp3'});
+        tell(...names,sound==='pick'?effect('pick'):{src:'sounds/'+sound+'.mp3'});
       });
       function mark() {
         const count=order.indexOf(i)+1;
@@ -315,7 +301,7 @@ function readBook(ui,id) {
         study.cue('story-'+id+'-question');
       question.append(spokenButton('task-line',voice,lang));
       return voice;
-    }).filter(cue=>cue.src);
+    });
     const ending=make('div','book-ending');
     ending.append(petAlbum.cheer(make('h3','','Hết truyện rồi!')),question,actions);
     panel.append(finalScene,ending);
@@ -323,7 +309,7 @@ function readBook(ui,id) {
     listen(()=>{clearHighlight();tell(...questions);},false);
     const mode=storyMemory.mode;
     const endingLine=mode==='vi'||mode==='en'?narrator.line('park-story-end',mode):
-      mode==='both'||!studyRecording(mode,'story-end')?narrator.line('park-story-end'):study.cue('story-end');
+      mode==='both'?narrator.line('park-story-end'):study.cue('story-end');
     tell(effect('win'),...(coach.checked?[endingLine,...questions]:[]));
     again.focus({preventScroll:true});
   }

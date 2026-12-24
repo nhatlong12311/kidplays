@@ -476,14 +476,13 @@ body:not(.still-guides) [data-action=heart] .pet-prop,body:not(.still-guides) .b
 .story-picture .book-paint { width:100%; width:min(100cqw,150cqh); border-radius:3vmin; }
 .book-caption { flex:1; min-width:0; display:grid; align-content:center; gap:2.2vmin; }
 .book-text { display:grid; gap:1.25vmin; }
-.book-text .translation { font-weight:800; text-align:center; }
 .story-picture { position:relative; }
 .story-term {
   position:absolute; bottom:4%; max-width:95%; pointer-events:none; text-align:center;
   padding:.22em .85em; border-radius:1.4em; background:#fffdf5f5; color:#135c89;
   font-size:clamp(17px,3.3vmin,29px); font-weight:900; box-shadow:0 3px 10px #153c7130;
 }
-.book-text :is(button,.translation) { font-size:clamp(16px,min(2.65vw,3.18vmin),30px); line-height:1.26; padding:.24em; border-radius:1em; }
+.book-text button { font-size:clamp(16px,min(2.65vw,3.18vmin),30px); line-height:1.26; padding:.24em; border-radius:1em; }
 .book-text [lang=en] { color:#1c64ae; font-family:Fredoka,sans-serif; font-weight:600; }
 .book-text .story-line:not([lang=vi]) { color:#1c64ae; }
 .book-text :is([lang=zh],[lang=ja],[lang=ko]) { font-family:system-ui,sans-serif; font-weight:700; line-height:1.36; }
@@ -538,12 +537,12 @@ body:not(.still-guides) .story-spot.guided:not(.found)::after { animation:park-p
   .story-picture { width:100%; flex:1; min-height:0; }
   .book-caption { flex:none; width:100%; gap:2vmin; }
   .book-text { gap:.3vmin; }
-  .book-text :is(button,.translation),.book-text .task-line { font-size:clamp(16px,2.84vmin,26px); padding:.1em .25em; }
+  .book-text button,.book-text .task-line { font-size:clamp(16px,2.84vmin,26px); padding:.1em .25em; }
   .book-actions { gap:min(2.5vw,22px); }
   .book-end .pet-cheer { width:1.55em; }
 }
 @media (max-width:520px) and (orientation:portrait) {
-  .book-text :is(button,.translation),.book-text .task-line { font-size:clamp(14px,4.2vw,19px); }
+  .book-text button,.book-text .task-line { font-size:clamp(14px,4.2vw,19px); }
   .story-language button { padding:.2em .6em; }
   .book-actions .art-btn svg { display:none; }
   .reader { gap:10px; }
@@ -567,7 +566,7 @@ body:not(.still-guides) .story-spot.guided:not(.found)::after { animation:park-p
   .story-page { padding:5px; gap:7px; }
   .story-picture { width:46%; width:min(46cqw,145cqh); }
   .book-caption,.book-text { gap:2px; }
-  .book-text :is(button,.translation),.book-text .task-line { font-size:clamp(13px,1.95vw,17px); padding:0 3px; }
+  .book-text button,.book-text .task-line { font-size:clamp(13px,1.95vw,17px); padding:0 3px; }
   .book-actions .art-btn svg { display:none; }
 }
 @media (max-aspect-ratio:3/5) and (max-height:750px) {
@@ -674,7 +673,7 @@ body:not(.still-guides) #activity .answer.lit { transform:translateY(-6%); }
     grid-template: auto auto / 1.45fr 1fr;
     grid-auto-flow:column; gap:3px;
   }
-  .reader .book-text :is(button,.translation) { font-size:14px; }
+  .reader .book-text button { font-size:14px; }
 }
 
 /* Settings keep the selected guide and the two Vietnamese voice samples reachable. */

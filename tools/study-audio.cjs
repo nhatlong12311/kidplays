@@ -14,9 +14,9 @@ const scripts = Array.from(fs.readFileSync(path.join(root,'index.html'),'utf8')
 assert(scripts.length,'Missing application scripts');
 new vm.Script(scripts.join('\n;\n'),{filename:'TinyTalk.html'});
 const files = ['lessons','books','study-books','study-data','world'];
-const {studyScript,studyLanguages,lessonBank,wordSlug,pictureBooks,recordedStudyScript,littlePlaces} = vm.runInNewContext(
+const {studyScript,studyLanguages,lessonBank,wordSlug,pictureBooks,littlePlaces} = vm.runInNewContext(
   files.map(file=>fs.readFileSync(path.join(root,file+'.js'),'utf8')).join('\n')+
-  '\n;({studyScript,studyLanguages,lessonBank,wordSlug,pictureBooks,recordedStudyScript,littlePlaces})',
+  '\n;({studyScript,studyLanguages,lessonBank,wordSlug,pictureBooks,littlePlaces})',
   {fruitSounds:{},vehicleSounds:{},thingSounds:{},colorSounds:{},shapeSounds:{},bodySounds:{}}
 );
 const codes = Object.keys(studyLanguages).filter(code=>code!=='en');
@@ -104,10 +104,9 @@ for (const code of codes) {
     console.log(code,Object.keys(script).length+' clips');
     continue;
   }
-  const recorded=recordedStudyScript(code,script);
   for (const variant of variants) {
     if (mode==='--unpack') fs.mkdirSync(path.join(directory,variant),{recursive:true});
-    if (mode==='--pack') pack(variant,recorded);
-    verifyPack(variant,recorded);
+    if (mode==='--pack') pack(variant,script);
+    verifyPack(variant,script);
   }
 }

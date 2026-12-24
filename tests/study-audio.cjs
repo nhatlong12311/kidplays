@@ -8,7 +8,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:3000/';
 async function checkPack() {
   const decoder=new OfflineAudioContext(1,1,24000);
   const variant=study.variant;
-  const keys=Object.keys(recordedStudyScript(study.code));
+  const keys=Object.keys(studyScript(study.code));
   for(let i=0;i<keys.length;i+=6) {
     await Promise.all(keys.slice(i,i+6).map(async key=>{
       const {src,lang,text}=study.cue(key);
@@ -22,7 +22,7 @@ async function checkPack() {
       if (track.duration<.15 || !samples.some(sample=>Math.abs(sample)>.01)) throw Error('Empty audio '+src);
     }));
   }
-  return {variant,count:keys.length};
+  return {variant,count:keys.length,stories:keys.filter(k=>k.startsWith('story-')).length};
 }
 
 (async()=>{
@@ -41,6 +41,7 @@ async function checkPack() {
         const result=await page.evaluate(checkPack);
         assert.equal(result.variant,variant);
         assert(result.count>=464);
+        if (code!=='vi') assert(result.stories>=137,'Incomplete picture-book narration for '+code);
         assert.deepEqual(errors,[]);
         console.log(engine,variant,'PASS',result.count,'decodable, non-empty recordings');
       }
