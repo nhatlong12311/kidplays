@@ -112,6 +112,8 @@ async function run(browser) {
   await hearSao('bravo');
   await tap('#review-guide');
   await hearSao('review');
+  await $('#game-finish [data-review]').first().tap();
+  await $('#game-finish .review-art canvas').waitFor();
   await tap('#finish-home');
   await page.locator('#park-learn').tap();
   await $('#lessons').waitFor();

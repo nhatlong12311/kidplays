@@ -427,6 +427,11 @@
           </button>
         </form>
       </div>
+      <section class="guide-settings motion-settings" aria-label="Hiệu ứng">
+        <label class="option">Hiệu ứng chuyển động<input type="checkbox" id="motion" role="switch" aria-describedby="motion-note" checked></label>
+        <p id="motion-note" role="status" hidden></p>
+        <button type="button" id="motion-demo"><span>Chạm vào thỏ để thử</span></button>
+      </section>
       <section class="guide-settings study-settings" aria-labelledby="learn-heading">
         <h3 id="learn-heading"><label for="learn-language">Ngôn ngữ bé học</label></h3>
         <select id="learn-language" aria-describedby="learn-note"></select>
@@ -496,7 +501,6 @@
       </details>
       <label class="option">Mở thẳng vào Bé học<input type="checkbox" id="start-lessons" role="switch"></label>
       <label class="option">Hiệu ứng âm thanh<input type="checkbox" id="effects" role="switch" checked></label>
-      <label class="option">Chuyển động<input type="checkbox" id="motion" role="switch" checked></label>
       <label class="option">Hiện chữ khi học<input type="checkbox" id="show-words" role="switch" checked></label>
       <section id="offline-state" hidden>
         <strong id="offline-label" role="status"></strong>

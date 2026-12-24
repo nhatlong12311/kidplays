@@ -278,6 +278,8 @@ nav {
   box-shadow: 0 0 0 4px var(--accent), 0 .21em 0 white, 0 .38em .58em #3a7fa944;
 }
 .picture canvas {
+  display: block;
+  z-index: 1;
   position: absolute;
   left: -20%;
   top: -10%;
@@ -477,9 +479,31 @@ fieldset { min-width: 0; margin: 24px 0 26px; }
   .topic { font-size: 14px; padding-inline: .4em; gap: 4px; }
   .topic-icon { width: 20px; height: 20px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  button:not(.lifting,.carrying) { transform: none !important; }
+/* The switch reflects the device preference unless the family opts in.
+   Leave transforms used for positioning and dragging intact. */
+.still-guides *, .still-guides *::before, .still-guides *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.still-guides .card.playing .star { opacity: 1; }
+.still-guides .thing.selected.acting::after {
+  opacity: 1;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px #ffae21;
+}
+.card > .picture, .card > .caption { pointer-events: none; }
+/* If the browser cannot supply a canvas, the same hit target stays active. */
+.tap-sparkles { position:absolute; inset:0; z-index:3; pointer-events:none; }
+.tap-sparkles svg {
+  position:absolute; width:28%; height:28%; left:-5%; top:28%; color:#ffaf11;
+  filter:drop-shadow(0 1px 1px white); animation:tap-spark .85s ease-out both;
+}
+.tap-sparkles svg:nth-child(2) { left:74%; top:5%; animation-delay:.1s; }
+.tap-sparkles svg:nth-child(3) { left:79%; top:62%; animation-delay:.2s; }
+@keyframes tap-spark {
+  from { opacity:0; transform:translateY(28%) scale(.5); }
+  32% { opacity:1; transform:scale(1.25); }
+  to { opacity:0; transform:translateY(-36%) rotate(35deg) scale(.8); }
 }
 
 /* Picture topics and a separate drawing page. */

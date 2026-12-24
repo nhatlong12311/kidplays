@@ -9,6 +9,7 @@ function attachToday({tell,hush,playDaily}) {
   const pageSize=6;
   function cancel() {
     playback++;
+    stopPreview();
     hush();
     for(const tile of today.querySelectorAll('.reciting')) tile.classList.remove('reciting');
   }
@@ -24,6 +25,7 @@ function attachToday({tell,hush,playDaily}) {
       if (turn!==playback || document.hidden) return;
       const tile=tiles[i];
       tile.classList.add('reciting');
+      previewPicture(tile.querySelector('.play-picture'));
       const inPlan=!planView.hidden;
       if (inPlan) learningProgress.pick(item);
       const done=await tell({...study.word(item.topic,item.word),onComplete(){

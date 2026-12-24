@@ -24,7 +24,7 @@
   const praise = {great:'Great job!', yay:'Well done!', beauty:'Wow! Beautiful!', yummy:'Yummy! Thank you!'};
   const cap = word => word[0].toUpperCase() + word.slice(1);
   const shuffled = list => shuffleLesson(list.slice());
-  const motionOn = () => motion.checked && !reduced.matches;
+  const motionOn = () => motion.checked;
   function preferences() {
     play.classList.toggle('no-words', !labels.checked);
     for (const section of [play,menu]) section.classList.toggle('no-motion', !motionOn());
@@ -125,6 +125,7 @@
 
   const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
   function clearStage() {
+    stopPreview();
     hush();
     stopReminder();
     if (dragging) releaseDrag();
@@ -468,6 +469,7 @@
     }
     for (const old of play.querySelectorAll('.listening')) old.classList.remove('listening');
     button.classList.add('listening');
+    previewPicture(button.querySelector('.play-picture'));
     tell(cue).then(done=>{ if (done) button.classList.remove('listening'); });
   }
   function showReview() {
@@ -542,6 +544,7 @@
     expedition.replaceChildren(gamePicture(...preview[id]),destinations[id]);
   }
   function visitFromReview(button,options) {
+    stopPreview();
     hush();
     screens.enter(()=>{
       exploring.close();
@@ -740,11 +743,6 @@
       dish.setAttribute('aria-label',foodName(snack).text);
       dish.append(foodPicture(snack));
       dish.onpointerdown=grab;
-      dish.onpointermove=drag;
-      dish.onpointercancel=dish.onlostpointercapture=e=>{
-        if (dragging?.id===e.pointerId) releaseDrag();
-      };
-      dish.onpointerup=drop;
       // Synthesized clicks from touch or mouse are handled on pointerup.
       dish.onclick=e=>{ if (!e.detail && !e.pointerType && !round.locked && !dragging) feed(dish); };
       if (snack===answer) round.hint=()=>{
@@ -758,14 +756,12 @@
     if (round.locked || dragging || e.button!==0 || !e.isPrimary) return;
     e.preventDefault();
     const dish=e.currentTarget;
-    const release=holdPointer(e,releaseDrag);
-    if (!release) return;
-    dragging = {release,id:e.pointerId,dish,x:e.clientX,y:e.clientY,offsetX:0,offsetY:0};
+    const release=holdPointer(e,releaseDrag,drag,drop);
+    dragging = {release,dish,x:e.clientX,y:e.clientY,offsetX:0,offsetY:0};
     dish.classList.add('lift');
     stopReminder();
   }
   function drag(e) {
-    if (dragging?.id!==e.pointerId) return;
     const d=dragging;
     d.offsetX=e.clientX-d.x;
     d.offsetY=e.clientY-d.y;
@@ -779,7 +775,6 @@
     dish.firstElementChild.style.removeProperty('transform');
   }
   function drop(e) {
-    if (dragging?.id!==e.pointerId) return;
     drag(e);
     const d=dragging;
     const zone=el('#hungry').getBoundingClientRect();
@@ -956,21 +951,18 @@
     piece.onpointerdown=e=>{
       if (!e.isPrimary || e.button!==0 || round.locked || drag) return;
       e.preventDefault();
-      const release=holdPointer(e,cancel);
-      if (!release) return;
-      drag={release,x:e.clientX,y:e.clientY,id:e.pointerId};
+      const release=holdPointer(e,cancel,move,drop);
+      drag={release,x:e.clientX,y:e.clientY};
       piece.classList.add('carrying');
     };
-    piece.onpointermove=e=>{
-      if (drag?.id===e.pointerId)
-        piece.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px) scale(1.08)';
-    };
-    piece.onpointerup=piece.onlostpointercapture=piece.onpointercancel=e=>{
-      if (drag?.id!==e.pointerId) return;
+    function move(e) {
+      piece.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px) scale(1.08)';
+    }
+    function drop(e) {
       const isTap=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<25;
       cancel();
-      if (e.type==='pointerup' && piece.isConnected && !round.locked) onRelease(isTap ? null:e);
-    };
+      if (!round.locked) onRelease(isTap ? null:e);
+    }
     piece.onclick=e=>{ if (!e.detail && !e.pointerType && !round.locked) onRelease(null); };
   }
 

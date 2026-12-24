@@ -82,6 +82,7 @@ async function samplePlaces() {
     tap(b,2);
     tap(b,0);
     const running = tap(b,1);
+    step(0); // First frame establishes the start, even on a busy device.
     step(2100);
     if (running.parentNode) throw Error('Action did not finish in '+place);
     const interrupted = tap(a,2);

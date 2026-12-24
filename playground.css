@@ -736,3 +736,13 @@ dialog { overscroll-behavior:contain; scroll-padding-top:72px; }
   #learn-sample .sample-picture { width:38px; }
   #learn-sample .sample-action { padding-inline:9px; }
 }
+
+.motion-settings { padding-block:6px 10px; }
+.motion-settings .option { font-weight:800; min-height:46px; }
+.motion-settings #motion-note { margin:0 0 5px; }
+#motion-demo {
+  display:flex; align-items:center; justify-content:center; gap:16px; min-height:64px;
+  width:100%; padding:2px 9px; border-radius:15px; color:#215a9e; background:white;
+  font:800 16px/1.3 Nunito,sans-serif;
+}
+#motion-demo .play-picture { width:58px; flex:none; }

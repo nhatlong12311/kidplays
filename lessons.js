@@ -237,6 +237,7 @@ function gamePicture(topic, word, index = 0, alternate = false) {
   const picture = document.createElement('span');
   picture.className = 'play-picture';
   picture.dataset.topic = topic;
+  picture.dataset.item = word;
   picture.setAttribute('aria-hidden','true');
   picture.innerHTML = '<span class="picture"><span class="toy"></span></span>';
   drawLessonCard(picture, topic, word, index);

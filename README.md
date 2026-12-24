@@ -10,6 +10,14 @@ TinyTalk là ứng dụng web dành cho trẻ nhỏ trên iPad. Bé có thể h�
 
 Ứng dụng tự lưu khoảng 63 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
 
+## Khi bé nghe tiếng nhưng hình đứng yên
+
+Mở bánh răng **Cài đặt → Hiệu ứng chuyển động**. Bật công tắc và chạm vào thỏ để thử. Bé có thể chạm ba lần để xem ba hoạt động. Phần thử này không ghi tiến độ hoặc làm thay đổi lượt trên thẻ học.
+
+TinyTalk mặc định làm theo tùy chọn **Giảm chuyển động** của thiết bị. Nếu bạn bật hiệu ứng trong lúc iPad đang giảm chuyển động, TinyTalk sẽ nhớ lựa chọn này riêng trong trình duyệt đang dùng. Bạn không cần thay đổi cài đặt của iPad. Nếu mở từ biểu tượng Màn hình chính, hãy bật ngay trong ứng dụng đó.
+
+Khi tắt chuyển động, bé vẫn nghe từ và thấy dấu sao trên thẻ đang đọc. Công tắc **Hiệu ứng âm thanh** điều khiển tiếng phụ như tiếng con vật, độc lập với hình ảnh và lời đọc.
+
 ## Chọn riêng tiếng bé học và tiếng Sao hướng dẫn
 
 Mở bánh răng **Cài đặt** trên trang chủ hoặc trong **Bé học**.
@@ -207,6 +215,10 @@ ENGINE=chromium node tests/lessons.cjs
 ENGINE=webkit node tests/lessons.cjs
 ENGINE=chromium node tests/tap-motion.cjs
 ENGINE=webkit node tests/tap-motion.cjs
+ENGINE=chromium node tests/ipad-effects.cjs
+ENGINE=webkit node tests/ipad-effects.cjs
+ENGINE=chromium node tests/pointer.cjs
+ENGINE=webkit node tests/pointer.cjs
 ENGINE=chromium node tests/lesson-actions.cjs
 ENGINE=webkit node tests/lesson-actions.cjs
 ENGINE=chromium node tests/play-words.cjs

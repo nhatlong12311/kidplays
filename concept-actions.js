@@ -6,6 +6,25 @@ const shapeSounds = {
   Semicircle: ['sounds/splash2.mp3'], Pentagon: ['sounds/door.mp3'], Hexagon: ['sounds/flutter.mp3']
 };
 
+// Some WebKit versions cannot measure SVG elements inside <defs>. Keep the
+// pencil moving under the cutout if its actual outline is unavailable.
+function pencilTrail(shape) {
+  if (shape?.getTotalLength && shape.getPointAtLength) {
+    try {
+      const length = shape.getTotalLength();
+      if (Number.isFinite(length) && length > 0) {
+        const points = Array.from({length:161}, (_,i) => {
+          const p = shape.getPointAtLength(i*length/160);
+          return [p.x/1.2, p.y/1.2];
+        });
+        if (points.every(([x,y]) => Number.isFinite(x) && Number.isFinite(y)) &&
+            points.some(([x,y]) => x !== points[0][0] || y !== points[0][1])) return points;
+      }
+    } catch { /* The shape is painted but has no measurable geometry. */ }
+  }
+  return Array.from({length:161}, (_,i) => [9+82*i/160, 94+4*Math.sin(Math.PI*i/160)]);
+}
+
 function shapeAction(word, turn, t, tools) {
   const {pen, at, path, oval, stroke, sparkle, arc, fade, clamp, white, blue, orange, tau, toy} = tools;
   const {sin, cos, PI} = Math;
@@ -16,14 +35,7 @@ function shapeAction(word, turn, t, tools) {
   if (turn === 2) {
     // Follow the SVG itself so the tracing pencil also rounds curved edges
     // and follows the inner arc of the crescent. Sample once per tap.
-    if (!tools.outline) {
-      const shape = toy.querySelector('defs g > *');
-      const length = shape.getTotalLength();
-      tools.outline = Array.from({length:161}, (_,i) => {
-        const p = shape.getPointAtLength(i*length/160);
-        return [p.x/1.2, p.y/1.2];
-      });
-    }
+    tools.outline ??= pencilTrail(toy.querySelector('defs g > *'));
     const u = clamp((t-.04)/.80);
     const tip = Math.floor(160*u);
     at(0, 0, 0, show, () => {

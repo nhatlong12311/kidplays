@@ -364,17 +364,14 @@ function playChallenge(ui,id) {
       apple.onpointerdown=e=>{
         if (locked || drag || !e.isPrimary || e.button!==0) return;
         e.preventDefault();
-        const drop=holdPointer(e,release);
-        if (!drop) return;
-        drag={drop,tile:apple,pointer:e.pointerId,x:e.clientX,y:e.clientY};
+        const drop=holdPointer(e,release,move,place);
+        drag={drop,tile:apple,x:e.clientX,y:e.clientY};
         apple.classList.add('lifting');
       };
-      apple.onpointermove=e=>{
-        if (drag?.pointer!==e.pointerId) return;
+      function move(e) {
         apple.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)';
-      };
-      apple.onpointerup=e=>{
-        if (drag?.pointer!==e.pointerId) return;
+      }
+      function place(e) {
         const tap=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<24;
         const toBasket=apple.parentElement===orchard;
         const zone=(toBasket?basket:orchard).getBoundingClientRect();
@@ -382,8 +379,7 @@ function playChallenge(ui,id) {
           e.clientY>=(toBasket?summary.getBoundingClientRect().top:zone.top) && e.clientY<=zone.bottom;
         release();
         if (tap || hit) moveApple();
-      };
-      apple.onpointercancel=apple.onlostpointercapture=e=>{if (drag?.pointer===e.pointerId) release();};
+      }
       apple.append(gamePicture('fruits','Apple'));
       orchard.append(apple);
     }
