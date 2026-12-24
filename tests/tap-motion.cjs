@@ -80,9 +80,9 @@ async function run(browser) {
   await rabbit.tap();
   assert.equal(await canvases.count(),1);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await canvases.waitFor({state:'detached'});
+  await page.waitForFunction(()=>reduced.matches);
   await rabbit.tap();
-  assert.deepEqual(await page.evaluate(()=>atTap),[]);
+  assert.deepEqual(await page.evaluate(()=>atTap),['rabbit'],'iPad should still animate a tap');
 
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('.cards:not(.still)').waitFor();

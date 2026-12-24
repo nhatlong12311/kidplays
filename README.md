@@ -10,11 +10,11 @@ TinyTalk là ứng dụng web dành cho trẻ nhỏ trên iPad. Bé có thể h�
 
 Ứng dụng tự lưu khoảng 63 MB nội dung, gồm cả lời đọc và hiệu ứng. Nếu tải bị gián đoạn, kết nối lại rồi bấm **Cài đặt → Thử lại**. Nếu iPad xóa dữ liệu trang web hoặc thu hồi dung lượng, mở lại từ biểu tượng khi có mạng để tải lại. Bản cập nhật chỉ thay thế bản đang dùng sau khi lưu đủ dữ liệu. Nếu màn hình vẫn hiện nội dung cũ, đóng hẳn ứng dụng rồi mở lại từ biểu tượng cũ.
 
-## Khi bé nghe tiếng nhưng hình đứng yên
+## Hiệu ứng khi chạm trên iPad
 
-Mở bánh răng **Cài đặt → Hiệu ứng chuyển động**. Bật công tắc và chạm vào thỏ để thử. Bé có thể chạm ba lần để xem ba hoạt động. Phần thử này không ghi tiến độ hoặc làm thay đổi lượt trên thẻ học.
+Trên iPad, TinyTalk mặc định bật hiệu ứng ngay từ lần chạm đầu tiên, kể cả khi thiết bị bật **Giảm chuyển động**. Cài đặt của iPad vẫn giữ nguyên. Trên các thiết bị khác, TinyTalk mặc định theo tùy chọn chuyển động của thiết bị.
 
-TinyTalk mặc định làm theo tùy chọn **Giảm chuyển động** của thiết bị. Nếu bạn bật hiệu ứng trong lúc iPad đang giảm chuyển động, TinyTalk sẽ nhớ lựa chọn này riêng trong trình duyệt đang dùng. Bạn không cần thay đổi cài đặt của iPad. Nếu mở từ biểu tượng Màn hình chính, hãy bật ngay trong ứng dụng đó.
+Bố mẹ có thể tắt hoặc bật lại trong **Cài đặt → Hiệu ứng chuyển động**. TinyTalk ghi nhớ lựa chọn này trong trình duyệt hoặc ứng dụng trên Màn hình chính đang dùng. Khi hiệu ứng đang bật, chạm vào thỏ để thử mà không thay đổi lượt trên thẻ học hoặc tiến độ của bé.
 
 Khi tắt chuyển động, bé vẫn nghe từ và thấy dấu sao trên thẻ đang đọc. Công tắc **Hiệu ứng âm thanh** điều khiển tiếng phụ như tiếng con vật, độc lập với hình ảnh và lời đọc.
 
