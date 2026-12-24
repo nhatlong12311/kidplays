@@ -220,7 +220,18 @@
     repaint();
     close.focus({preventScroll:true});
   });
-  close.addEventListener('click', () => screens.back());
+  function back() {
+    if (!studio.hidden) screens.back();
+  }
+  // A touch right after rotation can end without the usual synthesized click.
+  // The touch target stays where the finger started, even after a drag away.
+  close.addEventListener('touchend', event => {
+    event.preventDefault();
+    if (event.touches.length || event.changedTouches.length!==1) return;
+    const touch=event.changedTouches[0];
+    if (close.contains(document.elementFromPoint(touch.clientX,touch.clientY))) back();
+  }, {passive:false});
+  close.addEventListener('click', back);
   function leaveDrawing() {
     stopAudio();
     finish();

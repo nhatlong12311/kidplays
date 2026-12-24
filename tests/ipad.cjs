@@ -84,15 +84,32 @@ async function run(browser) {
   assert(await ink(),'First stroke');
   await rotate(portrait);
   assert(await ink(),'Ink disappeared on rotation');
+  const exit=$('#close-drawing');
+  if (session) {
+    // Releasing away from the arrow must keep the drawing open.
+    await gesture('touchStart',await at(exit));
+    await gesture('touchMove',await at(paper));
+    await gesture('touchEnd');
+    assert(await paper.isVisible(),'Drag off Back closed the drawing');
+  }
+  // After rotation the browser can deliver touchend without a matching click.
+  await exit.evaluate(button=>{
+    window.stopDrawingClick=event=>event.stopImmediatePropagation();
+    button.addEventListener('click',window.stopDrawingClick,true);
+  });
   await tap('#close-drawing');
   await visible('#playground');
+  await exit.evaluate(button=>{
+    button.removeEventListener('click',window.stopDrawingClick,true);
+    delete window.stopDrawingClick;
+  });
   await tap('#park-draw');
   assert(await ink(),'Ink disappeared after reopening');
   await tap('#clear-paper');
   assert(!await ink());
   await tap('#undo');
   assert(await ink(),'Could not undo clear');
-  await tap('#close-drawing');
+  await exit.press('Enter');
   await visible('#playground');
 
   await tap('#park-books');
