@@ -58,6 +58,16 @@ async function run(browser) {
   }),'A tap should draw a dot');
   await back('#close-drawing','#playground');
 
+  // Drawing also opens from inside a lesson. A trailing compatibility click
+  // after a touch must never navigate back past that lesson.
+  await tap('#park-learn');
+  await tap('#open-drawing');
+  await back('#close-drawing','#lessons');
+  await $('#close-drawing').evaluate(close=>close.click());
+  await page.waitForTimeout(250);
+  assert(await $('#lessons').isVisible(),'Duplicate Back skipped the lesson');
+  await back('#lesson-home','#playground');
+
   await tap('#park-games');
   for (const [mode,attr] of [['feed','food'],['care','care'],['match','slot']]) {
     await tap('[data-game="'+mode+'"]');
