@@ -44,10 +44,15 @@ const study = (() => {
   }
   function bookWord(id) {
     const key='story-word-'+id;
-    if (!script()[key]) return cue(id);
-    // A shorter word for the same picture can reuse the vocabulary clip.
-    const noun = {boat:'sailboat', 'heart-shape':'heart'}[id] || id;
-    return cue(!studyRecording(code(),key) && script()[noun] ? noun : key);
+    const words=script();
+    if (!words[key]) return cue(id);
+    if (studyRecording(code(),key)) return cue(key);
+    // Only reuse a recording for the same noun or a known shorter label.
+    // The pond snail in Nàng tiên Ốc and the garden snail have different
+    // names in Mandarin, Japanese and Korean despite sharing an English ID.
+    const noun = {boat:'sailboat', 'heart-shape':'heart', tortoise:'turtle'}[id] || id;
+    const shorter = ['bird','dog','turtle','rice'].includes(id);
+    return cue(words[noun]===words[key] || shorter ? noun : key);
   }
   return {id, label, text, cue, word, number, bookWord,
     get code() { return code(); },

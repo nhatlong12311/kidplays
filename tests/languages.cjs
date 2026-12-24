@@ -78,6 +78,15 @@ async function run(browser) {
     assert.equal(variant,code);
     assert.equal(await $('#learn-sample strong').textContent(),cat);
     assert.equal(await $('#learn-sample strong').getAttribute('lang'),code);
+    if (!['en','vi'].includes(code)) {
+      const {snail,tortoise}=await page.evaluate(()=>({
+        snail:study.bookWord('snail'),tortoise:study.bookWord('tortoise')
+      }));
+      const pondSnail={zh:'田螺',ja:'たにし',ko:'우렁이',fr:'l’escargot',es:'el caracol'};
+      assert.equal(snail.text,pondSnail[code]);
+      assert.equal(snail.src,['fr','es'].includes(code)?'packs/'+code+'/snail.mp3':null);
+      assert.equal(tortoise.src,'packs/'+code+'/turtle.mp3');
+    }
     const sample=code==='en'?'audio/cat.mp3':'packs/'+code+'/cat.mp3';
     for (const guide of ['vi','en']) {
       await $('#guide-language').selectOption(guide);
@@ -196,6 +205,15 @@ async function run(browser) {
   await $('.book-actions .primary').tap();
   await $('button.story-line[lang=vi]').waitFor();
   assert(await $('.story-term').isHidden());
+  await tap('#activity-back');
+  await tap('.book-cover[data-book=race]');
+  await listen('.story-spot','packs/zh/turtle.mp3');
+  assert.equal(await $('.story-term').textContent(),'乌龟');
+  await tap('#activity-back');
+  await tap('[data-shelf=folklore]');
+  await tap('.book-cover[data-book=snail]');
+  await tap('.story-spot');
+  assert.equal(await $('.story-term').textContent(),'田螺');
   await page.reload();
   assert.equal(await $('#learn-language').inputValue(),'zh');
   assert.equal(await $('#guide-language').inputValue(),'en');
