@@ -10,8 +10,10 @@ const rates = dialog.querySelectorAll('[name="rate"]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const coach = document.querySelector('#coach');
 const switches = {words: labels, effects, coach};
-// Older releases saved 'true' whenever any setting changed, even when the
-// device blocked motion. Only a deliberate opt-in overrides Reduce Motion.
+// iPadOS can identify as a Mac when Safari requests the desktop website.
+// Keep the iPad default separate from the family's saved switch position.
+const isIPad = /\biPad\b/i.test(navigator.userAgent) || navigator.platform === 'iPad' ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let motionChoice = 'auto';
 
 let speed = 1;
@@ -37,7 +39,7 @@ function applyPreferences() {
   document.querySelector('#motion-demo').hidden = !motion.checked;
 }
 function syncMotionChoice() {
-  motion.checked = motionChoice !== 'false' && (!reduced.matches || motionChoice === 'always');
+  motion.checked = motionChoice !== 'false' && (isIPad || !reduced.matches || motionChoice === 'always');
   applyPreferences();
 }
 syncMotionChoice();

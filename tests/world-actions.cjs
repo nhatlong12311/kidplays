@@ -150,14 +150,14 @@ async function samplePlaces() {
     await sun.press('Enter');
     assert.equal(await action.count(),1);
     await page.emulateMedia({reducedMotion:'reduce'});
-    await page.locator('#little-world.no-motion').waitFor();
-    assert.equal(await action.count(),0);
+    await page.waitForFunction(()=>reduced.matches);
     await sun.press('Enter');
-    assert.equal(await action.count(),0);
+    assert.equal(await sun.getAttribute('data-turn'),'2','iPad keeps the next reaction under Reduce Motion');
+    assert.equal(await action.count(),1);
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.locator('#little-world:not(.no-motion)').waitFor();
     await sun.press('Enter');
-    assert.equal(await sun.getAttribute('data-turn'),'2','Reduced motion changed the cycle');
+    assert.equal(await sun.getAttribute('data-turn'),'0','The fourth tap restarts the cycle');
     await sun.press('Enter');
     await sun.press('Enter');
     await page.keyboard.press('Escape');
